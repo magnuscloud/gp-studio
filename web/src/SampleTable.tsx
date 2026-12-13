@@ -61,6 +61,16 @@ export function verifyCol<T>(badge: (r: T) => Badge | undefined, sample?: "moder
   };
 }
 
+/** The date of the passing end-to-end run, kept separate from its status badge. */
+export function verifyDateCol<T>(badge: (r: T) => Badge | undefined): Col<T> {
+  const date = (r: T) => badge(r)?.run?.date ?? "";
+  return {
+    key: "verified-date", label: "Last Verified Date", values: (r) => date(r) ? [date(r)] : ["Not yet run"],
+    rank: (r) => date(r) ? Number(date(r).replaceAll("-", "")) : 0,
+    render: (r) => date(r) || <span className="muted">–</span>,
+  };
+}
+
 /**
  * The sample table every module uses (Generate's starter samples, and the
  * sample existing pipelines on Assess, Modernize and Migrate): a search box

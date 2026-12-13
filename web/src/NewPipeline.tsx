@@ -1,5 +1,5 @@
 import type { AvailableSection, Sample } from "./api";
-import SampleTable, { facetCols, verifyCol } from "./SampleTable";
+import SampleTable, { facetCols, verifyCol, verifyDateCol } from "./SampleTable";
 
 interface Props {
   samples: Sample[];
@@ -10,7 +10,7 @@ interface Props {
   onClose: () => void;
 }
 
-const COLS = [...facetCols<Sample>((s) => s.facets), verifyCol<Sample>((s) => s.badge)];
+const COLS = [...facetCols<Sample>((s) => s.facets), verifyCol<Sample>((s) => s.badge), verifyDateCol<Sample>((s) => s.badge)];
 
 /**
  * "+ New pipeline": start blank or from a starter sample, picked from the

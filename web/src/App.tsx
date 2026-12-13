@@ -7,7 +7,7 @@ import ReviewApply from "./ReviewApply";
 import Home from "./Home";
 import About from "./About";
 import Supported from "./Supported";
-import Settings, { type SettingsSection } from "./Settings";
+import Settings, { type SettingsSection } from "./SettingsPage";
 import AssessView from "./AssessView";
 import ModernizeView from "./ModernizeView";
 import { ModuleTabs, type Module } from "./Modules";

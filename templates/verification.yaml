@@ -674,21 +674,20 @@ pipelines:
     cloud: azure
     target: container-apps
     level: ci-cd
-    template_set: 0.41.6
-    date: "2026-12-08"
+    template_set: 0.41.8
+    date: "2026-12-13"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/47979372137
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/47981143865
-    tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Container Apps in DEV, then signed and released to INT and PROD, smoke-tested
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/49057111491
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/49057535652
+    tested: Node.js image built, scanned, pushed to Azure Container Registry, deployed to Azure Container Apps in DEV, then signed with an Azure Key Vault key, released, and deployed to INT and PROD with signature and SBOM verified, smoke-tested
     notes:
-      - Signed with keyless cosign (GitHub OIDC), not a Key Vault key
+      - Standard Key Vault EC P-256 key (no Managed HSM)
       - Azure Free Trial subscription; ACR repository permissions with ABAC conditions
-    gaps:
-      - Key Vault signing
-    fingerprint: 08a02f07383c3a3151a0a412d9d9e4f9516c51b6785c1efa9579a31c2c2b80f2
+      - CVE-2026-136270 in the pinned distroless node22 base accepted via trivyignore until the digest refresh
+    fingerprint: d4f3eb45091671c3bb675a22d26f50a55b0548e9ed5ddb4fda39068ff6a4daf5
     config:
       ci:
-        default_branch: main
+        default_branch: azure-container-apps
         dependabot: true
         repository: example-org/e2e-app
         runner: ubuntu-24.04

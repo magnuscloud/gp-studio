@@ -64,8 +64,18 @@ export function verifyCol<T>(badge: (r: T) => Badge | undefined, sample?: "moder
 /** The date of the passing end-to-end run, kept separate from its status badge. */
 export function verifyDateCol<T>(badge: (r: T) => Badge | undefined): Col<T> {
   const date = (r: T) => badge(r)?.run?.date ?? "";
+  const ageBucket = (r: T) => {
+    const value = date(r);
+    if (!value) return "Never verified";
+    const [year, month, day] = value.split("-").map(Number);
+    const verified = Date.UTC(year, month - 1, day);
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const age = Math.max(0, Math.floor((today - verified) / 86_400_000));
+    return age <= 30 ? "Within 30 days" : age <= 90 ? "31–90 days ago" : "More than 90 days ago";
+  };
   return {
-    key: "verified-date", label: "Last Verified Date", values: (r) => date(r) ? [date(r)] : ["Not yet run"],
+    key: "verified-date", label: "Last Verified Date", filter: true, values: (r) => [ageBucket(r)],
     rank: (r) => date(r) ? Number(date(r).replaceAll("-", "")) : 0,
     render: (r) => date(r) || <span className="muted">–</span>,
   };

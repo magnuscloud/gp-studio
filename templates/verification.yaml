@@ -964,15 +964,14 @@ pipelines:
     target: container-apps
     level: ci-cd
     template_set: 0.41.8
-    date: "2026-12-08"
+    date: "2026-12-13"
     runs:
-      - https://dev.azure.com/magnuscloudworld/gpstudio-e2e-ci/_build/results?buildId=3059
-    tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Container Apps in DEV, then signed and released to INT and PROD, smoke-tested
+      - https://dev.azure.com/magnuscloudworld/gpstudio-e2e-ci/_build/results?buildId=3084
+    tested: Node.js image built, tested, scanned, pushed to Azure Container Registry, deployed to Azure Container Apps in DEV, signed with Azure Key Vault and released to INT and PROD, signature and SBOM verified, smoke-tested
     notes:
-      - Signed with a cosign key made in the run, not a Key Vault key; CD verified it as .gpstudio/cosign.pub
+      - Standard Azure Key Vault EC P-256 key (no Managed HSM)
       - Service connections with workload identity federation (Entra issuer) and managed identities
-    gaps:
-      - Key Vault signing
+      - CVE-2026-136270 in the pinned distroless node22 base accepted via trivyignore until the digest refresh
     fingerprint: e6048deaa21dfde03c5b3105b40a5a45f0c39df75e937d0f0bfc8a036198deaa
     config:
       ci:
@@ -1034,15 +1033,14 @@ pipelines:
     target: functions
     level: ci-cd
     template_set: 0.41.8
-    date: "2026-12-08"
+    date: "2026-12-13"
     runs:
-      - https://dev.azure.com/magnuscloudworld/gpstudio-e2e-ci/_build/results?buildId=3067
-    tested: Node.js zip package built, scanned and uploaded to Blob Storage, zip-deployed to an Azure Function App staging slot and swapped in DEV, then signed and released to INT and PROD, smoke-tested
+      - https://dev.azure.com/magnuscloudworld/gpstudio-e2e-ci/_build/results?buildId=3086
+    tested: Node.js zip package built, tested, scanned and uploaded to Blob Storage, signed with Azure Key Vault, zip-deployed to Azure Function App staging slots and swapped in DEV, INT and PROD, signature and SBOM verified, smoke-tested
     notes:
-      - Signed with a cosign key made in the run, not a Key Vault key; CD verified it as .gpstudio/cosign.pub
+      - Standard Azure Key Vault EC P-256 key (no Managed HSM)
       - Function Apps on the Windows Consumption plan with one staging slot
     gaps:
-      - Key Vault signing
       - Premium and Dedicated plans
     fingerprint: 86eac5766788731f028fae37110dcfb27cf49d100b658d2f78db04005780b916
     config:

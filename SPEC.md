@@ -571,6 +571,13 @@ F. CLI wizard + dry-run, validate/upgrade, local UI. Then tier-2 languages. (`va
 - Deploy accounts need Compute Instance Admin (v1) in the group's project (no narrower predefined role covers templates and group updates; custom role documented). Golden cases `gha-python-uv-mig`, `gl-java-gradle-mig`, `jk-go-mig`, `az-node-mig`. **To verify on a real project:** the startup-script bake and guest attribute, `gcloud storage cp` with the external_account credentials, template copy for regional templates, and the rollback path.
 - Also fixed: NEXT_STEPS step 1 named `aws-permissions.md` for Google Cloud pipelines.
 
+### 2026-12-19: Azure VM Scale Sets bake and deploy fixes (template set 0.41.9)
+
+- Found by the paid Azure VMSS test (Central India, one B2ats_v2 instance, both resource groups deleted afterwards). The bake deprovisions through a transient systemd unit that powers the VM off: running `waagent -deprovision` directly hung Run Command for 90 minutes. The security type comes from the gallery definition (a TrustedLaunch-only definition was rejected for a Standard bake), and the image version create takes the definition's location. The install's success marker prints only after the install script succeeds.
+- Deploy: a model that already names the image starts no rolling upgrade, so the wait now checks the instances directly. Before, a repeat deploy to a second environment waited two hours and failed.
+- Permissions: the bake identity needs Reader on the base image and on its VNet; the scale-set deploy identity needs join rights on the subnet and load balancer (Azure re-checks them on every model change). New subnets have no default outbound access; the guide says so.
+- **To verify:** the rolling upgrade on a multi-instance scale set with a health probe, and the rollback path (policy `rollbackFailedInstancesOnPolicyBreach`), which the test did not cover.
+
 ### 2026-12-07: Cloud Run functions as images (template set 0.38.0)
 
 - `deploy.target: cloud-run` takes `function_target` (blank: an ordinary service) and `function_signature` (`http` or `cloudevent`). With a function name, the generated Dockerfile sets `FUNCTION_TARGET` and `FUNCTION_SIGNATURE_TYPE` and starts the Functions Framework: Node.js runs `node_modules/@google-cloud/functions-framework/build/src/main.js`, Python runs `python -m functions_framework`; Go, Java and .NET programs start the framework themselves. CI, signing and CD are those of a Cloud Run service (no source deploys: Google's Cloud Build would build what runs, not CI).

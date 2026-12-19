@@ -1,23 +1,23 @@
 {
   "config_sha256": "d9f77b620daf169b9b7a29c0c52cc3e58578bac098e4e3e8b67ac4b42d4c88ab",
   "files": {
-    ".azure-pipelines/gpstudio-ci.yml": "236a93d942d0fa895d86cd388c733ba72100c5ec98d37aa4a9cb57235f9b2a1b",
-    ".gpstudio/NEXT_STEPS.md": "9c82cefb08d077294b827ae5427d556cb1069d4527024c2eae9e10240a8e6bd0",
-    ".gpstudio/architecture.md": "a15e6ead97c67d48fbea85298ab401a47d05b838bd80afd64201b21dda6ed565",
-    ".gpstudio/azure-permissions.md": "a1174e286470d06b03682add9a12a7f05896105d06fe49c11ca7b01020c07bcb",
+    ".azure-pipelines/gpstudio-ci.yml": "be981b02da9911b73e8f053f23a308db1ab4f4a8808306071f5fab80d4a24d7d",
+    ".gpstudio/NEXT_STEPS.md": "3eb2b4cbb607efedfedfd5c0fbc4fff1b1cb2ae1493fa7f6d620545bbfa495b3",
+    ".gpstudio/architecture.md": "91f71f7a2264cf42706265e28fd9a3aec5bc2cdba033187faf6affe903b99ca3",
+    ".gpstudio/azure-permissions.md": "4d0d8d233b55314c564c4eac71fc94cd119bb579900d5fe3eaeb6ffc2b6ecd87",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/containerapp-deploy.sh": "bcdf51bf91afeadc292f783e31038136d011bc69711358a79be343f5cf424e8d",
-    ".gpstudio/deploy/smoke-test.sh": "29e82bcc7b7a89af57d97f0874f84d1df76a6affa5117d3f0641cf78fa489f6d",
-    ".gpstudio/policy.yaml": "326010262c4733e926dafd604d1c43c3e8b6ef1fecda69e8efd05c38ace1ac0b",
-    "Dockerfile": "a7ae516ba5c336674dcbaee922998d018c1ad978b07822a243b692c4f1d3cb03"
+    ".gpstudio/deploy/containerapp-deploy.sh": "84595632201857814d7362b7bfca5f6b3b1daf5791672846f433888f90f29e8f",
+    ".gpstudio/deploy/smoke-test.sh": "614fd678b97a0ed90e11631d44971022a4b77b29fb69627c919582079cd97c77",
+    ".gpstudio/policy.yaml": "c06f3edc657c96d787e768857638c7931d28ff92b71e4e89b7e0596436255867",
+    "Dockerfile": "4db0e25e5754874717ee8d3b22d710369eb52aea178081276efb0bfc50c25146"
   },
   "generator": "GP Studio",
   "modules": {
     "ci": "azure-devops@0.9.1",
-    "cloud": "azure@0.1.3",
+    "cloud": "azure@0.1.4",
     "deploy": "container-apps@0.1.2",
     "language": "java-maven@0.3.1",
     "registry": "acr@0.1.0"
   },
-  "template_set": "0.41.8"
+  "template_set": "0.41.9"
 }

@@ -596,9 +596,12 @@ func (c *Catalog) Plan(cfg map[string]any, sel Selection) (*Pipeline, error) {
 	}
 	if sel.Deploy != nil && sel.Deploy.ID == "vmss" {
 		perms = append(perms,
-			"Virtual Machine Contributor and Network Contributor (join the subnet) in the bake resource group in "+ev("BAKE_RESOURCE_GROUP")+"; Network Contributor on the subnet in "+ev("BAKE_SUBNET")+" (join only)",
+			"Virtual Machine Contributor and Network Contributor (join the subnet) in the bake resource group in "+ev("BAKE_RESOURCE_GROUP")+"; Network Contributor on the subnet in "+ev("BAKE_SUBNET")+" (join only), and Reader on its virtual network (az vm create reads it to find the subnet)",
 			"Managed Identity Operator on the bake identity in "+ev("BAKE_IDENTITY")+" only, to attach it to the bake VM",
 			"Contributor on the gallery image definition in "+ev("GALLERY_IMAGE")+" only, to add image versions")
+		if base := str("deploy.base_image"); strings.HasPrefix(strings.ToLower(base), "/subscriptions/") {
+			perms = append(perms, "Reader on the base image "+base+" (its image definition, if a gallery image version), to start the bake VM from it")
+		}
 	}
 	if sel.Deploy != nil && sel.Deploy.ID == "mig" {
 		perms = append(perms,

@@ -1,15 +1,15 @@
 {
   "config_sha256": "7225f671dfa24f3b371b04da7dcddc9164704894d14b80c6a7ecc8ee695d8733",
   "files": {
-    ".azure-pipelines/gpstudio-ci.yml": "960581d1db42ec448b3cc00a20cf33a7dad82e9d81e53f7bf8ae5935ea3e4b0b",
-    ".gpstudio/NEXT_STEPS.md": "5f76cbc863747644b65d245d6bc4aecdf8e0047d33e5f4b603fc697dfc0378b9",
-    ".gpstudio/architecture.md": "a66a77e05b0b981b2a40525ed6518efc8b4b358c325c9fe136fdcaa2d871867f",
-    ".gpstudio/aws-permissions.md": "24f2d7b35a8b6d1336010ec9bb2397138ccf95092e1f8ad90c01d7242537191f",
+    ".azure-pipelines/gpstudio-ci.yml": "f088945438db4fa349801a79543e173de883152167455e3b3af20df6f1a18670",
+    ".gpstudio/NEXT_STEPS.md": "ab767c3f5056c8e984c989cfd921077cc835e6ac377fc5d4714b5bf3b60268a8",
+    ".gpstudio/architecture.md": "521d81ca74673341266a2ab3e677ff3f5e7d77c68b3239cf6630b765049d11fb",
+    ".gpstudio/aws-permissions.md": "f87d10691f80001c5b3822907c8c779ae71a6715570b87646590eae376c30264",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/ecs-deploy.sh": "c44ced52a1984e213058c21110f2f039024c249880fccd969486075a46332147",
-    ".gpstudio/deploy/smoke-test.sh": "bc319b089288d954a445552907991a3333e12e9c44e68488992f3747625fe074",
-    ".gpstudio/policy.yaml": "675386d132489f892abc6704a3d1e29bd8b8125b0a3627de9ba5ac41f7b64183",
-    "Dockerfile": "da513b5f7c444fcfe13797da07d6a612827ba54ff0c3a64101f8c91acd27b5ca"
+    ".gpstudio/deploy/ecs-deploy.sh": "115a69d8cfa7b65c07d45bc7bdcb7140ff5b54893a749a624810b64982e433da",
+    ".gpstudio/deploy/smoke-test.sh": "a87763fe1a537ba0bbe836735725ea2dbfa41000746a225b9d2b641393ad4275",
+    ".gpstudio/policy.yaml": "c0a4812b2f37f32826711c0bec8eb4b107799808b7500791182c9199ab35312b",
+    "Dockerfile": "037e0c6223fcd0151f927594d54c8f3292b2259643d0015e104b54b617f42f27"
   },
   "generator": "GP Studio",
   "modules": {
@@ -19,5 +19,5 @@
     "language": "dotnet@0.3.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.8"
+  "template_set": "0.41.9"
 }

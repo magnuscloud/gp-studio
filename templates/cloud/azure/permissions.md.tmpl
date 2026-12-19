@@ -289,10 +289,15 @@ captured and deleted. Your IaC provides:
 - A **base image** with the Azure VM agent, the runtime the package needs
   ([[ .P.Language.Title ]]) and a systemd unit `[[ .P.CD.Service ]]` that runs `[[ .P.CD.InstallDir ]]/current`.
   With a marketplace image as is, the bake fails at the install step.
-- A **bake resource group** (`[[ .Brand.VarPrefix ]]_BAKE_RESOURCE_GROUP`) that holds
+- A **bake resource group** (`[[ .Brand.VarPrefix ]]_BAKE_RESOURCE_GROUP`, its name) that holds
   nothing else, a **subnet** (`[[ .Brand.VarPrefix ]]_BAKE_SUBNET`) with outbound HTTPS to
-  Azure Storage, and a user-assigned **bake identity** (`[[ .Brand.VarPrefix ]]_BAKE_IDENTITY`)
-  with Storage Blob Data Reader on `[[ .P.CD.CandidateBucket ]]` only.
+  Azure Storage (new subnets have no default outbound access: add a NAT gateway,
+  a Storage service endpoint or private endpoint, or turn default outbound access on),
+  and a user-assigned **bake identity** (`[[ .Brand.VarPrefix ]]_BAKE_IDENTITY`)
+  with Storage Blob Data Reader on `[[ .P.CD.CandidateBucket ]]` only. The CI identity
+  needs Reader on the subnet's virtual network as well as joining the subnet:
+  `az vm create` reads the network to find the subnet, and reports a subnet
+  it cannot read as missing.
 - An **Azure Compute Gallery image definition** (`[[ .Brand.VarPrefix ]]_GALLERY_IMAGE`): Linux,
   generalized, the same security type and generation as the base image.
   Versions are named `1.<date>.<time>` and tagged with the package's SHA-256;
@@ -312,8 +317,12 @@ Each environment's scale set exists already, made by your IaC, with:
 
 Each deploy sets the scale set's image reference to the image version and
 waits for the rolling upgrade to complete. Give each deploy identity
-**Virtual Machine Contributor** on its one scale set (scope: its resource ID)
-and **Reader** on the gallery image definition. Scale sets in another
+**Virtual Machine Contributor** on its one scale set (scope: its resource ID),
+join rights on that scale set's subnet and load balancer (Network Contributor
+on each, or a custom role with `subnets/join/action`,
+`loadBalancers/backendAddressPools/join/action` and
+`loadBalancers/probes/join/action`: Azure re-checks every linked network
+resource when the model changes) and **Reader** on the gallery image definition. Scale sets in another
 subscription need the gallery shared with it. Tell the IaC to ignore the
 scale set's image reference, or its next run rolls the release back.
 [[- end ]]

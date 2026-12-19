@@ -48,18 +48,31 @@ if [ "$mode" != Rolling ]; then
   exit 1
 fi
 
+# A model that already names this image starts no upgrade (the update changes
+# nothing), so the wait then only checks that every instance runs the model.
+current=$(vmss show --query virtualMachineProfile.storageProfile.imageReference.id --output tsv)
 started=$(date -u +%Y-%m-%dT%H:%M:%S)
-echo "Pointing $name at $image ..."
-vmss update --set "virtualMachineProfile.storageProfile.imageReference={\"id\":\"$image\"}" --output none
-
-echo "Waiting for the rolling upgrade (up to two hours) ..."
+already=
+if [ "$(printf '%s' "$current" | tr '[:upper:]' '[:lower:]')" = "$(printf '%s' "$image" | tr '[:upper:]' '[:lower:]')" ]; then
+  already=1
+  echo "$name already runs $image; waiting for its instances to match the model ..."
+else
+  echo "Pointing $name at $image ..."
+  vmss update --set "virtualMachineProfile.storageProfile.imageReference={\"id\":\"$image\"}" --output none
+  echo "Waiting for the rolling upgrade (up to two hours) ..."
+fi
 deadline=$(($(date +%s) + 7200))
 while :; do
+  if [ -n "$already" ]; then
+    if [ "$(vmss list-instances --query "length([?latestModelApplied==\`false\`])" --output tsv)" = 0 ]; then
+      break
+    fi
+  fi
   # shellcheck disable=SC2046 # split the two fields into $1 and $2
   set -- $(vmss rolling-upgrade get-latest --query '[runningStatus.code, runningStatus.startTime]' --output tsv 2> /dev/null || true)
   code="${1:-}" since="${2:-}"
   # Only an upgrade that started after the model changed counts.
-  if [ -n "$since" ] && [ "$(expr "x$(printf '%.19s' "$since")" \>= "x$started")" = 1 ]; then
+  if [ -z "$already" ] && [ -n "$since" ] && [ "$(expr "x$(printf '%.19s' "$since")" \>= "x$started")" = 1 ]; then
     case "$code" in
       Completed) break ;;
       Cancelled|Faulted)

@@ -1,4 +1,4 @@
-GP Studio architecture: ledger-svc                                         template set 0.41.8
+GP Studio architecture: ledger-svc                                         template set 0.41.9
 ────────────────────────────────────────────────────────────────────────────
 CI   Jenkins · Go · go 1.27
      runs on: pull requests and pushes to main; publishes only from main
@@ -96,16 +96,16 @@ Output
 Identities
    ci-push (Azure managed identity), used by: upload-candidate, bake, promote
      trust: OIDC: example-org/ledger-svc, branch main only
-     can:   Storage Blob Data Contributor on the containers candidate and release of the account in GPSTUDIO_STORAGE_ACCOUNT only; Key Vault Crypto User on the key gpstudio-cosign in example-signing-kv only; Virtual Machine Contributor and Network Contributor (join the subnet) in the bake resource group in GPSTUDIO_BAKE_RESOURCE_GROUP; Network Contributor on the subnet in GPSTUDIO_BAKE_SUBNET (join only); Managed Identity Operator on the bake identity in GPSTUDIO_BAKE_IDENTITY only, to attach it to the bake VM; Contributor on the gallery image definition in GPSTUDIO_GALLERY_IMAGE only, to add image versions
+     can:   Storage Blob Data Contributor on the containers candidate and release of the account in GPSTUDIO_STORAGE_ACCOUNT only; Key Vault Crypto User on the key gpstudio-cosign in example-signing-kv only; Virtual Machine Contributor and Network Contributor (join the subnet) in the bake resource group in GPSTUDIO_BAKE_RESOURCE_GROUP; Network Contributor on the subnet in GPSTUDIO_BAKE_SUBNET (join only), and Reader on its virtual network (az vm create reads it to find the subnet); Managed Identity Operator on the bake identity in GPSTUDIO_BAKE_IDENTITY only, to attach it to the bake VM; Contributor on the gallery image definition in GPSTUDIO_GALLERY_IMAGE only, to add image versions
    deploy-dev (Azure managed identity (DEV)), used by: deploy-dev
      trust: OIDC: example-org/ledger-svc, the main branch job only (Jenkins id tokens cannot name the environment)
-     can:   Virtual Machine Contributor on the DEV scale set only (scope: its resource ID), to change its model; Reader on the gallery image definition (in GPSTUDIO_GALLERY_IMAGE), so the scale set may use its versions
+     can:   Virtual Machine Contributor on the DEV scale set only (scope: its resource ID), to change its model; Join on the DEV scale set's subnet and load balancer (Network Contributor on each, or a custom role with subnets/join/action and the load balancer's backendAddressPools/join/action and probes/join/action): Azure re-checks them on every model change; Reader on the gallery image definition (in GPSTUDIO_GALLERY_IMAGE), so the scale set may use its versions
    deploy-int (Azure managed identity (INT)), used by: deploy-int
      trust: OIDC: example-org/ledger-svc, the main branch job only (Jenkins id tokens cannot name the environment)
-     can:   Virtual Machine Contributor on the INT scale set only (scope: its resource ID), to change its model; Reader on the gallery image definition (in GPSTUDIO_GALLERY_IMAGE), so the scale set may use its versions; Storage Blob Data Reader on the container release of the account in GPSTUDIO_STORAGE_ACCOUNT only (release, to verify the signatures)
+     can:   Virtual Machine Contributor on the INT scale set only (scope: its resource ID), to change its model; Join on the INT scale set's subnet and load balancer (Network Contributor on each, or a custom role with subnets/join/action and the load balancer's backendAddressPools/join/action and probes/join/action): Azure re-checks them on every model change; Reader on the gallery image definition (in GPSTUDIO_GALLERY_IMAGE), so the scale set may use its versions; Storage Blob Data Reader on the container release of the account in GPSTUDIO_STORAGE_ACCOUNT only (release, to verify the signatures)
    deploy-prod (Azure managed identity (PROD)), used by: deploy-prod
      trust: OIDC: example-org/ledger-svc, the main branch job only (Jenkins id tokens cannot name the environment)
-     can:   Virtual Machine Contributor on the PROD scale set only (scope: its resource ID), to change its model; Reader on the gallery image definition (in GPSTUDIO_GALLERY_IMAGE), so the scale set may use its versions; Storage Blob Data Reader on the container release of the account in GPSTUDIO_STORAGE_ACCOUNT only (release, to verify the signatures)
+     can:   Virtual Machine Contributor on the PROD scale set only (scope: its resource ID), to change its model; Join on the PROD scale set's subnet and load balancer (Network Contributor on each, or a custom role with subnets/join/action and the load balancer's backendAddressPools/join/action and probes/join/action): Azure re-checks them on every model change; Reader on the gallery image definition (in GPSTUDIO_GALLERY_IMAGE), so the scale set may use its versions; Storage Blob Data Reader on the container release of the account in GPSTUDIO_STORAGE_ACCOUNT only (release, to verify the signatures)
 
 CI variables to set (not secrets)
    GPSTUDIO_AZURE_CI_CLIENT_ID

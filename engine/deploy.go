@@ -836,6 +836,7 @@ func (c *Catalog) planDeploy(p *Pipeline, cfg map[string]any, sel Selection, pub
 		} else if vmss {
 			perms = []string{
 				"Virtual Machine Contributor on the " + e.title + " scale set only (scope: its resource ID), to change its model",
+				"Join on the " + e.title + " scale set's subnet and load balancer (Network Contributor on each, or a custom role with subnets/join/action and the load balancer's backendAddressPools/join/action and probes/join/action): Azure re-checks them on every model change",
 				"Reader on the gallery image definition (in " + ev("GALLERY_IMAGE") + "), so the scale set may use its versions",
 			}
 			if verify {

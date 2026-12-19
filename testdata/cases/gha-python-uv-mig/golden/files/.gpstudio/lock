@@ -1,17 +1,17 @@
 {
   "config_sha256": "b1d44fdd2a50c97a78e189dcae1e559bafcf923b0c4b7fa35307aa6f0fad12b9",
   "files": {
-    ".github/workflows/gpstudio-cd.yml": "05974b4c772b104f9f947a2c0ed894e294818a916f9c69afd24dd7f44a9b6d5f",
-    ".github/workflows/gpstudio-ci.yml": "0a1efc432e8c27b7f84f5a0cdca7a0b5354b993a7044312b0945e1ce6cdb8618",
-    ".gpstudio/NEXT_STEPS.md": "34dad482d833b8db6dee3e6c17bd24333037bd22ff3b1386554d0c7234987a03",
-    ".gpstudio/architecture.md": "7fb2a2c16af8244f66b3dfbd823fc82ca68f0e63ba48c0a989c22853ff55d7f6",
+    ".github/workflows/gpstudio-cd.yml": "4b19fe857e2b335a1193e897ffe645ca69cc790ab37d9e9569c61561020a2f6c",
+    ".github/workflows/gpstudio-ci.yml": "0f38c41f26167a029c56d3da50676f60ad4fc87e7259216d651865257e794718",
+    ".gpstudio/NEXT_STEPS.md": "2abbde1ecac2695a842bde183c491343214d12081d187f7826927b16d1ee8338",
+    ".gpstudio/architecture.md": "077145cf60e50c964ed7642f2124fe2d041e898ee58ada8f6e00b82111859c35",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/image-bake.sh": "c126b50d0e0cdef616ba586c21feda0eb7f79a33a5f4bad81e70748b9ce7dbd3",
-    ".gpstudio/deploy/mig-deploy.sh": "2520850aa0410a389f4500b29570e77b42639e874f5ce777982f038a7dc25778",
-    ".gpstudio/deploy/smoke-test.sh": "ea74c9ea014cb64c922f381bd1f7211aa8affcca80385bd89d252919ecddb654",
-    ".gpstudio/deploy/vm-install.sh": "720dff88db64bf6c335f4902fa64251362acf0de8cfb70779fd8235687bcbae2",
-    ".gpstudio/gcp-permissions.md": "6851cd06f3ebc0a05048884adc5777016de3b97258b380dcb1f489efce3eb8de",
-    ".gpstudio/policy.yaml": "98d4c901e463f2000844d96e6f762202178eb060c4a86f331648a91bb5824094"
+    ".gpstudio/deploy/image-bake.sh": "f375c2654e9f67f2c5cd1c3fcd4ad0c27ccf5aa3ba8e7b66d4e9db01c4d49c1b",
+    ".gpstudio/deploy/mig-deploy.sh": "d13c5eab64e676553eb2bf68391f8a51f1a5ad90b56e7add567114d1f7767e21",
+    ".gpstudio/deploy/smoke-test.sh": "96a4092d7062b14a581a82578874630982e01146ab7113cfdb4f4cbc0ed90145",
+    ".gpstudio/deploy/vm-install.sh": "b1fd2766762fb3939363282d8ff2bb8a3742a9c51942e034fb00d12092c17e9f",
+    ".gpstudio/gcp-permissions.md": "705f377b2e6693adff89ffad39fee8578035bc39177a87bd44a2710ef4494e65",
+    ".gpstudio/policy.yaml": "c2d2b8d5105dd85c6cf9769d19132c331e06285e23baf34e723703cda0a0eeb3"
   },
   "generator": "GP Studio",
   "modules": {
@@ -21,5 +21,5 @@
     "language": "python-uv@0.3.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.8"
+  "template_set": "0.41.9"
 }

@@ -122,6 +122,9 @@ func when(cond string, cfg map[string]any, p *Pipeline) bool {
 		// Zip-package targets build no image.
 		b, _ := lookup(cfg, "container.generate_dockerfile").(bool)
 		return b && !p.Zip
+	case "pipeline.sync_status":
+		// Off outside GitHub, whatever the setting says.
+		return p.CD != nil && p.CD.SyncStatus
 	case "pipeline.image":
 		return !p.Zip
 	}

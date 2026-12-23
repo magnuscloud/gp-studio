@@ -1,10 +1,12 @@
 #
 # Smoke test after a deploy, before the release goes any further:
 #   sh [[ .Brand.Dir ]]/deploy/smoke-test.sh <environment>
+[[- /* The GitOps controller applies the commit later: give it time unless the job waited for it. */ -]]
+[[- $n := 12 ]][[ if and .P.CD.GitOps (not .P.CD.SyncStatus) ]][[ $n = 30 ]][[ end ]]
 [[- if .P.CD.SmokePath ]]
 #
 # GET [[ .Brand.VarPrefix ]]_BASE_URL[[ .P.CD.SmokePath ]] must answer HTTP 200 within about
-# two minutes. [[ .Brand.VarPrefix ]]_BASE_URL is a variable of the deploy environment, and
+# [[ if eq $n 30 ]]five[[ else ]]two[[ end ]] minutes. [[ .Brand.VarPrefix ]]_BASE_URL is a variable of the deploy environment, and
 # the runner must be able to reach it.
 [[- end ]]
 [[- if .P.CD.SmokeCommand ]]
@@ -35,11 +37,11 @@ while :; do
     echo "$url answered 200."
     break
   fi
-  if [ "$attempt" -ge 12 ]; then
+  if [ "$attempt" -ge [[ $n ]] ]; then
     echo "Smoke test failed: $url answered $code after $attempt attempts." >&2
     exit 1
   fi
-  echo "$url answered $code; retrying in 10 seconds ($attempt/12)."
+  echo "$url answered $code; retrying in 10 seconds ($attempt/[[ $n ]])."
   attempt=$((attempt + 1))
   sleep 10
 done

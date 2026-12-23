@@ -1,6 +1,6 @@
 id: dotnet
 kind: language
-version: 0.3.1
+version: 0.3.2
 title: .NET (C#)
 runtime: dotnet
 toolchain:
@@ -27,7 +27,7 @@ toolchain:
       - {name: DOTNET_CLI_TELEMETRY_OPTOUT, value: "1"}
       - {name: DOTNET_NOLOGO, value: "1"}
     key: []
-    azure_key: '**/*.csproj | **/packages.lock.json'
+    azure_key: '**/*.csproj,**/packages.lock.json' # one segment: a pattern of its own that matches no file fails the job
 build:
   - export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
   - dotnet restore

@@ -1,23 +1,23 @@
 {
   "config_sha256": "7225f671dfa24f3b371b04da7dcddc9164704894d14b80c6a7ecc8ee695d8733",
   "files": {
-    ".azure-pipelines/gpstudio-ci.yml": "0d89862e43c894413787026f5904bcc790787a820aa710d2b1319dbc12c3abe9",
-    ".gpstudio/NEXT_STEPS.md": "8c8ea9b7b4f8bce09a6031341b2146098478d9361b133dba7295afef65535712",
-    ".gpstudio/architecture.md": "9ba5dee17b6c7c1fd369024fea8254ffa42fb91cfa07b1274a2c4d517be9292b",
-    ".gpstudio/aws-permissions.md": "3ac275a56c5f16f2d9dd04f44c6862829326a5a29fe1267f5cc475bad4d437d3",
+    ".azure-pipelines/gpstudio-ci.yml": "4b14876a81bf719f84dbb2aeb20f72e7d7a6c7a28eff1e9d5db7597b5693c76b",
+    ".gpstudio/NEXT_STEPS.md": "e4946d9c1c11726950e5941d6956c57bb751e5164b359868a1a24b8b0a688cdb",
+    ".gpstudio/architecture.md": "646f8e9d74509fdb3d55f2e28ee6f2b9a5af89fa3d352bfefdf81837143c939d",
+    ".gpstudio/aws-permissions.md": "5e3e1118dfeb36e54074236ce5a4502be39af750d7f15f3d784220b27dbf5d62",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/ecs-deploy.sh": "613c1b65e946198808699ab4494c7cb4bc2a05eacf28a00a1a06f15e4633792d",
-    ".gpstudio/deploy/smoke-test.sh": "8f13d2240054f2095e39eaee07be2855b1bca3cfd0bf9145a7726b4d0326ec01",
-    ".gpstudio/policy.yaml": "8bac0626ece3ba3a9eb283c23921fc441228f181f07e25844e355370653f6178",
-    "Dockerfile": "270da01f9597166245e91be46f18f47d7440fdf3158b0c910ed0d9a86914f09c"
+    ".gpstudio/deploy/ecs-deploy.sh": "2a9ac7e11fdff87e9bea538aef1e97a2040f0f8c17fddc70221cb4a2cdd5fd13",
+    ".gpstudio/deploy/smoke-test.sh": "3b910a5c0a3a01da97b0756dac8498fc6a96391c4a7d85d5dfc738a843f284f0",
+    ".gpstudio/policy.yaml": "009f2f969ebba26cf4efaad7eec97a14c90087449daa07294fb970e2152541bd",
+    "Dockerfile": "3d1b96d87aa78e5081da032578aa41816eaf5b9af21c5bdbedbf55d3ec6daa66"
   },
   "generator": "GP Studio",
   "modules": {
     "ci": "azure-devops@0.9.1",
     "cloud": "aws@0.12.2",
     "deploy": "ecs@0.4.2",
-    "language": "dotnet@0.3.1",
+    "language": "dotnet@0.3.2",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.14"
+  "template_set": "0.41.15"
 }

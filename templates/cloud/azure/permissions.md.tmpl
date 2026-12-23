@@ -300,6 +300,9 @@ captured and deleted. Your IaC provides:
   it cannot read as missing.
 - An **Azure Compute Gallery image definition** (`[[ .Brand.VarPrefix ]]_GALLERY_IMAGE`): Linux,
   generalized, the same security type and generation as the base image.
+  VM sizes with NVMe disks only (most v6 and v7 sizes) also need the feature
+  `DiskControllerTypes=SCSI,NVMe`, on the base image's definition too; it can
+  only be set when a definition is created.
   Versions are named `1.<date>.<time>` and tagged with the package's SHA-256;
   a re-run reuses the version already baked from the same package. The bake
   replicates to the gallery's region only: add target regions in your IaC
@@ -311,7 +314,9 @@ Each environment's scale set exists already, made by your IaC, with:
 
 - **Upgrade policy Rolling**, and a health probe on its load balancer or the
   Application Health extension, so a batch that does not come up healthy
-  stops the rollout. Consider *rollback failed instances on policy breach*.
+  stops the rollout. The deploy job then points the scale set at the previous
+  image again and waits for that upgrade, so *rollback failed instances on
+  policy breach* can stay off.
 - Instances that start the service on boot from the image alone; settings
   come from the IaC (custom data, app configuration), not from the package.
 
@@ -322,7 +327,9 @@ join rights on that scale set's subnet and load balancer (Network Contributor
 on each, or a custom role with `subnets/join/action`,
 `loadBalancers/backendAddressPools/join/action` and
 `loadBalancers/probes/join/action`: Azure re-checks every linked network
-resource when the model changes) and **Reader** on the gallery image definition. Scale sets in another
+resource when the model changes) and **Reader** on the gallery image definition, and on
+the one the scale set uses today if that is another: a rollback returns to it.
+Scale sets in another
 subscription need the gallery shared with it. Tell the IaC to ignore the
 scale set's image reference, or its next run rolls the release back.
 [[- end ]]

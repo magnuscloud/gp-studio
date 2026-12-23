@@ -1,6 +1,6 @@
 id: kubernetes
 kind: deploy
-version: 0.8.2
+version: 0.8.3
 title: Kubernetes with GitOps (Amazon EKS, AKS or GKE; Argo CD or Flux)
 short: "Kubernetes"
 short_by_cloud: { aws: EKS, azure: AKS, gcp: GKE }
@@ -15,7 +15,7 @@ files:
   - path: "{{dir}}/deploy/gitops-wait.sh"
     template: gitops-wait.sh.tmpl
     comment: "#"
-    when: deploy.sync_status
+    when: pipeline.sync_status
   - path: "{{dir}}/deploy/smoke-test.sh"
     template: ../common/smoke-test.sh.tmpl
     comment: "#"

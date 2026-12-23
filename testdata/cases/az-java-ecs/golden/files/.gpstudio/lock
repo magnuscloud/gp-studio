@@ -1,15 +1,15 @@
 {
   "config_sha256": "d4b6f7f603a3094c4ed1700f5f90a08ad2a53c5b2788706d83ac400ef5db3223",
   "files": {
-    ".azure-pipelines/gpstudio-ci.yml": "c2de9b8d4de68594bb62188845e1376d75fc25c6e039457f473f15dae2ba1f37",
-    ".gpstudio/NEXT_STEPS.md": "5785d85268dce387d73441fc059285e4350b21db5ed85769c253d4d5c06ec80c",
-    ".gpstudio/architecture.md": "f87430c4a8d3cf89be8963b99aee679db36a9ba6cb9c738c55cf6d720c2a5755",
-    ".gpstudio/aws-permissions.md": "f6c9ea4d02f03b6a7f6e669606286005936a92afb79103becea84a7b9f0a7161",
+    ".azure-pipelines/gpstudio-ci.yml": "6092349db39eb205f0e6b4f9cf003340e4ec07490fe5fb8f543e86c89f9f849d",
+    ".gpstudio/NEXT_STEPS.md": "151448a8a56c35fa8ab95a5e2ce59ff3a8d30f0274eff48739a065ee2f04717f",
+    ".gpstudio/architecture.md": "b01a16bf70a90bee137d82d524df39ba7461bab192faa80168242835e166b68e",
+    ".gpstudio/aws-permissions.md": "bccdd5e5efdf670e3bd60dc11921244019a70bff447647928f42dea8986ad271",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/ecs-deploy.sh": "69f0ad941a9edf2707fa66e857714b4a9543321000dcb157c88a7a68bd8a51d7",
-    ".gpstudio/deploy/smoke-test.sh": "48f2b6a4f489056ebf20b2618ca19ffda80e52b86de1779be6fb3288d99c2d77",
-    ".gpstudio/policy.yaml": "40a227580a8ebbc86d9cc26778ffd726e73a0c05dafd6ee9eec053c2fd703eb1",
-    "Dockerfile": "c71452011e1498671e5ddc1f6daaa1e0cdf7753e7e03cb57ea7e6a47b0d609a8"
+    ".gpstudio/deploy/ecs-deploy.sh": "53ac6d2c2ac5b9af4a8ca4ec2f23540ddf8efdf976571eae06a9c9c7189e444b",
+    ".gpstudio/deploy/smoke-test.sh": "6f2f88f47db909c9ee874bcaa16bcce0b2037fcc5182e21866cf3f21ced120cc",
+    ".gpstudio/policy.yaml": "dd20755149488b9b8a6b5478d8128b58d6b6b173e595831a28067fda55ad0c5c",
+    "Dockerfile": "7438a463e9e62824eb3721636c28404ecb8f47719493234e21e95c207603b43e"
   },
   "generator": "GP Studio",
   "modules": {
@@ -19,5 +19,5 @@
     "language": "java-maven@0.3.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.14"
+  "template_set": "0.41.15"
 }

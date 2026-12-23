@@ -1,6 +1,6 @@
 id: vmss
 kind: deploy
-version: 0.1.2
+version: 0.1.3
 title: Azure Virtual Machine Scale Sets (gallery image)
 short: "VM Scale Sets"
 # Bakes each candidate zip package into an Azure Compute Gallery image
@@ -26,7 +26,7 @@ files:
     comment: "#"
 
 features:
-  - {card: Deployment, text: "Azure VM Scale Sets from gallery images: the scale set's model gets the new image version, then a rolling upgrade (your policy's batch size and health checks)", tool: azcli}
+  - {card: Deployment, text: "Azure VM Scale Sets from gallery images: the scale set's model gets the new image version, then a rolling upgrade (your policy's batch size and health checks); a failed upgrade puts the previous image back", tool: azcli}
   - {card: Deployment, text: "Images baked in CI on a temporary VM with no public IP or inbound access (Run Command), generalized, kept as Azure Compute Gallery image versions tagged with the package's SHA-256"}
   - {card: Supply chain, text: "image.json (image version, package SHA-256) signed beside the release; CD deploys only the image a verified record names"}
 

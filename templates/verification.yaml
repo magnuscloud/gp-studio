@@ -617,16 +617,16 @@ pipelines:
     sample: github-actions-node
     ci: jenkins
     level: ci
-    template_set: 0.41.10
+    template_set: 0.41.15
     date: "2026-12-23"
-    where: Jenkins LTS in Docker (multibranch job), branch e2e-migrate-github-actions-node-to-jenkins of magnuscloud/gpstudio-e2e-ci
+    where: Jenkins LTS in Docker on a virtual machine (multibranch job), branch e2e-migrate-github-actions-node-to-jenkins of magnuscloud/gpstudio-e2e-ci
     tested: "Migrated Jenkinsfile on a branch build: Node.js build and tests, Gitleaks, Semgrep, Trivy and Checkov gates, hardened image built, scanned and its SBOM made"
     notes:
       - Applied with --overwrite-edited, as the migration checklist says, so the hardened Dockerfile replaced the sample's
       - Sample app code in place of the sample's stub
     gaps:
       - Push, deploy, signing and release on main (need the AWS account)
-    fingerprint: 7a1078283a286c489adf3a6fd8ea2e2bf3864f6baaba1f8736232dc67931568d
+    fingerprint: be52859026994faf40ae891831d2691669bded9aa1bfb7a076ab470b8befd6c9
   - id: azure-devops-ci
     ci: azure-devops
     target: none
@@ -2780,6 +2780,1205 @@ pipelines:
         go_version: "1.27"
         id: go
         main_package: ./cmd/fares
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: github-actions-app-service
+    ci: github-actions
+    cloud: azure
+    target: app-service
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    runs:
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51289189566
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51290450694
+    tested: Node.js image built, scanned, pushed to Azure Container Registry, deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Linux Premium v3 plan; ACR repository permissions with ABAC conditions
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: bb8d890dc41ae29d329d42975fbe29fc193af45e1114797aa473630e0fb98a9e
+    config:
+      ci:
+        default_branch: main
+        dependabot: true
+        repository: example-org/e2e-app
+        runner: ubuntu-24.04
+        system: github-actions
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        slot: staging
+        smoke_command: ""
+        smoke_path: /health
+        target: app-service
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        name: exampleapps
+        repository: ""
+        type: acr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: github-actions-app-service-zip
+    ci: github-actions
+    cloud: azure
+    target: app-service-zip
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    runs:
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51290301639
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51291739039
+    tested: Node.js package built, scanned and uploaded to Blob Storage, zip-deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Linux Premium v3 plan
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: 68315c3acdb75f935ebfb3a49fe5b196c890474b3f42a0ac18453aa4cbf71075
+    config:
+      ci:
+        default_branch: main
+        dependabot: true
+        repository: example-org/e2e-app
+        runner: ubuntu-24.04
+        system: github-actions
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        candidate_container: candidate
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        release_container: release
+        slot: staging
+        smoke_command: ""
+        smoke_path: /health
+        storage_account: ""
+        target: app-service-zip
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: github-actions-aks-argocd
+    ci: github-actions
+    cloud: azure
+    target: kubernetes
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    runs:
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51295389306
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51296860491
+    tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Kubernetes Service (AKS) through Argo CD in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Separate AKS clusters for DEV and INT
+      - Kyverno 1.20 in the INT cluster admitted the signed release and refused unsigned and foreign images
+      - Without the options that need a GitHub App or branch rules (sync status, locked deploy branches)
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: 3a0c373e32c793fe6c112d3b3bf54d01b0315cfa6415a34407cb5cda06dfaa11
+    config:
+      ci:
+        default_branch: main
+        dependabot: true
+        repository: example-org/e2e-app
+        runner: ubuntu-24.04
+        system: github-actions
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        gitops: argocd
+        image_name: ""
+        lock_branches: false
+        manifests_dir: deploy/k8s
+        namespace: ""
+        port: 8080
+        smoke_command: ""
+        smoke_path: /health
+        sync_status: false
+        target: kubernetes
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        name: exampleapps
+        repository: ""
+        type: acr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: github-actions-vmss
+    ci: github-actions
+    cloud: azure
+    target: vmss
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    runs:
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51296632453
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51300104759
+    tested: Node.js package baked into a Compute Gallery image and rolled out to a VM scale set in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and rolled out to two instances in INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - ARM64 sizes with NVMe disks (Standard_D1pls_v7), the only small size a trial subscription offers
+      - A release broken on purpose failed its INT upgrade and the previous image was put back
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: 5ab6cdc09c2862e14c266f1e731597d1d5a57abe543c4fa8fcedd790d5ad4b91
+    config:
+      ci:
+        default_branch: main
+        dependabot: true
+        repository: example-org/e2e-app
+        runner: ubuntu-24.04
+        system: github-actions
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        base_image: /subscriptions/00000000-0000-4000-8000-0000000000bb/resourceGroups/images/providers/Microsoft.Compute/galleries/examplegallery/images/nvme-base/versions/1.0.1
+        candidate_container: candidate
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        install_dir: /opt/e2e
+        release_container: release
+        service: e2e
+        smoke_command: ""
+        smoke_path: /health
+        storage_account: ""
+        target: vmss
+        vm_size: Standard_D1pls_v7
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: gitlab-ci-app-service
+    ci: gitlab-ci
+    cloud: azure
+    target: app-service
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project; Azure sandbox subscription
+    tested: Node.js image built, scanned, pushed to Azure Container Registry, deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Linux Premium v3 plan; ACR repository permissions with ABAC conditions
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: 617f248698b5777b9ff6e6d30041d9db3c4ea2f6d2c3fbb9dbeb6f0246c0f059
+    config:
+      ci:
+        default_branch: main
+        gitlab_url: https://gitlab.com
+        renovate: true
+        repository: example-org/e2e-app
+        runner_tags: []
+        system: gitlab-ci
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        slot: staging
+        smoke_command: ""
+        smoke_path: /health
+        target: app-service
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        name: exampleapps
+        repository: ""
+        type: acr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: gitlab-ci-app-service-zip
+    ci: gitlab-ci
+    cloud: azure
+    target: app-service-zip
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project; Azure sandbox subscription
+    tested: Python package built, scanned and uploaded to Blob Storage, zip-deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Linux Premium v3 plan
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: d66d8e56f8aa3e6ebdad694ba4f1d70d715b0d77788a4c33f8b04ed8ac74ca48
+    config:
+      ci:
+        default_branch: main
+        gitlab_url: https://gitlab.com
+        renovate: true
+        repository: example-org/e2e-app
+        runner_tags: []
+        system: gitlab-ci
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        candidate_container: candidate
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        release_container: release
+        slot: staging
+        smoke_command: ""
+        smoke_path: /health
+        storage_account: ""
+        target: app-service-zip
+      language:
+        id: python-pip
+        python_version: "3.13"
+        start: app.py
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: gitlab-ci-aks-flux
+    ci: gitlab-ci
+    cloud: azure
+    target: kubernetes
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project; Azure sandbox subscription
+    tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Kubernetes Service (AKS) through Flux in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Separate AKS clusters for DEV and INT
+      - Kyverno 1.20 in the INT cluster admitted the signed release and refused unsigned and foreign images
+      - Deploy branches copied to a throwaway Git server for the clusters, which had no access to the private project
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: 4e3f22925a717b875783ab2181d437b65639462c96cb439d6983cef39bb9b6a5
+    config:
+      ci:
+        default_branch: main
+        gitlab_url: https://gitlab.com
+        renovate: true
+        repository: example-org/e2e-app
+        runner_tags: []
+        system: gitlab-ci
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        gitops: flux
+        image_name: ""
+        lock_branches: true
+        manifests_dir: deploy/k8s
+        namespace: ""
+        port: 8080
+        smoke_command: ""
+        smoke_path: /health
+        sync_status: true
+        target: kubernetes
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        name: exampleapps
+        repository: ""
+        type: acr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: gitlab-ci-vmss
+    ci: gitlab-ci
+    cloud: azure
+    target: vmss
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project; Azure sandbox subscription
+    tested: Node.js package baked into a Compute Gallery image and rolled out to a VM scale set in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and rolled out to two instances in INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - ARM64 sizes with NVMe disks (Standard_D1pls_v7), the only small size a trial subscription offers
+      - Ran just before the automatic rollback was added to the deploy script, which ran for real from GitHub Actions
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: 5e6a0926019ef401fef39e02ff020572ae17cde52ade5b6eb81f3c2f0236de46
+    config:
+      ci:
+        default_branch: main
+        gitlab_url: https://gitlab.com
+        renovate: true
+        repository: example-org/e2e-app
+        runner_tags: []
+        system: gitlab-ci
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        base_image: /subscriptions/00000000-0000-4000-8000-0000000000bb/resourceGroups/images/providers/Microsoft.Compute/galleries/examplegallery/images/nvme-base/versions/1.0.1
+        candidate_container: candidate
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        install_dir: /opt/e2e
+        release_container: release
+        service: e2e
+        smoke_command: ""
+        smoke_path: /health
+        storage_account: ""
+        target: vmss
+        vm_size: Standard_D1pls_v7
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: azure-devops-app-service
+    ci: azure-devops
+    cloud: azure
+    target: app-service
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
+    tested: .NET image built, scanned, pushed to Azure Container Registry, deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Linux Premium v3 plan; ACR repository permissions with ABAC conditions
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: f2f2cc6106a0559418509a0fadff0b2e4e316449733f84c9fa2f1efc7c96e8e7
+    config:
+      ci:
+        default_branch: main
+        pool: ""
+        renovate: true
+        repository: example-org/e2e-app
+        system: azure-devops
+        vm_image: ubuntu-24.04
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        slot: staging
+        smoke_command: ""
+        smoke_path: /health
+        target: app-service
+      language:
+        dotnet_version: "10.0"
+        id: dotnet
+        project: src/App/App.csproj
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        name: exampleapps
+        repository: ""
+        type: acr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: azure-devops-app-service-zip
+    ci: azure-devops
+    cloud: azure
+    target: app-service-zip
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
+    tested: .NET package built, scanned and uploaded to Blob Storage, zip-deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Linux Premium v3 plan
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: 097c42c62ebf7c6bf71107f346e12eadfeba8bc95a965abbb0eca4a4729d7aa1
+    config:
+      ci:
+        default_branch: main
+        pool: ""
+        renovate: true
+        repository: example-org/e2e-app
+        system: azure-devops
+        vm_image: ubuntu-24.04
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        candidate_container: candidate
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        release_container: release
+        slot: staging
+        smoke_command: ""
+        smoke_path: /health
+        storage_account: ""
+        target: app-service-zip
+      language:
+        dotnet_version: "10.0"
+        id: dotnet
+        project: src/App/App.csproj
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: azure-devops-aks-flux
+    ci: azure-devops
+    cloud: azure
+    target: kubernetes
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
+    tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Kubernetes Service (AKS) through Flux in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Separate AKS clusters for DEV and INT
+      - Kyverno 1.20 in the INT cluster admitted the signed release and refused unsigned and foreign images
+      - Deploy branches copied to a throwaway Git server for the clusters, which had no access to the private project
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: a495c145c058f2722cd7a94158bc8cac692abd0efb2f40bc5322dc0fb408c1e0
+    config:
+      ci:
+        default_branch: main
+        pool: ""
+        renovate: true
+        repository: example-org/e2e-app
+        system: azure-devops
+        vm_image: ubuntu-24.04
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        gitops: flux
+        image_name: ""
+        lock_branches: true
+        manifests_dir: deploy/k8s
+        namespace: ""
+        port: 8080
+        smoke_command: ""
+        smoke_path: /health
+        sync_status: true
+        target: kubernetes
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        name: exampleapps
+        repository: ""
+        type: acr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: jenkins-app-service
+    ci: jenkins
+    cloud: azure
+    target: app-service
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: Jenkins LTS in Docker on a virtual machine (multibranch jobs); Azure sandbox subscription
+    tested: Go image built, scanned, pushed to Azure Container Registry, deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Linux Premium v3 plan; ACR repository permissions with ABAC conditions
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: e6650e2ff8fec82fb0a5dc9f2104675b2283c9dacbb56d2cd5df0dd68c66a1b0
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: example-org/e2e-app
+        system: jenkins
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        slot: staging
+        smoke_command: ""
+        smoke_path: /health
+        target: app-service
+      language:
+        go_version: "1.27"
+        id: go
+        main_package: .
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        name: exampleapps
+        repository: ""
+        type: acr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: jenkins-app-service-zip
+    ci: jenkins
+    cloud: azure
+    target: app-service-zip
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: Jenkins LTS in Docker on a virtual machine (multibranch jobs); Azure sandbox subscription
+    tested: Java (Maven) package built, scanned and uploaded to Blob Storage, zip-deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Linux Premium v3 plan
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: aa49ff6d63c6f0d2e5bd970bddb1dbb0ce708e3a15ad8d6a911397bda5fe16f2
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: example-org/e2e-app
+        system: jenkins
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        candidate_container: candidate
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        release_container: release
+        slot: staging
+        smoke_command: ""
+        smoke_path: /health
+        storage_account: ""
+        target: app-service-zip
+      language:
+        id: java-maven
+        jar_path: target/app.jar
+        java_version: 21
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: jenkins-aks-argocd
+    ci: jenkins
+    cloud: azure
+    target: kubernetes
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: Jenkins LTS in Docker on a virtual machine (multibranch jobs); Azure sandbox subscription
+    tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Kubernetes Service (AKS) through Argo CD in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - Separate AKS clusters for DEV and INT
+      - Kyverno 1.20 in the INT cluster admitted the signed release and refused unsigned and foreign images
+      - Deploy branches copied to a throwaway Git server for the clusters, which had no access to the private project
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: a90e3a467d957596d94abe9d3e819819b6ca941aa012dd5edbfa894e4b7e097d
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: example-org/e2e-app
+        system: jenkins
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        gitops: argocd
+        image_name: ""
+        lock_branches: true
+        manifests_dir: deploy/k8s
+        namespace: ""
+        port: 8080
+        smoke_command: ""
+        smoke_path: /health
+        sync_status: true
+        target: kubernetes
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        name: exampleapps
+        repository: ""
+        type: acr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: jenkins-vmss
+    ci: jenkins
+    cloud: azure
+    target: vmss
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: Jenkins LTS in Docker on a virtual machine (multibranch jobs); Azure sandbox subscription
+    tested: Node.js package baked into a Compute Gallery image and rolled out to a VM scale set in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and rolled out to two instances in INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - ARM64 sizes with NVMe disks (Standard_D1pls_v7), the only small size a trial subscription offers
+      - Ran just before the automatic rollback was added to the deploy script, which ran for real from GitHub Actions
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: f17f734e5717dc6ec9f77ec9c16b3ea590e623a1136747f5ee46ee309daa0ab4
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: example-org/e2e-app
+        system: jenkins
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        base_image: /subscriptions/00000000-0000-4000-8000-0000000000bb/resourceGroups/images/providers/Microsoft.Compute/galleries/examplegallery/images/nvme-base/versions/1.0.1
+        candidate_container: candidate
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        install_dir: /opt/e2e
+        release_container: release
+        service: e2e
+        smoke_command: ""
+        smoke_path: /health
+        storage_account: ""
+        target: vmss
+        vm_size: Standard_D1pls_v7
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: jenkins-container-apps
+    ci: jenkins
+    cloud: azure
+    target: container-apps
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: Jenkins LTS in Docker on a virtual machine (multibranch jobs); Azure sandbox subscription
+    tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Container Apps in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: 0e079cf5a3fc5836601aa31261323304f043b27b5608a6ca35793aab64cc9b7e
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: example-org/e2e-app
+        system: jenkins
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        container: ""
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        smoke_command: ""
+        smoke_path: /health
+        target: container-apps
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        name: exampleapps
+        repository: ""
+        type: acr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: jenkins-functions
+    ci: jenkins
+    cloud: azure
+    target: functions
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: Jenkins LTS in Docker on a virtual machine (multibranch jobs); Azure sandbox subscription
+    tested: Node.js zip package built, scanned and uploaded to Blob Storage, zip-deployed to an Azure Function App in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: bc8f352fbcd05a9c9be938ae1850518206b25ee67f6900820eccc7999d0137aa
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: example-org/e2e-app
+        system: jenkins
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        candidate_container: candidate
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        release_container: release
+        slot: staging
+        smoke_command: ""
+        smoke_path: /health
+        storage_account: ""
+        target: functions
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
       mirror:
         login: none
         registries: {}

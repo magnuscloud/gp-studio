@@ -5,9 +5,10 @@
 # client pipeline runs exactly what was reviewed. Update pins deliberately,
 # review the changelog, and bump the template set version.
 #
-# Container images were resolved from their registries on 2026-12-04; the
-# distroless Node, Java and Python runtime images were refreshed on 2026-12-23
-# (glibc fix for CVE-2026-136270).
+# Container images were resolved from their registries on 2026-12-04; every
+# image whose tag had moved since was refreshed on 2026-12-23 (glibc fix for
+# CVE-2026-136270; .NET 10.0.16, whose predecessor fails the image scan with
+# five fixed high findings).
 # GitHub Actions are pinned by commit SHA (resolved 2026-12-06 from each
 # action's release tag, the latest release of the major version in use).
 # Generated workflows reference the SHA with the release tag as a comment,
@@ -29,11 +30,11 @@ images:
   gcloud:   {image: gcr.io/google.com/cloudsdktool/google-cloud-cli, tag: "594.0.1-slim", digest: "sha256:934bb306bc5a5e103baaf1f95d39d2ccc7e8bf0c778f6450ad7574783203df3b", license: Apache-2.0}
   jq:       {image: ghcr.io/jqlang/jq, tag: "1.8.2", digest: "sha256:b9c68867e5766576263a222e91db3de422d802069c7af70440e667a95344e486", license: MIT}
   # Zips package/ reproducibly (zip packages for Lambda and EC2), 2026-12-06.
-  python:   {image: docker.io/library/python, tag: 3.13-slim-trixie, digest: "sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7", license: PSF-2.0}
+  python:   {image: docker.io/library/python, tag: 3.13-slim-trixie, digest: "sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534", license: PSF-2.0}
   # GitLab CI jobs run in the Docker CLI image with a Docker-in-Docker service
   # (the runner starts both), resolved 2026-12-06.
-  docker-cli:  {image: docker.io/library/docker, tag: 29.10.1-cli, digest: "sha256:4e60c31615e83523afbb59773b25d055c0da9edcd5f80a4c6a6eebad49de1a25", license: Apache-2.0}
-  docker-dind: {image: docker.io/library/docker, tag: 29.10.1-dind, digest: "sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679", license: Apache-2.0}
+  docker-cli:  {image: docker.io/library/docker, tag: 29.10.1-cli, digest: "sha256:960ff7847fdf81be967b26b92fb38d89a2c887452d9c4e235e82b39737183967", license: Apache-2.0}
+  docker-dind: {image: docker.io/library/docker, tag: 29.10.1-dind, digest: "sha256:637dfe00c0d4978768f4037864ecf8cb35f7a7ca6125f588fda21846f324141f", license: Apache-2.0}
   # Renders the Kubernetes overlays (GitOps target). linux/amd64 only.
   kustomize: {image: registry.k8s.io/kustomize/kustomize, tag: v5.8.3, digest: "sha256:429eda4a1c76a7de458d0c4ca3ded9b5d764899ff6bdaeccc1d98b1b6ee873e4", license: Apache-2.0}
 
@@ -46,8 +47,8 @@ base_images:
   distroless-java17:  {image: gcr.io/distroless/java17-debian13, tag: nonroot, digest: "sha256:fa16142bae7480e63a51927637acfcdc33d4c6fc6357a9db3de13feeec9fc0ac"}
   distroless-java21:  {image: gcr.io/distroless/java21-debian13, tag: nonroot, digest: "sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3"}
   distroless-java25:  {image: gcr.io/distroless/java25-debian13, tag: nonroot, digest: "sha256:1824306a43ade0e23658a606e8b6bd4422778a5e5d437cfc7c4035dce32396ca"}
-  node-22:            {image: docker.io/library/node, tag: 22-bookworm-slim, digest: "sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb"}
-  node-24:            {image: docker.io/library/node, tag: 24-trixie-slim, digest: "sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143"}
+  node-22:            {image: docker.io/library/node, tag: 22-bookworm-slim, digest: "sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e"}
+  node-24:            {image: docker.io/library/node, tag: 24-trixie-slim, digest: "sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6"}
   distroless-node22:  {image: gcr.io/distroless/nodejs22-debian13, tag: nonroot, digest: "sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533"}
   distroless-node24:  {image: gcr.io/distroless/nodejs24-debian13, tag: nonroot, digest: "sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe"}
   # Go (2026-12-23): toolchain images, and distroless static for the binary.
@@ -56,29 +57,29 @@ base_images:
   distroless-static:  {image: gcr.io/distroless/static-debian13, tag: nonroot, digest: "sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5"}
   # Python (2026-12-06): distroless Python is Debian 13's Python 3.13, so the
   # build images are 3.13 too (packages are installed for that interpreter).
-  python-3.13:        {image: docker.io/library/python, tag: 3.13-slim-trixie, digest: "sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"}
+  python-3.13:        {image: docker.io/library/python, tag: 3.13-slim-trixie, digest: "sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534"}
   uv-python3.13:      {image: ghcr.io/astral-sh/uv, tag: 0.13.13-python3.13-trixie-slim, digest: "sha256:9e39bc6371dd6bbbff46f98f7228ad4aa0ba50a4082055908b4344f205c49e00"}
   distroless-python3: {image: gcr.io/distroless/python3-debian13, tag: nonroot, digest: "sha256:ea9e345788506e3b546f48ac256f461ab4c98bd08360878ae27fb1ec500304f0"}
   # AWS Lambda base images (target lambda-image): Amazon Linux 2023 with the
   # Lambda runtime interface client.
-  lambda-nodejs22:        {image: public.ecr.aws/lambda/nodejs, tag: "22", digest: "sha256:66131e02927d07a3a9988052d78b26984462ed17dbc8e83ea9ef00134c712696"}
-  lambda-nodejs24:        {image: public.ecr.aws/lambda/nodejs, tag: "24", digest: "sha256:825b14f78a776af62189e2f96d60593a70745ab67111c338954f4ad27401e1db"}
-  lambda-python3.13:      {image: public.ecr.aws/lambda/python, tag: "3.13", digest: "sha256:22d6ce7b16711247e85e90e8354a4e9a116a8c5ad2a4ecba04fa02cc6873e8f1"}
-  lambda-java17:          {image: public.ecr.aws/lambda/java, tag: "17", digest: "sha256:c9cf8e656ea5800aebd0fad7a1d2639790c838754d05578af6684927fadac479"}
-  lambda-java21:          {image: public.ecr.aws/lambda/java, tag: "21", digest: "sha256:9ff611f7ffedacf7c68a3d5f336d2df58e5cc88dbfae28aeab9c84e058cfe8f0"}
-  lambda-java25:          {image: public.ecr.aws/lambda/java, tag: "25", digest: "sha256:dcc46d7d764c75f09219283818ed65a757d897d769e2ac4d5655696afac9a277"}
-  lambda-dotnet8.0:       {image: public.ecr.aws/lambda/dotnet, tag: "8", digest: "sha256:a51a672c75d049ea6be8530923702b08d0d30bda8c489110aff4f7dba90130d3"}
-  lambda-dotnet10.0:      {image: public.ecr.aws/lambda/dotnet, tag: "10", digest: "sha256:24559d34bde1e1b3b2616951fcf8423b7ef4892e06c8a499278e6642f96da07a"}
-  lambda-provided-al2023: {image: public.ecr.aws/lambda/provided, tag: al2023, digest: "sha256:92d2914d1ce1ac9975e2dac0d0768e3fc8ccf34f5a422384340fd41cd163aa15"}
+  lambda-nodejs22:        {image: public.ecr.aws/lambda/nodejs, tag: "22", digest: "sha256:18cfc8420afe1eab075764dbca56f9694fcd7ddbe717161db3ef581f65227fec"}
+  lambda-nodejs24:        {image: public.ecr.aws/lambda/nodejs, tag: "24", digest: "sha256:7614fb6a59bdd56e29b23f0fc05cf6a260e5553f7359ca38961e267d8aa01525"}
+  lambda-python3.13:      {image: public.ecr.aws/lambda/python, tag: "3.13", digest: "sha256:52dd585ea7dcaf2f13d7fc3c8413472c9afac1747dd56177e37bdaa94852c23a"}
+  lambda-java17:          {image: public.ecr.aws/lambda/java, tag: "17", digest: "sha256:8755e0e010aa033f05dc288d6cdc15cb5183d14e6d796b024a7aae928c2fecde"}
+  lambda-java21:          {image: public.ecr.aws/lambda/java, tag: "21", digest: "sha256:11fbda777b26755274f32528b4a76e7c964bca43c08a0131621e70ca058c8b7b"}
+  lambda-java25:          {image: public.ecr.aws/lambda/java, tag: "25", digest: "sha256:024102c5f0913df8eb790d93e29af8287f3ad3676c31667df6a513e9fc3c73ef"}
+  lambda-dotnet8.0:       {image: public.ecr.aws/lambda/dotnet, tag: "8", digest: "sha256:e3d227d43c61349381826f0ca57f9f76fa16252542439e99dd476366ad6e7310"}
+  lambda-dotnet10.0:      {image: public.ecr.aws/lambda/dotnet, tag: "10", digest: "sha256:9b82f773449317c6d02ebc29e898a126b205c6de18f87540b9f8c051354b3b33"}
+  lambda-provided-al2023: {image: public.ecr.aws/lambda/provided, tag: al2023, digest: "sha256:a1413faebf7e769ee4f70e8dbb1ba45a2902add1362b230086bb3b1a6d2821fb"}
   # Java with Gradle (2026-12-06): JDK images; the project's wrapper brings Gradle.
-  temurin-jdk-17:     {image: docker.io/library/eclipse-temurin, tag: 17-jdk-noble, digest: "sha256:1f007816337aa8825999d48a14f2891baee0a52fafe572c17d0b88ddb4163158"}
-  temurin-jdk-21:     {image: docker.io/library/eclipse-temurin, tag: 21-jdk-noble, digest: "sha256:43151467884a80872f6b3683c08969a8d07188ce3d0c357da52bb7e931c350c1"}
-  temurin-jdk-25:     {image: docker.io/library/eclipse-temurin, tag: 25-jdk-noble, digest: "sha256:e1a6ad3d4280bd8c0e501c240b51c85534caf2322a2ae9156fc64ed263f3892f"}
+  temurin-jdk-17:     {image: docker.io/library/eclipse-temurin, tag: 17-jdk-noble, digest: "sha256:e1023fefc4dc08fe5d48911edd23a43534c131cd06565857761a6485c59066c4"}
+  temurin-jdk-21:     {image: docker.io/library/eclipse-temurin, tag: 21-jdk-noble, digest: "sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630"}
+  temurin-jdk-25:     {image: docker.io/library/eclipse-temurin, tag: 25-jdk-noble, digest: "sha256:4b8048a40721206a8880e8cd3a6a699fb3d94be4afb5c8ff587bbd8b303149a1"}
   # .NET (2026-12-06): SDK, and ASP.NET Core chiseled (no shell, non-root).
   dotnet-sdk-8.0:         {image: mcr.microsoft.com/dotnet/sdk, tag: 8.0-noble, digest: "sha256:3d5cad4bb76fd0130aefd6c629f7267c4aad40cccc86f7fbd1c81e277b58493b"}
-  dotnet-sdk-10.0:        {image: mcr.microsoft.com/dotnet/sdk, tag: 10.0-noble, digest: "sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff"}
+  dotnet-sdk-10.0:        {image: mcr.microsoft.com/dotnet/sdk, tag: 10.0-noble, digest: "sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e"}
   aspnet-chiseled-8.0:    {image: mcr.microsoft.com/dotnet/aspnet, tag: 8.0-noble-chiseled, digest: "sha256:d71357e76fc64ab5bd62a9d98ba335f746402e08004acad6561fd337ff83c0a4"}
-  aspnet-chiseled-10.0:   {image: mcr.microsoft.com/dotnet/aspnet, tag: 10.0-noble-chiseled, digest: "sha256:9ff147edbb811d8943cef69d05ede5b54f1420e90e3485e2a09150b7ebc0a832"}
+  aspnet-chiseled-10.0:   {image: mcr.microsoft.com/dotnet/aspnet, tag: 10.0-noble-chiseled, digest: "sha256:b0d2fb5222beaf8dd6501192a8cafbef42a04fcfcc72602ecd4c4e756aacc2fb"}
 
 actions:
   checkout:         {repo: actions/checkout, tag: v4.4.0, sha: "11d5960a326750d5838078e36cf38b85af677262"}

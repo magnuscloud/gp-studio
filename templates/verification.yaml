@@ -1974,7 +1974,7 @@ pipelines:
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.12
+    template_set: 0.41.13
     date: "2026-12-23"
     where: Jenkins LTS in Docker (multibranch job), throwaway Google Cloud project
     tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
@@ -1982,7 +1982,7 @@ pipelines:
       - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
     gaps:
       - Approvals (both environments deployed without reviewers)
-    fingerprint: 338d5c269366f77993e68a6c8141f50221ba19785dfa401a2d5fafc4795d7d3a
+    fingerprint: d9b8f65e629ca26a4c8fc77fc7616e8e1bf28f81211b1a4b0e2b34df4fa6ae49
     config:
       ci:
         agent_label: docker
@@ -2017,7 +2017,7 @@ pipelines:
       language:
         entrypoint: server.js
         id: node
-        node_version: 22
+        node_version: 24
       mirror:
         login: none
         registries: {}
@@ -2025,10 +2025,10 @@ pipelines:
       project:
         name: e2e-app
       registry:
-        image: e2e-app
+        image: ""
         location: us-central1
-        project: example-delivery
-        repository: e2e-app
+        project: ""
+        repository: ""
         type: artifact-registry
       security:
         fail_on: high
@@ -2266,17 +2266,16 @@ pipelines:
     cloud: gcp
     target: mig
     level: ci-cd
-    template_set: 0.41.13
+    template_set: 0.41.14
     date: "2026-12-23"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51235743474
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51236824294
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51268567186
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51271183701
     tested: "Java zip package baked into a Compute Engine image, rolled out to zonal managed instance groups, DEV and INT: Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
     gaps:
       - Approvals (both environments deployed without reviewers)
       - Regional groups
-      - Rollback of a release that does not become healthy
-    fingerprint: 63020ed9180e95148fc54fa42dd909b072e9e98aa6e9238c4ebd4a8afc9f2bcd
+    fingerprint: 2ad8ef9ce302bdda71cc16708635149590518193ccf3afe4711dd2eff333ad6f
     config:
       ci:
         default_branch: main
@@ -2419,18 +2418,18 @@ pipelines:
     cloud: gcp
     target: kubernetes
     level: ci-cd
-    template_set: 0.41.13
+    template_set: 0.41.14
     date: "2026-12-23"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51239657718
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51240486997
-    tested: "Go image to GKE with Argo CD, DEV and INT: deploy branches, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51259144727
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51259739907
+    tested: "Go image to GKE with Argo CD, DEV and INT: INT after a required review, its deploy branch locked to a GitHub App, Argo CD's commit status awaited, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    notes:
+      - GitHub refused direct pushes to the locked INT branch, also from the repository's owner
     gaps:
-      - Approvals (both environments deployed without reviewers)
-      - "Locked deploy branches and waiting for Argo CD's commit status (both turned off: they need GitHub Apps)"
       - Separate clusters per environment (one cluster, two namespaces)
       - Signature enforcement in the cluster (Kyverno)
-    fingerprint: 40aa7709536db4b75058124c8e093994a254815c49d08e81bc0623b6f4840366
+    fingerprint: 1ba33ee830c493ab25083a7e3923b6d22f5cbf32807c742e1a5fce18f7e30197
     config:
       ci:
         default_branch: main
@@ -2453,17 +2452,17 @@ pipelines:
         environments:
           - approval: false
             name: gke-dev
-          - approval: false
+          - approval: true
             name: gke-int
         gitops: argocd
         image_name: ""
-        lock_branches: false
+        lock_branches: true
         manifests_dir: deploy/k8s
         namespace: ""
         port: 8080
         smoke_command: ""
         smoke_path: /health
-        sync_status: false
+        sync_status: true
         target: kubernetes
       language:
         go_version: "1.27"
@@ -2481,6 +2480,315 @@ pipelines:
         project: ""
         repository: ""
         type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: jenkins-gke-argocd
+    ci: jenkins
+    cloud: gcp
+    target: kubernetes
+    level: ci-cd
+    template_set: 0.41.14
+    date: "2026-12-23"
+    where: Jenkins LTS in Docker (multibranch job), throwaway Google Cloud project
+    tested: "Go image to GKE with Argo CD, DEV and INT: deploy branches, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    notes:
+      - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
+      - The deploy branches were in a private test git server that Argo CD could read
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+      - Separate clusters per environment (one cluster, two namespaces)
+      - Signature enforcement in the cluster (Kyverno)
+    fingerprint: df56a4b934e28d7cf44da439b36ff686b81ecc76206adb6358b92038bae19c20
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: e2e/app
+        system: jenkins
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: jenkins
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: gke-dev
+          - approval: false
+            name: gke-int
+        gitops: argocd
+        image_name: ""
+        lock_branches: true
+        manifests_dir: deploy/k8s
+        namespace: ""
+        port: 8080
+        smoke_command: ""
+        smoke_path: /health
+        sync_status: true
+        target: kubernetes
+      language:
+        go_version: "1.27"
+        id: go
+        main_package: ./cmd/fares
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: ""
+        location: us-central1
+        project: ""
+        repository: ""
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: azure-devops-gke-flux
+    ci: azure-devops
+    cloud: gcp
+    target: kubernetes
+    level: ci-cd
+    template_set: 0.41.14
+    date: "2026-12-23"
+    where: Azure DevOps Microsoft-hosted agents, private throwaway project
+    tested: "Java image to GKE with Flux, DEV and INT: deploy branches, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+      - Branch control checks on the service connections
+      - Flux reading the Azure DevOps repository directly (it read a copy of the deploy branches from a test git server)
+      - Separate clusters per environment (one cluster, two namespaces)
+      - Signature enforcement in the cluster (Kyverno)
+    fingerprint: 525f2ff036e5237e82488fbedba053297598ea492026f81ba4a23a6f3aba566f
+    config:
+      ci:
+        default_branch: main
+        organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
+        pool: ""
+        renovate: true
+        repository: example-org/e2e-app
+        system: azure-devops
+        vm_image: ubuntu-24.04
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: azure-devops
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: gke-dev
+          - approval: false
+            name: gke-int
+        gitops: flux
+        image_name: ""
+        lock_branches: true
+        manifests_dir: deploy/k8s
+        namespace: ""
+        port: 8080
+        smoke_command: ""
+        smoke_path: /health
+        sync_status: true
+        target: kubernetes
+      language:
+        id: java-maven
+        jar_path: target/app.jar
+        java_version: 21
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: ""
+        location: us-central1
+        project: ""
+        repository: ""
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: azure-devops-mig
+    ci: azure-devops
+    cloud: gcp
+    target: mig
+    level: ci-cd
+    template_set: 0.41.14
+    date: "2026-12-23"
+    where: Azure DevOps Microsoft-hosted agents, private throwaway project
+    tested: "Node.js zip package baked into a Compute Engine image, rolled out to zonal managed instance groups, DEV and INT: Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+      - Branch control checks on the service connections
+      - Regional groups
+    fingerprint: ad356e9f902430a0590cd3c479283efdc1aaa620aff3761ad45fd72810fffadd
+    config:
+      ci:
+        default_branch: main
+        organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
+        pool: ""
+        renovate: true
+        repository: example-org/e2e-app
+        system: azure-devops
+        vm_image: ubuntu-24.04
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: azure-devops
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        base_image: projects/example-delivery/global/images/family/e2e-base
+        candidate_bucket: example-delivery-candidate
+        environments:
+          - approval: false
+            name: mig-dev
+          - approval: false
+            name: mig-int
+        install_dir: ""
+        machine_type: e2-standard-2
+        release_bucket: example-delivery-release
+        service: ""
+        smoke_command: ""
+        smoke_path: /health
+        target: mig
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: jenkins-mig
+    ci: jenkins
+    cloud: gcp
+    target: mig
+    level: ci-cd
+    template_set: 0.41.14
+    date: "2026-12-23"
+    where: Jenkins LTS in Docker (multibranch job), throwaway Google Cloud project
+    tested: "Go zip package baked into a Compute Engine image, rolled out to zonal managed instance groups, DEV and INT: Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests, rollback of a broken release"
+    notes:
+      - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
+      - A release that failed its health check was rolled back to the previous one in a separate run
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+      - Regional groups
+    fingerprint: 78417f6f09bce86dd1bd8c96bde6ba52b3c8cc473fe8208763475a9f69733de0
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: e2e/app
+        system: jenkins
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: jenkins
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        base_image: projects/example-delivery/global/images/family/e2e-base
+        candidate_bucket: example-delivery-candidate
+        environments:
+          - approval: false
+            name: mig-dev
+          - approval: false
+            name: mig-int
+        install_dir: ""
+        machine_type: e2-standard-2
+        release_bucket: example-delivery-release
+        service: ""
+        smoke_command: ""
+        smoke_path: /health
+        target: mig
+      language:
+        go_version: "1.27"
+        id: go
+        main_package: ./cmd/fares
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
       security:
         fail_on: high
         iac_mode: warn

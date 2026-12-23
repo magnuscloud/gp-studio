@@ -1,6 +1,6 @@
 id: mig
 kind: deploy
-version: 0.1.0
+version: 0.1.1
 title: Compute Engine managed instance groups (baked image)
 short: "Managed instance groups"
 # Bakes each candidate zip package into a Compute Engine image on a
@@ -28,7 +28,7 @@ files:
     comment: "#"
 
 features:
-  - {card: Deployment, text: "Compute Engine managed instance groups from baked images: a new instance template that changes only the boot image, then the group's rolling update; back to the previous template if it does not finish", tool: gcloud}
+  - {card: Deployment, text: "Compute Engine managed instance groups from baked images: a new instance template that changes only the boot image, then the group's rolling update; back to the previous template if an instance stays unhealthy or it does not finish", tool: gcloud}
   - {card: Deployment, text: "Images baked in CI on a temporary VM with no external IP and no SSH (startup script, guest attributes), kept in an image family and labelled with the package's SHA-256"}
   - {card: Supply chain, text: "image.json (image, package SHA-256) signed beside the release in Cloud Storage; CD deploys only the image a verified record names"}
 

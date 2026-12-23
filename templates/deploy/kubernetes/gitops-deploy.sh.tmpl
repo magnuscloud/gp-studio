@@ -23,7 +23,7 @@
 [[- else if eq $ci "jenkins" ]]
 # Pushes with [[ .Brand.VarPrefix ]]_PUSH_USER and [[ .Brand.VarPrefix ]]_PUSH_TOKEN (the credential
 # [[ .Brand.Command ]]-git-push, bound to this step only) over HTTPS to the repository
-# Jenkins checked out (GIT_URL). Reads [[ .Brand.VarPrefix ]]_SOURCE_COMMIT (the commit
+# Jenkins checked out (its remote, origin). Reads [[ .Brand.VarPrefix ]]_SOURCE_COMMIT (the commit
 # whose manifests are rendered) and BUILD_URL.
 [[- else ]]
 # Reads [[ .Brand.VarPrefix ]]_PUSH_TOKEN (contents: write: the run's own token, or for a
@@ -58,7 +58,8 @@ email="[[ .Brand.Command ]]-deploy@noreply.invalid"
 [[- else if eq $ci "jenkins" ]]
 user="${[[ .Brand.VarPrefix ]]_PUSH_USER:?[[ .Brand.VarPrefix ]]_PUSH_USER is not set (credential [[ .Brand.Command ]]-git-push)}"
 token="${[[ .Brand.VarPrefix ]]_PUSH_TOKEN:?[[ .Brand.VarPrefix ]]_PUSH_TOKEN is not set (credential [[ .Brand.Command ]]-git-push)}"
-remote="${GIT_URL:?GIT_URL is not set: check out with checkout scm}"
+# A checkout step in a script block does not set GIT_URL, so ask the checkout.
+remote="${GIT_URL:-$(git config --get remote.origin.url || true)}"
 case "$remote" in
   https://*) ;;
   *) echo "The repository URL $remote is not HTTPS: the credential [[ .Brand.Command ]]-git-push pushes over HTTPS." >&2; exit 1 ;;

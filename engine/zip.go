@@ -87,6 +87,12 @@ func planPackage(p *Pipeline, cfg map[string]any, sel Selection, t zipTools) ([]
 		run = append(run, expandConfigRefs(c, cfg))
 	}
 	run = append(run, `test -n "$(ls -A package)" || { echo "The package commands left package/ empty." >&2; exit 1; }`)
+	script := zipScript
+	if p.CI.ID == "jenkins" {
+		// A Jenkinsfile keeps a step's indentation, which YAML removes, so every
+		// line but the first is indented: make them the body of a block.
+		script = "if True:\n" + zipScript
+	}
 	pkg := Job{
 		ID: "package", Name: "Build package", Purpose: "Put the files to ship in package/",
 		Needs: []string{"build"}, Permissions: []string{"contents:read"},
@@ -109,7 +115,7 @@ func planPackage(p *Pipeline, cfg map[string]any, sel Selection, t zipTools) ([]
 				`# Sorted entries, fixed timestamps: the same files give the same SHA-256.`,
 				`docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work \`,
 				"  " + t.img("python") + ` \`,
-				`  python -c ` + shellQuote(zipScript) + ` package package.zip`,
+				`  python -c ` + shellQuote(script) + ` package package.zip`,
 				`sha256sum package.zip | cut -d' ' -f1 > package.zip.sha256`,
 				`echo "package.zip SHA-256 $(cat package.zip.sha256)"`,
 			}, "\n")},

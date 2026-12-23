@@ -1,6 +1,6 @@
 id: kubernetes
 kind: deploy
-version: 0.8.1
+version: 0.8.2
 title: Kubernetes with GitOps (Amazon EKS, AKS or GKE; Argo CD or Flux)
 short: "Kubernetes"
 short_by_cloud: { aws: EKS, azure: AKS, gcp: GKE }

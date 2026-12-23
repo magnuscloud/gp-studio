@@ -1,15 +1,15 @@
 {
   "config_sha256": "d2476c4fe59610c3e59987c3525ce0ea76d1dd2c6b2933d960b1977a69f67b42",
   "files": {
-    ".gpstudio/NEXT_STEPS.md": "1cbffbb1b2284c738b3d3e806099ec64811e4c911f40c6e0f5ef0d5d89664b4e",
-    ".gpstudio/architecture.md": "de493b93a588740ab82803b6765eb43298329c73407a1c9b00f057cc26b62cd2",
-    ".gpstudio/azure-permissions.md": "77fe17ff5068f741ecbca5ef17220f9b292a331debf26a385f37cff4c54c1294",
+    ".gpstudio/NEXT_STEPS.md": "d39e82c52dfdf97ceca0aba0fe09c322c59395557545c260e7b6b0530ea04349",
+    ".gpstudio/architecture.md": "ef0e2f3d3f0650ac89b926c12cfb4c483c51cc01e2c6f7d62648abf74c5a4cb7",
+    ".gpstudio/azure-permissions.md": "166b4ec5a343f5b34f8015c1205c8bcec86b27bf25409ed5637ecc5b8904dec7",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/containerapp-deploy.sh": "7b128131bd2c0757b2a742b509dc5a00616ea5a51e9cebe16565e2ffc601830d",
-    ".gpstudio/deploy/smoke-test.sh": "78abf3e20445055cfe10dd375f0da42463d06a7ac5854a22cd45a5de25995e32",
-    ".gpstudio/policy.yaml": "8b7604592935a30159d97421c2e972e63afab253077f035debe6d1215165876f",
-    ".jenkins/gpstudio.Jenkinsfile": "c4c56352833910c6c5984aafe120fb28b8aa43d44d4dd3c8787ebf61b050b389",
-    "Dockerfile": "35a0f4fa335adde9c4d7f61772173c4120ecee50fce7df0a01894ab03fec6be9"
+    ".gpstudio/deploy/containerapp-deploy.sh": "a3f676d80ecdb447c5aeeab570dce32c74896f3542e80a077e4c5b359daa2c24",
+    ".gpstudio/deploy/smoke-test.sh": "e21e6e01dd5a60797977890751d2e92e759ba255afa1e35d8e32db71168481a6",
+    ".gpstudio/policy.yaml": "e4424454f3291b53e65a5f0ba153e5d0b46408aaa2d4746493b581b6d54562f8",
+    ".jenkins/gpstudio.Jenkinsfile": "cdb50a4b640e32b808c51d46ef61fdf9a161fb0959fb34d01aa6283dcff4e1a7",
+    "Dockerfile": "ae8f61bfdfea9bb7802b84388eb9dc9eb56855e2d443de012f4cf728c6a73868"
   },
   "generator": "GP Studio",
   "modules": {
@@ -19,5 +19,5 @@
     "language": "go@0.3.1",
     "registry": "acr@0.1.0"
   },
-  "template_set": "0.41.13"
+  "template_set": "0.41.14"
 }

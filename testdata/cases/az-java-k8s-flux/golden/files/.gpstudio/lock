@@ -1,24 +1,24 @@
 {
   "config_sha256": "4e3d215c946f3d947600c1217989ae5e0ab22076c6d3941bbbbbf663ae3a8510",
   "files": {
-    ".azure-pipelines/gpstudio-ci.yml": "a2d7ad87f31834744c9f43ab72d86975cb97ca52b3d1be6eaaf1afe6492c3713",
-    ".gpstudio/NEXT_STEPS.md": "b416b46239a1fa3f37f16f143b023355154466fe381b699a17d29e1c0a61da1e",
-    ".gpstudio/architecture.md": "bb066d5e60c5ce12a63474401c004cc96ecd0d427dbae0b6612bc9ef3d40d3d8",
-    ".gpstudio/aws-permissions.md": "d819020ed8821be87f2779883e7b416e22fde06804112d8c93806dbc8bae80da",
+    ".azure-pipelines/gpstudio-ci.yml": "19c162fd1a63febdc4943c6b0c2d790121de8e88381454f33ed152351f637fd2",
+    ".gpstudio/NEXT_STEPS.md": "9aecb12a15825202630a9689665283f72fa170ac3429cfb4c1e854a413a13d09",
+    ".gpstudio/architecture.md": "670bbc06e241b83b1e31495666c4af736137f892cd93962d7fb249db6233165c",
+    ".gpstudio/aws-permissions.md": "01f04932feb70361936bf35192f779865a9cab2ebf8db97070edd3efe84a7d65",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/gitops-deploy.sh": "432e32564ad082ff41aa4156da589bbaa402a1849448fffc2308e0316e3cb160",
-    ".gpstudio/deploy/smoke-test.sh": "94ab51ce4985e3936fd8f88a5013a7bea9fba1d6889c64942b0cfa0432c17195",
-    ".gpstudio/kubernetes-setup.md": "dd1df48e6aaa3c1460ac082f74a158ec3c595d744d496d4bbe1ade081d4ef75a",
-    ".gpstudio/policy.yaml": "acf57c9675ed8ce5c4fa3b5c908ca569e7782f2dcdf12cad555aa5b1f27f1981",
-    "Dockerfile": "ea77cbb2cc1f5cc7d321d9e2f75f1a5cefe5100e31ea52a5f1339b1dd4bf4038"
+    ".gpstudio/deploy/gitops-deploy.sh": "6552688b493a90facde2b0877e000ecc124075981c310a667917bd17c73d351a",
+    ".gpstudio/deploy/smoke-test.sh": "562c29765331906925f7dc236e4da472946a1598d26ade1e01cd171b113b11db",
+    ".gpstudio/kubernetes-setup.md": "3521347346aea08faedae3599d9b2628c0a2b37e90a9f5141fd4f86190d1a5ea",
+    ".gpstudio/policy.yaml": "6f5019a143a19ca5cbc2456f3dedf21c5b9d8f077d7015c227d7d48bb6db4a1f",
+    "Dockerfile": "9027e8b7b89b7a6fd37a127c902c1a908299876845eb71122bf2272323669346"
   },
   "generator": "GP Studio",
   "modules": {
     "ci": "azure-devops@0.9.1",
     "cloud": "aws@0.12.2",
-    "deploy": "kubernetes@0.8.1",
+    "deploy": "kubernetes@0.8.2",
     "language": "java-maven@0.3.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.13"
+  "template_set": "0.41.14"
 }

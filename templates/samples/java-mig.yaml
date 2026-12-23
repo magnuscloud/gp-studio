@@ -1,0 +1,23 @@
+# Starter sample: a Java service on managed instance groups. The package is
+# baked into a VM image and rolled out per environment. The base image must
+# already have Java and the systemd unit.
+# Google Cloud sign-in uses workload identity federation (no stored keys);
+# signed with a Cloud KMS key. Fake data only.
+project:
+  name: tariff-svc
+ci:
+  system: github-actions
+  repository: example-org/tariff-svc
+language:
+  id: java-maven
+cloud:
+  provider: gcp
+  project_id: example-delivery
+  project_number: "100000001"
+  workload_provider: github
+  kms_key: projects/example-delivery/locations/europe-west1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+deploy:
+  target: mig
+  base_image: projects/example-delivery/global/images/family/java-base
+  candidate_bucket: example-packages-candidate
+  release_bucket: example-packages-release

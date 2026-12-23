@@ -1,0 +1,25 @@
+# Starter sample: a Node.js service on Cloud Run, a stage per
+# environment.
+# Google Cloud sign-in uses workload identity federation (no stored keys);
+# signed with a Cloud KMS key. Fake data only.
+project:
+  name: orders-ado-run
+ci:
+  system: azure-devops
+  repository: example-org/orders-ado-run
+  organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
+language:
+  id: node
+  node_version: 22
+  entrypoint: server.js
+cloud:
+  provider: gcp
+  project_id: example-delivery
+  project_number: "100000001"
+  workload_provider: azure-devops
+  kms_key: projects/example-delivery/locations/europe-west1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+registry:
+  type: artifact-registry
+  location: europe-west1
+deploy:
+  target: cloud-run

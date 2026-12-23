@@ -198,6 +198,7 @@ func BadgeFor(cfg map[string]any, runs []VerificationStatus) Badge {
 	}
 	cloud, _ := lookup(cfg, "cloud.provider").(string)
 	registry, _ := lookup(cfg, "registry.type").(string)
+	function := isFunction(cfg)
 	var best *VerificationStatus
 	rank := func(v *VerificationStatus) int {
 		r := 0
@@ -211,7 +212,7 @@ func BadgeFor(cfg map[string]any, runs []VerificationStatus) Badge {
 	}
 	for i := range runs {
 		v := &runs[i]
-		if (v.Module != "" && v.Module != ModuleGenerate) || v.CI != ci || v.Target != target || (v.Cloud != "" && v.Cloud != cloud) || (v.Registry != "" && v.Registry != registry) {
+		if (v.Module != "" && v.Module != ModuleGenerate) || v.CI != ci || v.Target != target || (v.Cloud != "" && v.Cloud != cloud) || (v.Registry != "" && v.Registry != registry) || isFunction(v.Config) != function {
 			continue
 		}
 		if best == nil || rank(v) > rank(best) || (rank(v) == rank(best) && v.Date > best.Date) {
@@ -271,4 +272,11 @@ func BadgeText(level string) string {
 		return "CI verified"
 	}
 	return "Not yet run"
+}
+
+// isFunction reports a Cloud Run function: it starts the Functions Framework,
+// so a run of an ordinary service does not prove it, nor the other way round.
+func isFunction(cfg map[string]any) bool {
+	f, _ := lookup(cfg, "deploy.function_target").(string)
+	return f != ""
 }

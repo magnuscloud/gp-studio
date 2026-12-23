@@ -418,3 +418,41 @@ func TestFeatureCardsNoRepeats(t *testing.T) {
 		}
 	}
 }
+
+// A Cloud Run function and an ordinary Cloud Run service do not share a
+// badge: each needs a run of its own kind.
+func TestBadgeCloudRunFunction(t *testing.T) {
+	cfg := func(function string) map[string]any {
+		return map[string]any{"ci": map[string]any{"system": "github-actions"}, "cloud": map[string]any{"provider": "gcp"},
+			"deploy": map[string]any{"target": "cloud-run", "function_target": function}}
+	}
+	for _, ran := range []string{"", "quote_price"} {
+		run := VerificationStatus{Verification: Verification{CI: "github-actions", Cloud: "gcp", Target: "cloud-run", Level: LevelCICD, Config: cfg(ran)}, Current: true}
+		for _, want := range []string{"", "other_fn"} {
+			verified := BadgeFor(cfg(want), []VerificationStatus{run}).Level != ""
+			if same := (ran == "") == (want == ""); verified != same {
+				t.Errorf("run with function %q, settings with %q: verified %v", ran, want, verified)
+			}
+		}
+	}
+}
+
+// Every cloud the catalog offers has starter samples, so New pipeline never
+// comes up empty for one.
+func TestEveryCloudHasSamples(t *testing.T) {
+	c := loadCat(t)
+	samples, err := c.Samples()
+	if err != nil {
+		t.Fatal(err)
+	}
+	have := map[string]bool{}
+	for _, s := range samples {
+		id, _ := lookup(s.Config, "cloud.provider").(string)
+		have[id] = true
+	}
+	for id := range c.Modules["cloud"] {
+		if !have[id] {
+			t.Errorf("no starter sample for cloud %s", id)
+		}
+	}
+}

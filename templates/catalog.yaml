@@ -299,3 +299,27 @@ samples:
   - id: azdo-functions
     title: Azure DevOps to Azure Functions
     text: "Zip package in Blob Storage, slot swap on a Function App, on Azure DevOps Pipelines."
+  - id: github-cloud-run
+    title: GitHub Actions to Google Cloud Run
+    text: "Node.js image scanned, pushed to Artifact Registry and signed with a Cloud KMS key, deployed to Cloud Run: DEV from CI, then INT and PROD."
+  - id: gitlab-cloud-run
+    title: GitLab CI to Google Cloud Run
+    text: "The same Cloud Run path on GitLab: signed image in Artifact Registry, INT and PROD as manual jobs."
+  - id: jenkins-cloud-run
+    title: Jenkins to Google Cloud Run
+    text: "The same Cloud Run path on Jenkins: id tokens instead of stored keys, INT and PROD behind input steps for their approvers."
+  - id: azdo-cloud-run
+    title: Azure DevOps to Google Cloud Run
+    text: "Cloud Run from Azure DevOps Pipelines with federated service connections and a stage per environment."
+  - id: github-cloud-run-function
+    title: Python function on Cloud Run
+    text: "An HTTP function built as an image with the Functions Framework, scanned and signed, then deployed and rolled back like any Cloud Run service."
+  - id: go-gke-argocd
+    title: Go service to GKE with Argo CD
+    text: "A static Go binary on distroless, signed in Artifact Registry, promoted through the environments by GitOps commits."
+  - id: gitlab-gke-flux
+    title: GitLab CI to GKE with Flux
+    text: "GitOps from GitLab: a Java image signed in Artifact Registry, manifests pinned by digest committed per environment, Flux applies them."
+  - id: java-mig
+    title: Java service on Compute Engine
+    text: "A signed package in Cloud Storage baked into a VM image, then a rolling update of a managed instance group, with automatic rollback."

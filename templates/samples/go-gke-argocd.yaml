@@ -1,0 +1,24 @@
+# Starter sample: a Go service on GKE with Argo CD (GitOps: the pipeline
+# holds no cluster credentials).
+# Google Cloud sign-in uses workload identity federation (no stored keys);
+# signed with a Cloud KMS key. Fake data only.
+project:
+  name: fares-svc
+ci:
+  system: github-actions
+  repository: example-org/fares-svc
+language:
+  id: go
+  main_package: ./cmd/fares
+cloud:
+  provider: gcp
+  project_id: example-delivery
+  project_number: "100000001"
+  workload_provider: github
+  kms_key: projects/example-delivery/locations/europe-west1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+registry:
+  type: artifact-registry
+  location: europe-west1
+deploy:
+  target: kubernetes
+  gitops: argocd

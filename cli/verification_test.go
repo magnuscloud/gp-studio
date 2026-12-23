@@ -18,6 +18,9 @@ func TestVerificationList(t *testing.T) {
 			t.Errorf("missing %q in:\n%s", want, out)
 		}
 	}
+	if strings.Contains(out, "older version") {
+		t.Errorf("a run that passed is verified, not on an \"older version\":\n%s", out)
+	}
 }
 
 func TestVerificationRecord(t *testing.T) {

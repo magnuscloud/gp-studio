@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { BROWSER_EDITION, type Info, type Proof as ProofData, type Repo, type VerificationRun } from "./api";
-import { appName, RefreshedNote, badgeLabel, fmtDate } from "./VerifyBadge";
+import { appName, RefreshedNote, UpdatedNote, badgeLabel, fmtDate, testedImages } from "./VerifyBadge";
 
 /** Finds a recorded run by its id: generated pipelines, then the sample pipelines' Modernize and Migrate runs. */
 export function findRun(id: string, info?: Info, repos: Repo[] = []): VerificationRun | undefined {
@@ -32,6 +32,7 @@ export default function Proof({ id, info, repos, onBack, backLabel }: { id: stri
   const sample = repos.find((r) => r.id === `demo:${run.sample}`)?.title;
   const runs = proof?.runs ?? [];
   const total = runs.reduce((n, r) => n + (r.seconds ?? 0), 0);
+  const images = testedImages(run);
   const sig = proof?.signature;
   const shots = proof?.shots ?? [];
 
@@ -41,8 +42,8 @@ export default function Proof({ id, info, repos, onBack, backLabel }: { id: stri
       <section className="proof">
         <h2>{heading}</h2>
         {sample && <p className="muted proof-sub">{sample}</p>}
-        <p className="proof-tested"><span className={`vbadge ${!run.current ? "vb-stale" : run.level === "ci-cd" ? "vb-cicd" : "vb-ci"}`}>{run.current ? "✓" : "◔"} {badgeLabel({ level: run.level, current: run.current })}</span> {run.tested}.</p>
-        {!run.current && <p className="vb-warn">The templates changed this pipeline's files since this run, so it proves the older version.</p>}
+        <p className="proof-tested"><span className={`vbadge ${run.level === "ci-cd" ? "vb-cicd" : "vb-ci"}`}>✓ {badgeLabel({ level: run.level, current: run.current })}</span> {run.tested}.</p>
+        {!run.current && <p className="muted"><UpdatedNote run={run} /></p>}
         {run.current && !!run.refreshed?.length && <p className="muted"><RefreshedNote run={run} /></p>}
         <dl className="proof-facts">
           <div><dt>Date</dt><dd>{runs[0]?.started ? utc(runs[0].started) : fmtDate(run.date)}</dd></div>
@@ -51,6 +52,7 @@ export default function Proof({ id, info, repos, onBack, backLabel }: { id: stri
           <div><dt>CI system</dt><dd>{ci}</dd></div>
           {run.cloud && run.target !== "none" && <div><dt>Cloud</dt><dd>{title("cloud", run.cloud)}</dd></div>}
           {run.stack && <div><dt>Test app</dt><dd>{appName(run.stack)}</dd></div>}
+          {images.length > 0 && <div><dt>Base images</dt><dd>{images.map((i) => <div key={i}>{i}</div>)}</dd></div>}
         </dl>
 
         <h3>Screenshots</h3>

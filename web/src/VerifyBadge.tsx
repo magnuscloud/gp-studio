@@ -13,7 +13,7 @@ export const appName = (stack: string) => stack.replace(/ \(.*\)$/, "");
 /** The badge for a pipeline's settings, as the engine's BadgeFor picks it for the starters. */
 export function badgeFor(cfg: Config, runs: VerificationRun[]): Badge {
   const target = cfg.deploy?.target || "none";
-  const rank = (r: VerificationRun) => (r.level === "ci-cd" ? 2 : 0) + (r.current ? 4 : 0);
+  const rank = (r: VerificationRun) => (r.level === "ci-cd" ? 4 : 0) + (r.current ? 2 : 0);
   const best = runs
     .filter((r) => r.ci === cfg.ci?.system && r.target === target && (!r.cloud || r.cloud === cfg.cloud?.provider) && (!r.registry || r.registry === cfg.registry?.type))
     .sort((a, b) => rank(b) - rank(a) || b.date.localeCompare(a.date))[0];
@@ -23,6 +23,14 @@ export function badgeFor(cfg: Config, runs: VerificationRun[]): Badge {
 
 /** "docker.io/library/node:24-slim@sha256:0123…" is "library/node:24-slim (build 0123456789ab)". */
 const imageBuild = (ref: string) => ref.replace(/^[^/]+\//, "").replace(/@sha256:([0-9a-f]{12})[0-9a-f]*$/, " (build $1)");
+
+/** For the details only, never the badge: the pipeline's files changed after the run. Shown beside the version that ran. */
+export function UpdatedNote({ run }: { run: VerificationRun }) {
+  return run.current ? null : <>The templates have been updated since this run. The next run will record the new version.</>;
+}
+
+/** The base images a run used, without their registry host. */
+export const testedImages = (run: VerificationRun): string[] => (run.base_images ?? []).map(imageBuild);
 
 /** Names the base images a still-valid run tested, when newer builds are pinned now. */
 export function RefreshedNote({ run }: { run: VerificationRun }) {
@@ -37,7 +45,8 @@ export const fmtDate = (d: string) => {
 
 /**
  * End-to-end verification badge: whether this kind of pipeline ran green on
- * a real CI system (and cloud), on which template set and when. Hover or
+ * a real CI system (and cloud). A passing run always reads as verified; the
+ * template set, date and images it ran on are details. Hover or
  * focus shows what the run covered, its notes, what it could not cover and
  * where it ran; a click opens the run's proof page (onProof
  * replaces that link, for a page that must not lose its place). Shared by every module's samples: sample says
@@ -51,20 +60,19 @@ export default function VerifyBadge({ badge, sample, onProof }: { badge?: Badge;
       : "This CI system and target have not been run end to end yet";
     return <span className="vbadge vb-none" title={what}>Not yet run</span>;
   }
-  const stale = !badge.current;
-  const cls = stale ? "vb-stale" : badge.level === "ci-cd" && !badge.other_stack ? "vb-cicd" : "vb-ci";
+  const cls = badge.level === "ci-cd" && !badge.other_stack ? "vb-cicd" : "vb-ci";
   const gap = run.gaps?.length ? ` · ${run.gaps.length === 1 ? "1 part untested" : `${run.gaps.length} parts untested`}` : "";
   const open = onProof && ((e: MouseEvent) => { e.preventDefault(); onProof(run.id); });
   return (
     <span className={`vbadge vb-open ${cls}`}>
-      <a className="vb-link" href={proofRoute(run.id)} onClick={open} aria-label={`${badgeState(badge)}${stale ? ", on an older version" : ""}. Open the proof.`}>
-        <span aria-hidden="true">{stale ? "◔" : "✓"}</span> {badgeState(badge)}
-        {stale ? <span className="vb-sub"> · older version</span> : gap && <span className="vb-sub">{gap}</span>}
+      <a className="vb-link" href={proofRoute(run.id)} onClick={open} aria-label={`${badgeState(badge)}. Open the proof.`}>
+        <span aria-hidden="true">✓</span> {badgeState(badge)}
+        {gap && <span className="vb-sub">{gap}</span>}
       </a>
       <span className="vb-pop" role="tooltip">
         <b>{badgeLabel(badge)}</b> on template set {run.template_set}, {fmtDate(run.date)}
-        {stale && <span className="vb-warn">The templates changed this pipeline's files since that run. Run it again to renew the badge.</span>}
-        {!stale && !!run.refreshed?.length && <span className="muted"><RefreshedNote run={run} /></span>}
+        {!run.current && <span className="muted"><UpdatedNote run={run} /></span>}
+        {run.current && !!run.refreshed?.length && <span className="muted"><RefreshedNote run={run} /></span>}
         {badge.other_stack && <span className="vb-warn">The run used a {appName(badge.other_stack)} app: this CI system and target ran, this language has not yet.</span>}
         <span>{run.tested}.</span>
         {run.notes?.map((n) => <span key={n} className="muted">{n}.</span>)}

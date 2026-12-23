@@ -63,7 +63,7 @@ type Verification struct {
 // VerificationStatus is a run plus whether it still holds for this template set.
 type VerificationStatus struct {
 	Verification
-	Current   bool           `json:"current"`             // false: the generated files changed since the run
+	Current   bool           `json:"current"`             // false: the generated files changed since the run (a detail; the badge still reads verified)
 	Refreshed []ImageRefresh `json:"refreshed,omitempty"` // current, but these base images were rebuilt since the run
 	Language  string         `json:"language,omitempty"`  // the run's language module (generate only)
 	Stack     string         `json:"stack,omitempty"`     // that language's title, e.g. "Node.js (npm)"
@@ -222,7 +222,8 @@ func OutputFingerprint(files []File) string {
 
 // BadgeFor picks the strongest run that covers the settings' CI system,
 // deploy target and cloud (for CI-only runs, the registry too: there the
-// push is the last step). cfg is resolved settings, defaults filled in. A current run beats one on an older version.
+// push is the last step). cfg is resolved settings, defaults filled in. A CI + CD
+// run beats a CI run, then a run whose files are unchanged since, then the latest.
 func BadgeFor(cfg map[string]any, runs []VerificationStatus) Badge {
 	ci, _ := lookup(cfg, "ci.system").(string)
 	target, _ := lookup(cfg, "deploy.target").(string)
@@ -236,10 +237,10 @@ func BadgeFor(cfg map[string]any, runs []VerificationStatus) Badge {
 	rank := func(v *VerificationStatus) int {
 		r := 0
 		if v.Level == LevelCICD {
-			r += 2
+			r += 4
 		}
 		if v.Current {
-			r += 4 // an up-to-date CI run says more than an outdated CI + CD run
+			r += 2
 		}
 		return r
 	}

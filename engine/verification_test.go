@@ -107,8 +107,8 @@ func TestOutputFingerprint(t *testing.T) {
 	}
 }
 
-// A run whose generated files changed is shown as on an older version, and
-// a current run wins over an outdated stronger one.
+// A run whose generated files changed still reads as verified, and
+// CI + CD wins over CI only; at the same level the unchanged run wins.
 func TestVerificationStaleAndBadge(t *testing.T) {
 	c := loadCat(t)
 	runs, err := c.Verifications()
@@ -141,8 +141,13 @@ func TestVerificationStaleAndBadge(t *testing.T) {
 	}
 	ciOnly := stale
 	ciOnly.Level, ciOnly.Current = LevelCI, true
-	if b := BadgeFor(cfg, []VerificationStatus{stale, ciOnly}); b.Level != LevelCI || !b.Current {
-		t.Errorf("a current CI run should win over a stale CI + CD run: got %+v", b)
+	if b := BadgeFor(cfg, []VerificationStatus{stale, ciOnly}); b.Level != LevelCICD {
+		t.Errorf("a CI + CD run should win over a CI run: got %+v", b)
+	}
+	unchanged := stale
+	unchanged.Current, unchanged.Date = true, "2000-01-01"
+	if b := BadgeFor(cfg, []VerificationStatus{stale, unchanged}); !b.Current {
+		t.Errorf("at the same level, the unchanged run should win: got %+v", b)
 	}
 	other := map[string]any{"ci": map[string]any{"system": "gitlab-ci"}, "deploy": map[string]any{"target": "lambda"}}
 	if b := BadgeFor(other, []VerificationStatus{stale}); b.Level != "" || BadgeText(b.Level) != "Not yet run" {
@@ -157,7 +162,7 @@ func TestVerificationStaleAndBadge(t *testing.T) {
 
 // Every sample existing pipeline gets a Modernize badge and one Migrate
 // badge per other CI system; recorded runs show, and a changed module
-// output marks the run as on an older version.
+// output marks the run as not current.
 func TestDemoBadges(t *testing.T) {
 	c := loadCat(t)
 	runs, err := c.Verifications()
@@ -215,7 +220,7 @@ func TestDemoBadges(t *testing.T) {
 	}
 	stale.Current = fp == stale.Fingerprint
 	if b := demoBadge([]VerificationStatus{stale}, ModuleMigrate, stale.Sample, stale.CI); b.Level != LevelCI || b.Current {
-		t.Errorf("changed output: want an older-version badge, got %+v", b)
+		t.Errorf("changed output: want a verified badge that is not current, got %+v", b)
 	}
 	if b := demoBadge([]VerificationStatus{stale, *mig}, ModuleMigrate, stale.Sample, stale.CI); !b.Current {
 		t.Errorf("a current run should win: got %+v", b)

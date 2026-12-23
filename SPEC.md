@@ -600,6 +600,13 @@ F. CLI wizard + dry-run, validate/upgrade, local UI. Then tier-2 languages. (`va
 - Deploy accounts need Compute Instance Admin (v1) in the group's project (no narrower predefined role covers templates and group updates; custom role documented). Golden cases `gha-python-uv-mig`, `gl-java-gradle-mig`, `jk-go-mig`, `az-node-mig`. **To verify on a real project:** the startup-script bake and guest attribute, `gcloud storage cp` with the external_account credentials, template copy for regional templates, and the rollback path.
 - Also fixed: NEXT_STEPS step 1 named `aws-permissions.md` for Google Cloud pipelines.
 
+### 2026-12-23: a pipeline that passed always reads as verified
+
+- **DECIDED (owner):** a badge never says "older version". A pipeline that passed a real run reads "CI + CD verified" or "CI verified"; the version it was verified on is a detail, and every rerun updates it. This replaces the badge wording in the entries below; how a run is compared with today's files is unchanged.
+- The badge pop-up and the proof page name the template set and date (the proof page also the base images), and say when the templates have been updated since. `gpstudio verification` shows the same in its FILES SINCE column, so maintainers can see what to run again.
+- The home page and starter counts include every run that passed. A CI + CD run is shown before a CI-only run of the same route, even when its files have changed since.
+- Unchanged: "Not yet run", untested parts, and "Verified with a ... app" for a run with another language.
+
 ### 2026-12-23: badges stay valid after a base image refresh
 
 - A refreshed base image no longer turns a badge into "older version, run again". A run still holds when the generated files differ from the tested ones only in the digest or patch version of the same base image. The badge, its proof page and `gpstudio verification` name the tested image and the one pinned now.

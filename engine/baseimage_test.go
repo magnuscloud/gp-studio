@@ -7,7 +7,7 @@ import (
 )
 
 // A run holds over a refreshed build of the same base image and names the
-// tested one; any other difference makes it an older version.
+// tested one; any other difference means the files changed since.
 func TestBaseImageRefreshKeepsRun(t *testing.T) {
 	c := loadCat(t)
 	a, b := strings.Repeat("a", 64), strings.Repeat("b", 64)
@@ -53,6 +53,6 @@ func TestBaseImageRefreshKeepsRun(t *testing.T) {
 	// A run recorded before base images were kept only holds on the same files.
 	v.BaseFingerprint = ""
 	if current, _ := c.holds(&v, files(uv+a, node+b, docker+a, "build")); current {
-		t.Error("a run without its base images cannot be compared: it must read older version")
+		t.Error("a run without its base images cannot be compared: it must not be current")
 	}
 }

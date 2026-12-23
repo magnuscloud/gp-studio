@@ -4,7 +4,7 @@
 # (badges on the starter samples) and `gpstudio verification`.
 # config is the run's settings with fake names; fingerprint hashes the files
 # they generated (versions left out), so a later template change that alters
-# those files shows "verified on an older version" until the run is repeated.
+# those files is named in the run's details; the badge still reads verified.
 # base_images are the exact base images it tested; base_fingerprint is the same
 # hash with their digests and patch versions left out, so a refreshed build of
 # the same base image keeps the badge and the badge names the tested one.

@@ -162,7 +162,7 @@ export interface AssessSummary { level: number; level_title: string; score: numb
 export interface Repo { id: string; name: string; dir: string; added: boolean; kept?: boolean; demo?: boolean; title?: string; about?: string; badges?: DemoBadges; facets?: Facets; last_assess?: AssessSummary; project?: boolean; ci?: string; language?: string; repository?: string; pipelines: string[]; has_dockerfile: boolean; suggested: Config }
 
 /** One end-to-end run on a real CI system and cloud, from templates/verification.yaml. */
-export interface VerificationRun { id: string; module?: string; sample?: string; ci: string; cloud?: string; target?: string; registry?: string; level: "ci" | "ci-cd"; template_set: string; date: string; runs?: string[]; where?: string; tested: string; notes?: string[]; gaps?: string[]; current: boolean; /** Base images rebuilt since the run: the build it tested and the one pinned now. */ refreshed?: { tested: string; now: string }[]; language?: string; stack?: string }
+export interface VerificationRun { id: string; module?: string; sample?: string; ci: string; cloud?: string; target?: string; registry?: string; level: "ci" | "ci-cd"; template_set: string; date: string; runs?: string[]; where?: string; tested: string; notes?: string[]; gaps?: string[]; base_images?: string[]; current: boolean; /** Base images rebuilt since the run: the build it tested and the one pinned now. */ refreshed?: { tested: string; now: string }[]; language?: string; stack?: string }
 /** The evidence of a run, from templates/proof.yaml: what its proof page shows. id is the run's. */
 export interface Proof {
   id: string;
@@ -172,7 +172,7 @@ export interface Proof {
   shots?: { file: string; caption: string }[];
   missing?: string[];
 }
-/** A sample's badge: level "" is "Not yet run"; current false means verified on an older version whose files have changed. */
+/** A sample's badge: level "" is "Not yet run"; current false means the templates changed its files since the run: shown in the details only, the badge still reads verified. */
 export interface Badge { level: "" | "ci" | "ci-cd"; current: boolean; run?: VerificationRun; /** The language the run used, when it is not this pipeline's own. */ other_stack?: string }
 
 /** A sample's labels for the sample table: CI system, app stack, cloud (empty when nothing deploys) and deploy targets. */

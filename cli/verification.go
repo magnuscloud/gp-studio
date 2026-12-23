@@ -25,8 +25,8 @@ func newVerification() *cobra.Command {
 		Short: "List which pipelines were run end to end on real CI and clouds",
 		Long: "List the end-to-end runs recorded in the template set: each CI system and deploy target\n" +
 			"that ran green on a real CI system (and, for CI + CD, deployed to every environment).\n" +
-			"A run on an older template set still counts while the files it tested are unchanged;\n" +
-			"otherwise it shows \"older version\" until it is run again. The starter samples show the same badges.",
+			"A pipeline that passed stays verified: VERIFIED ON names the template set and date, and\n" +
+			"FILES SINCE says whether the templates changed its files afterwards. The starter samples show the same badges.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			cat, err := engine.LoadCatalog(templates.FS)
@@ -57,7 +57,7 @@ func newVerification() *cobra.Command {
 			}
 			fmt.Fprintf(out, "End-to-end runs (template set %s)\n\n", cat.TemplateSet)
 			w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
-			fmt.Fprintln(w, "PIPELINE\tRESULT\tVERIFIED ON\tSTATUS")
+			fmt.Fprintln(w, "PIPELINE\tRESULT\tVERIFIED ON\tFILES SINCE")
 			for _, r := range runs {
 				fmt.Fprintf(w, "%s\t%s\t%s, %s\t%s\n", pipelineName(cat, r.Verification), engine.BadgeText(r.Level), r.TemplateSet, r.Date, currentText(r))
 			}
@@ -73,10 +73,7 @@ func newVerification() *cobra.Command {
 			fmt.Fprintln(out, "\nStarter samples")
 			w = tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 			for _, s := range samples {
-				status := ""
-				if s.Badge.Run != nil {
-					status = currentText(*s.Badge.Run)
-				}
+				status := verifiedOn(s.Badge.Run)
 				if s.Badge.OtherStack != "" {
 					status += ", run used " + s.Badge.OtherStack
 				}
@@ -88,11 +85,7 @@ func newVerification() *cobra.Command {
 			fmt.Fprintln(out, "\nSample existing pipelines (Modernize, and Migrate to each CI system)")
 			w = tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 			row := func(id, what string, b engine.Badge) {
-				status := ""
-				if b.Run != nil {
-					status = currentText(*b.Run)
-				}
-				fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", id, what, engine.BadgeText(b.Level), status)
+				fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", id, what, engine.BadgeText(b.Level), verifiedOn(b.Run))
 			}
 			for _, d := range demos {
 				b := demoBadges[d.ID]
@@ -111,14 +104,23 @@ func newVerification() *cobra.Command {
 	return cmd
 }
 
+// verifiedOn is the version and date a run passed on, for the sample lists.
+func verifiedOn(r *engine.VerificationStatus) string {
+	if r == nil {
+		return ""
+	}
+	return "on " + r.TemplateSet + ", " + r.Date
+}
+
+// currentText says what happened to the pipeline's files since the run.
 func currentText(r engine.VerificationStatus) string {
 	switch {
 	case !r.Current:
-		return "older version, run again"
+		return "updated"
 	case len(r.Refreshed) > 0:
-		return "current, base image refreshed since"
+		return "same, newer base image build"
 	}
-	return "current"
+	return "same"
 }
 
 func pipelineName(cat *engine.Catalog, v engine.Verification) string {
@@ -200,7 +202,7 @@ const verificationHeader = `# End-to-end verification of generated pipelines: wh
 # (badges on the starter samples) and ` + "`gpstudio verification`" + `.
 # config is the run's settings with fake names; fingerprint hashes the files
 # they generated (versions left out), so a later template change that alters
-# those files shows "verified on an older version" until the run is repeated.
+# those files is named in the run's details; the badge still reads verified.
 # base_images are the exact base images it tested; base_fingerprint is the same
 # hash with their digests and patch versions left out, so a refreshed build of
 # the same base image keeps the badge and the badge names the tested one.

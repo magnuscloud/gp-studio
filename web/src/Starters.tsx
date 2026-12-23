@@ -9,7 +9,7 @@ const COLS = [...facetCols<Sample>((s) => s.facets), verifyCol<Sample>((s) => s.
  * verification; verified first).
  */
 export default function Starters({ samples, busy, onSample }: { samples: Sample[]; busy: boolean; onSample: (s: Sample) => void }) {
-  const runs = samples.filter((s) => s.badge?.level && s.badge.current);
+  const runs = samples.filter((s) => s.badge?.level);
   const own = runs.filter((s) => !s.badge?.other_stack).length;
   return (
     <section className="starters" id="samples" aria-label="Starter templates">

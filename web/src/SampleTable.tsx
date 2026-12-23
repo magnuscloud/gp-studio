@@ -45,15 +45,14 @@ export function facetCols<T>(facets: (r: T) => Facets | undefined, ciLabel = "CI
   ];
 }
 
-/** Verified on the current templates first (CI + CD, CI, then runs with another language), then older runs, then not run. */
-const verifyRank = (b?: Badge) => (!b?.level ? 0 : !b.current ? 1 : b.other_stack ? 2 : b.level === "ci" ? 3 : 4);
-const verifyValue = (b?: Badge) => (!b?.level ? "Not yet run" : !b.current ? "Older version" : badgeState(b));
+/** CI + CD verified first, then CI, then runs with another language, then not run. */
+const verifyRank = (b?: Badge) => (!b?.level ? 0 : b.other_stack ? 1 : b.level === "ci" ? 2 : 3);
 
 /** The Verification column: the badge with its hover details, filtered by its state. */
 export function verifyCol<T>(badge: (r: T) => Badge | undefined, sample?: "modernize" | "migrate"): Col<T> {
   return {
     key: "verified", label: "Verification", filter: true, stop: true,
-    values: (r) => [verifyValue(badge(r))],
+    values: (r) => [badgeState(badge(r))],
     rank: (r) => verifyRank(badge(r)),
     render: (r) => <VerifyBadge badge={badge(r)} sample={sample} />,
   };

@@ -102,14 +102,14 @@ function useSamplesAnchor(shown: boolean) {
 function Start({ name, ready, repos: all, projects, samples, runs, controls, available, onPage, onGuide, where }: Props) {
   const demos = all.filter((r) => r.demo);
   const repos = all.length - demos.length;
-  // Every number below comes from the catalog and the recorded runs, and only
-  // runs that still hold for this template set count.
-  const routes = runs.filter((r) => r.level === "ci-cd" && r.current).length;
+  // Every number below comes from the catalog and the recorded runs.
+  // A run counts whichever template set it ran on; its proof page names it.
+  const routes = runs.filter((r) => r.level === "ci-cd").length;
   const cis = available.find((a) => a.section === "ci")?.modules.length ?? 0;
-  const holds = (b?: { level: string; current: boolean }) => !!b?.level && b.current;
-  const fixed = demos.filter((r) => holds(r.badges?.modernize)).length;
+  const passed = (b?: { level: string }) => !!b?.level;
+  const fixed = demos.filter((r) => passed(r.badges?.modernize)).length;
   const moves = demos.flatMap((r) => Object.values(r.badges?.migrate ?? {}));
-  const moved = moves.filter(holds).length;
+  const moved = moves.filter(passed).length;
   const proof: Record<Module, React.ReactNode> = {
     generate: samples.length > 0 && <><b>{samples.length}</b> starter templates · <b>{routes}</b> CI + CD routes verified on real clouds</>,
     assess: controls > 0 && <><b>{controls}</b> controls, read from all <b>{cis}</b> CI systems, offline</>,

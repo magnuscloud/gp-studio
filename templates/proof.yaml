@@ -1917,3 +1917,35 @@ proofs:
         caption: "The app deployed to INT"
       - file: github-actions-vmss-rollback.webp
         caption: "A separate deployment run with a release broken on purpose: the INT upgrade failed, the previous image was put back and the job failed"
+  - id: azure-devops-vmss
+    template_set: 0.41.15
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#20261223.9"
+        started: "2026-12-23T09:59:27Z"
+        seconds: 5619
+        jobs:
+          - { name: "Build and test", seconds: 57 }
+          - { name: "Code security scans", seconds: 80 }
+          - { name: "Build package", seconds: 28 }
+          - { name: "Zip and scan package", seconds: 60 }
+          - { name: "Upload candidate", seconds: 63 }
+          - { name: "Bake image", seconds: 652 }
+          - { name: "Deploy to AZVMSS-DEV", seconds: 141 }
+          - { name: "Promote, sign and release", seconds: 120 }
+          - { name: "Release to deploy", seconds: 7 }
+          - { name: "Deploy to AZVMSS-INT", seconds: 235 }
+    signature:
+      kind: package
+      digest: "sha256:846692543ac50872c9155b8fabf2cb53b912386fffaa0b172db0ebbf50063a39"
+      signed_with: "Azure Key Vault key"
+      verified: "Signature and SBOM attestation verified before the INT deploy"
+    deploys:
+      - { env: AZVMSS-DEV, answer: 200 }
+      - { env: AZVMSS-INT, answer: 200 }
+    shots:
+      - file: azure-devops-vmss-app.webp
+        caption: "The app deployed to INT"
+    missing:
+      - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."

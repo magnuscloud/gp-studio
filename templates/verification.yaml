@@ -3795,6 +3795,79 @@ pipelines:
         secrets_scan: true
         semgrep_config: p/default
         sign: true
+  - id: azure-devops-vmss
+    ci: azure-devops
+    cloud: azure
+    target: vmss
+    level: ci-cd
+    template_set: 0.41.15
+    date: "2026-12-23"
+    where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
+    tested: Node.js package baked into a Compute Gallery image and rolled out to a VM scale set in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and rolled out to two instances in INT after approval with signature and SBOM verified, smoke-tested
+    notes:
+      - ARM64 sizes with NVMe disks (Standard_D1pls_v7), the only small size a trial subscription offers
+      - Ran just before the automatic rollback was added to the deploy script, which ran for real from GitHub Actions
+    gaps:
+      - PROD (the runs deployed to DEV and INT)
+    fingerprint: 8bc6dafe34b9a500ee82bfe4efbfee2ccecffb0f1160d7d342c66f99985ae55d
+    config:
+      ci:
+        default_branch: main
+        pool: ""
+        renovate: true
+        repository: example-org/e2e-app
+        system: azure-devops
+        vm_image: ubuntu-24.04
+      cloud:
+        key_vault: example-signing-kv
+        provider: azure
+        signing_key: gpstudio-cosign
+        tenant_id: ""
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        base_image: /subscriptions/00000000-0000-4000-8000-0000000000bb/resourceGroups/images/providers/Microsoft.Compute/galleries/examplegallery/images/nvme-base/versions/1.0.1
+        candidate_container: candidate
+        environments:
+          - approval: false
+            name: dev
+          - approval: true
+            name: int
+        install_dir: /opt/e2e
+        release_container: release
+        service: e2e
+        smoke_command: ""
+        smoke_path: /health
+        storage_account: ""
+        target: vmss
+        vm_size: Standard_D1pls_v7
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 24
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
   - id: jenkins-vmss
     ci: jenkins
     cloud: azure

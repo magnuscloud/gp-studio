@@ -33,6 +33,10 @@ jobs:
         run: go test ./...
       - name: Build
         run: go build -o dist/ ./cmd/gpstudio
+      # Node.js is on the runner image. Starting in the background and
+      # updating behave differently on Windows, so both run there too.
+      - name: Test the Node.js launcher
+        run: node --test launcher/updater.test.cjs launcher/background.test.cjs
 
   web:
     # The built UI is committed (web/dist) so `go build` needs no Node.js.

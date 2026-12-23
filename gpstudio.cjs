@@ -12,7 +12,9 @@
 // Launcher flags (ui only): --port N (default 8000; 0 = any free port),
 // --no-open, --new-tab (open a tab even if the one already open reloads
 // itself; by default a rerun reloads the open tab, and stops an older run
-// still holding the port). Global: --no-build skips
+// still holding the port), --foreground (keep running in this terminal, with
+// its messages; by default the UI runs in the background, the command returns,
+// and the page's Quit button stops it). Global: --no-build skips
 // rebuilding dist-node/gpstudio.wasm (needs Go only when building).
 //
 // For `ui`, Node listens on 127.0.0.1 and passes every request to the same
@@ -24,12 +26,16 @@ const fs = require("fs");
 const path = require("path");
 const http = require("http");
 const os = require("os");
-const { execFileSync, spawn } = require("child_process");
+const { spawn } = require("child_process");
+const { createUpdater, versionAt, run: runProgram } = require("./launcher/updater.cjs");
 
 const ROOT = __dirname;
 const OUT = path.join(ROOT, "dist-node");
 const WASM = path.join(OUT, "gpstudio.wasm");
 const EXEC_JS = path.join(OUT, "wasm_exec.js");
+const LOG = path.join(OUT, "ui.log"); // the background UI's messages (holds its private link: owner-only)
+// Set for the background process itself, which inherits it across updates.
+const IN_BACKGROUND = process.env.GPSTUDIO_IN_BACKGROUND === "1";
 const MAX_BODY = 2 << 20; // the server itself accepts at most 1 MiB
 
 function fail(msg) {
@@ -40,7 +46,7 @@ function fail(msg) {
 // Split launcher flags from the arguments passed to GP Studio.
 const argv = process.argv.slice(2);
 const DEFAULT_PORT = 8000; // same as the binary, so the address stays the same
-const opts = { port: DEFAULT_PORT, open: true, newTab: false, build: true };
+const opts = { port: DEFAULT_PORT, open: true, newTab: false, foreground: false, build: true };
 const args = [];
 const isUI = argv.filter((a) => a !== "--no-build")[0] === "ui";
 for (let i = 0; i < argv.length; i++) {
@@ -48,6 +54,7 @@ for (let i = 0; i < argv.length; i++) {
   if (a === "--no-build") opts.build = false;
   else if (isUI && a === "--no-open") opts.open = false;
   else if (isUI && a === "--new-tab") opts.newTab = true;
+  else if (isUI && a === "--foreground") opts.foreground = true;
   else if (isUI && (a === "--port" || a.startsWith("--port="))) {
     const v = a.includes("=") ? a.split("=")[1] : argv[++i];
     opts.port = Number(v);
@@ -55,25 +62,28 @@ for (let i = 0; i < argv.length; i++) {
   } else args.push(a);
 }
 
-function build() {
-  const run = (goArgs, env) =>
-    execFileSync("go", goArgs, { cwd: ROOT, env: { ...process.env, ...env }, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim();
+/** Compiles GP Studio to WebAssembly into dist-node/; rejects with a message for the person. */
+async function build() {
+  const run = (goArgs, env) => runProgram("go", goArgs, { cwd: ROOT, env, showErrors: true });
   let goroot;
   try {
-    goroot = run(["env", "GOROOT"], {});
+    goroot = await run(["env", "GOROOT"]);
   } catch {
-    if (fs.existsSync(WASM) && fs.existsSync(EXEC_JS)) return; // use the last build
-    fail("Go is needed to build GP Studio for Node.js (https://go.dev/dl/).");
+    throw Object.assign(new Error("Go is needed to build GP Studio for Node.js (https://go.dev/dl/)."), { noGo: true });
   }
   fs.mkdirSync(OUT, { recursive: true });
   const src = ["lib/wasm", "misc/wasm"].map((d) => path.join(goroot, d, "wasm_exec.js")).find((f) => fs.existsSync(f));
-  if (!src) fail("wasm_exec.js not found in " + goroot);
-  fs.copyFileSync(src, EXEC_JS);
+  if (!src) throw new Error("wasm_exec.js not found in " + goroot);
+  // The version shown in the UI: major.minor and the number of commits.
+  const v = await versionAt(ROOT);
+  const brand = "github.com/magnuscloud/assets-gp-studio/internal/brand";
+  const stamp = v ? ["-ldflags", `-X ${brand}.Version=${v.version} -X ${brand}.Commit=${v.commit}`] : [];
   try {
-    run(["build", "-trimpath", "-o", WASM, "./cmd/gpstudio-node"], { GOOS: "js", GOARCH: "wasm", CGO_ENABLED: "0" });
+    await run(["build", "-trimpath", ...stamp, "-o", WASM, "./cmd/gpstudio-node"], { GOOS: "js", GOARCH: "wasm", CGO_ENABLED: "0" });
   } catch {
-    fail("building dist-node/gpstudio.wasm failed (see above).");
+    throw new Error("Building dist-node/gpstudio.wasm failed; the terminal shows why.");
   }
+  fs.copyFileSync(src, EXEC_JS);
 }
 
 // Go's js/wasm port uses POSIX paths. On Windows, present C:\x as /C:/x to
@@ -154,12 +164,13 @@ async function freePort(start) {
 }
 
 // askQuit asks an older GP Studio UI on port to stop, with its token from
-// the session file, and reports whether it agreed.
+// the session file, and reports whether it agreed. It may take seconds to
+// answer: WebAssembly runs one thing at a time, and loading the page is slow.
 function askQuit(port, token) {
   if (!token) return Promise.resolve(false);
   return new Promise((resolve) => {
     const req = http.request({
-      host: "127.0.0.1", port, path: "/api/quit", method: "POST", timeout: 3000,
+      host: "127.0.0.1", port, path: "/api/quit", method: "POST", timeout: 20000,
       headers: { "Content-Type": "application/json", "X-GPStudio-Token": token, Host: `127.0.0.1:${port}` },
     }, (res) => { res.resume(); resolve(res.statusCode === 200); });
     req.on("error", () => resolve(false));
@@ -186,6 +197,69 @@ function askPort(suggested) {
   });
 }
 
+// spawnBackground runs this launcher without a console window or terminal,
+// writing to LOG, so it outlives the process that started it.
+function spawnBackground(launcherArgs, { append, ipc } = {}) {
+  const log = fs.openSync(LOG, append ? "a" : "w", 0o600);
+  const child = spawn(process.execPath, [__filename, ...launcherArgs], {
+    detached: true, windowsHide: true,
+    stdio: ["ignore", log, log, ...(ipc ? ["ipc"] : [])],
+    env: { ...process.env, GPSTUDIO_IN_BACKGROUND: "1" },
+  });
+  fs.closeSync(log);
+  return child;
+}
+
+// startInBackground starts the UI, waits until it answers, prints its link
+// and leaves. If it cannot start, its messages are shown here.
+function startInBackground() {
+  const child = spawnBackground([...argv.filter((a) => a !== "--no-build"), "--no-build"], { ipc: true });
+  child.on("error", (e) => fail("could not start in the background: " + e.message + ". Try --foreground."));
+  child.on("exit", (code) => {
+    process.stderr.write(fs.readFileSync(LOG, "utf8"));
+    process.exit(code || 1);
+  });
+  child.on("message", ({ url, dir }) => {
+    console.log(`GP Studio UI for ${dir}\n\n  ${url}\n`);
+    console.log("Running in the background, on 127.0.0.1 only. Keep this link private.\nTo stop it, press Quit at the top right of the page.");
+    process.exit(0);
+  });
+}
+
+// restart runs the updated launcher the way this one runs, on the same port.
+// The open tab finds it and reloads itself. In a terminal, this process stays
+// only to wait for it.
+let restarting = false;
+function restart(server) {
+  if (restarting) return;
+  restarting = true;
+  const { port } = server.address();
+  const next = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--port") i++;
+    else if (!argv[i].startsWith("--port=") && argv[i] !== "--new-tab" && argv[i] !== "--no-build") next.push(argv[i]);
+  }
+  console.log("Updated. Restarting GP Studio...");
+  server.close(() => {
+    next.push("--port", String(port));
+    if (IN_BACKGROUND) {
+      const bg = spawnBackground(next, { append: true });
+      bg.on("error", (e) => fail("could not restart: " + e.message));
+      bg.on("spawn", () => process.exit(0));
+      return;
+    }
+    const child = spawn(process.execPath, [__filename, ...next], { stdio: "inherit" });
+    process.removeAllListeners("SIGINT");
+    process.on("SIGINT", () => {}); // Ctrl+C reaches the child too; leave when it does
+    for (const sig of ["SIGTERM", "SIGHUP"]) process.on(sig, () => child.kill(sig));
+    child.on("error", (e) => fail("could not restart: " + e.message + ". Run the same command again."));
+    child.on("exit", (code) => process.exit(code ?? 0));
+  });
+  server.closeAllConnections?.(); // the open tab holds a request to /api/live
+}
+
+let updated = false; // an update was applied; restart after answering
+
 function serveUI() {
   const ui = globalThis.gpstudioUI;
   const server = http.createServer((req, res) => {
@@ -205,6 +279,8 @@ function serveUI() {
       }
       const headers = {};
       for (const [k, v] of Object.entries(req.headers)) headers[k] = Array.isArray(v) ? v : [String(v)];
+      // An applied update restarts the UI once its answer has been sent.
+      res.on("close", () => { if (updated) restart(server); });
       try {
         const out = JSON.parse(await ui.handle(req.method, req.url, JSON.stringify(headers), Buffer.concat(chunks).toString("base64")));
         res.writeHead(out.status, out.headers || {});
@@ -219,7 +295,8 @@ function serveUI() {
   server.on("listening", async () => {
     const info = JSON.parse(await ui.start(server.address().port));
     console.log(`GP Studio UI for ${info.dir}\n\n  ${info.url}\n`);
-    console.log("Listening on 127.0.0.1 only. Keep this link private; press Ctrl+C to stop.");
+    console.log("Listening on 127.0.0.1 only. Keep this link private; press Quit on the page" + (IN_BACKGROUND ? "" : " or Ctrl+C") + " to stop.");
+    process.send?.(info); // tells startInBackground, which then leaves
     if (!opts.open && !opts.newTab) return;
     // A tab from the last run reloads itself; open one only if none comes back.
     (opts.newTab ? Promise.resolve("false") : ui.pageConnected()).then((found) => {
@@ -227,9 +304,9 @@ function serveUI() {
       else openBrowser(info.url);
     });
   });
-  // A newer run took over this port (POST /api/quit).
+  // The page's Quit button, or a newer run taking over this port (POST /api/quit).
   globalThis.gpstudioQuit = () => {
-    console.log("A new GP Studio UI run took over this port; stopping.");
+    console.log("GP Studio was asked to stop; stopping.");
     process.exit(0);
   };
   let replaced = false;
@@ -252,6 +329,12 @@ function serveUI() {
       }
     }
     const free = await freePort(port + 1);
+    if (IN_BACKGROUND && free) { // nobody to ask: take the next free port
+      console.log(`Port ${port} is in use by another program; using ${free}.`);
+      opts.port = free;
+      server.listen(free, "127.0.0.1");
+      return;
+    }
     if (!process.stdin.isTTY) fail(`cannot use port ${port} (${e.code}); run again with --port ${free}, or --port 0 for any free port`);
     console.log(`Port ${port} is not available (it may be in use by another program).`);
     opts.port = await askPort(free);
@@ -261,38 +344,57 @@ function serveUI() {
   process.on("SIGINT", () => process.exit(0));
 }
 
-if (opts.build) build();
-else if (!fs.existsSync(WASM) || !fs.existsSync(EXEC_JS)) fail("dist-node/gpstudio.wasm is missing; run without --no-build.");
+async function main() {
+  const built = () => fs.existsSync(WASM) && fs.existsSync(EXEC_JS);
+  if (opts.build) {
+    try {
+      await build();
+    } catch (e) {
+      if (!e.noGo || !built()) fail(e.message); // without Go, use the last build
+    }
+  } else if (!built()) fail("dist-node/gpstudio.wasm is missing; run without --no-build.");
 
-setupGlobals();
-require(EXEC_JS);
+  if (isUI && !opts.foreground && !IN_BACKGROUND) return startInBackground();
 
-globalThis.gpstudioReady = serveUI;
-const go = new Go();
-// Windows absolute paths in arguments (C:\x or C:/x, alone or after --flag=)
-// in Go's form, /C:/x, as Go under js/wasm sees only paths that start with /.
-const winAbs = /^([A-Za-z]:[\\/].*)$/;
-const goArg = (a) => {
-  if (process.platform !== "win32") return a;
-  const eq = a.startsWith("--") ? a.indexOf("=") : -1;
-  const [head, val] = eq > 0 ? [a.slice(0, eq + 1), a.slice(eq + 1)] : ["", a];
-  return winAbs.test(val) ? head + "/" + val.replace(/\\/g, "/") : a;
-};
-go.argv = ["gpstudio", ...args.map(goArg)];
-const tmp = os.tmpdir();
-// Go's js/wasm runtime caps argv plus environment at a few KB, so pass only
-// what GP Studio reads.
-go.env = { TMPDIR: process.platform === "win32" ? "/" + tmp.replace(/\\/g, "/") : tmp };
-for (const k of ["HOME", "NO_COLOR", "TERM"]) if (process.env[k]) go.env[k] = process.env[k];
-// The folder where the installed tool keeps its settings (ui --add's list of
-// repositories), so both editions share one list.
-const toGo = (p) => (process.platform === "win32" ? "/" + p.replace(/\\/g, "/") : p);
-const configDir = process.platform === "win32" ? process.env.APPDATA
-  : process.platform === "darwin" ? path.join(os.homedir(), "Library", "Application Support")
-  : process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
-if (configDir) go.env.XDG_CONFIG_HOME = toGo(configDir);
-if (!go.env.HOME) go.env.HOME = toGo(os.homedir());
-go.exit = (code) => process.exit(code);
-WebAssembly.instantiate(fs.readFileSync(WASM), go.importObject)
-  .then((r) => go.run(r.instance))
-  .catch((e) => fail(String(e)));
+  setupGlobals();
+  require(EXEC_JS);
+
+  // The UI's Update button (server/update.go), answered in JSON.
+  const updater = createUpdater({ root: ROOT, build });
+  globalThis.gpstudioUpdate = {
+    check: async () => JSON.stringify(await updater.check()),
+    apply: async () => { await updater.apply(); updated = true; return "{}"; },
+  };
+
+  globalThis.gpstudioReady = serveUI;
+  const go = new Go();
+  // Windows absolute paths in arguments (C:\x or C:/x, alone or after --flag=)
+  // in Go's form, /C:/x, as Go under js/wasm sees only paths that start with /.
+  const winAbs = /^([A-Za-z]:[\\/].*)$/;
+  const goArg = (a) => {
+    if (process.platform !== "win32") return a;
+    const eq = a.startsWith("--") ? a.indexOf("=") : -1;
+    const [head, val] = eq > 0 ? [a.slice(0, eq + 1), a.slice(eq + 1)] : ["", a];
+    return winAbs.test(val) ? head + "/" + val.replace(/\\/g, "/") : a;
+  };
+  go.argv = ["gpstudio", ...args.map(goArg)];
+  const tmp = os.tmpdir();
+  // Go's js/wasm runtime caps argv plus environment at a few KB, so pass only
+  // what GP Studio reads.
+  go.env = { TMPDIR: process.platform === "win32" ? "/" + tmp.replace(/\\/g, "/") : tmp };
+  for (const k of ["HOME", "NO_COLOR", "TERM"]) if (process.env[k]) go.env[k] = process.env[k];
+  // The folder where the installed tool keeps its settings (ui --add's list of
+  // repositories), so both editions share one list.
+  const toGo = (p) => (process.platform === "win32" ? "/" + p.replace(/\\/g, "/") : p);
+  const configDir = process.platform === "win32" ? process.env.APPDATA
+    : process.platform === "darwin" ? path.join(os.homedir(), "Library", "Application Support")
+    : process.env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
+  if (configDir) go.env.XDG_CONFIG_HOME = toGo(configDir);
+  if (!go.env.HOME) go.env.HOME = toGo(os.homedir());
+  go.exit = (code) => process.exit(code);
+  WebAssembly.instantiate(fs.readFileSync(WASM), go.importObject)
+    .then((r) => go.run(r.instance))
+    .catch((e) => fail(String(e)));
+}
+
+main().catch((e) => fail(String(e?.message ?? e)));

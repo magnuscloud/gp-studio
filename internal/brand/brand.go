@@ -36,5 +36,10 @@ const (
 	LegacyVarPrefix = "SECUREFLOW"
 )
 
-// Version is the binary version, set at release time with -ldflags.
+// Version is the version shown in the UI and by `version`, set with -ldflags:
+// the release tag for a release, and major.minor plus the number of commits
+// (0.1.812) for the Node.js launcher, which reads major.minor from this line.
 var Version = "0.1.0-dev"
+
+// Commit is the short commit the launcher built from ("" in other builds).
+var Commit = ""

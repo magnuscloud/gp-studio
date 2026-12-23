@@ -360,3 +360,61 @@ func TestSampleRunFixes(t *testing.T) {
 		t.Error("modernize: trivy-action should be pinned to the safe release")
 	}
 }
+
+// A badge says when the run used another language than the settings, and a
+// starter in the run's own language does not.
+func TestBadgeOtherStack(t *testing.T) {
+	c := loadCat(t)
+	samples, err := c.Samples()
+	if err != nil {
+		t.Fatal(err)
+	}
+	same, other := 0, 0
+	for _, s := range samples {
+		if s.Badge.Run == nil {
+			continue
+		}
+		lang, _ := lookup(s.Config, "language.id").(string)
+		if differs := lang != s.Badge.Run.Language; differs != (s.Badge.OtherStack != "") {
+			t.Errorf("%s: language %s, run used %s, other_stack %q", s.ID, lang, s.Badge.Run.Language, s.Badge.OtherStack)
+		} else if differs {
+			other++
+		} else {
+			same++
+		}
+	}
+	if same == 0 || other == 0 {
+		t.Errorf("want starters of both kinds, got %d same and %d other", same, other)
+	}
+}
+
+// A run signed without the cloud KMS key must list that as not covered.
+func TestSigningGapRecorded(t *testing.T) {
+	runs, err := loadCat(t).LoadVerifications()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range runs {
+		notes, gaps := strings.Join(r.Notes, "\n"), strings.Join(r.Gaps, "\n")
+		if (strings.Contains(notes, "not a KMS key") && !strings.Contains(gaps, "KMS signing")) || (strings.Contains(notes, "not a Key Vault key") && !strings.Contains(gaps, "Key Vault signing")) {
+			t.Errorf("%s: signed with another key, but its gaps do not say so", r.ID)
+		}
+	}
+}
+
+// Modules that share a feature must not repeat it on its card.
+func TestFeatureCardsNoRepeats(t *testing.T) {
+	cards, err := loadCat(t).FeatureCards()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, card := range cards {
+		seen := map[string]bool{}
+		for _, it := range card.Items {
+			if seen[it.Text] {
+				t.Errorf("%s lists %q twice", card.Title, it.Text)
+			}
+			seen[it.Text] = true
+		}
+	}
+}

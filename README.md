@@ -31,6 +31,10 @@ From an existing clone:
 git pull; node gpstudio.cjs ui
 ```
 
+The UI runs in the background, so you can close the terminal. At the top right
+of the page, **Update** gets the latest version and **Quit** stops GP Studio.
+The version number is under the name at the top left.
+
 First time, clone first:
 
 ```bash
@@ -50,24 +54,28 @@ one with `gpstudio.cjs`) and paste this once:
 ```powershell
 $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\GP Studio.lnk")
 $shortcut.TargetPath = $env:ComSpec
-$shortcut.Arguments = '/k node gpstudio.cjs ui'
+$shortcut.Arguments = '/c node gpstudio.cjs ui || pause'
+$shortcut.WindowStyle = 7
 $shortcut.WorkingDirectory = $PWD.Path
 $shortcut.IconLocation = "$((Get-Command node).Source),0"
 $shortcut.Description = 'Start the GP Studio local UI'
 $shortcut.Save()
 ```
 
-The **GP Studio** shortcut opens a console window that starts the UI and then
-your browser. Keep that window open while you work; close it to stop GP
-Studio. No administrator rights are needed.
+The **GP Studio** shortcut starts the UI in the background and opens your
+browser. A minimized window shows in the taskbar while it starts (about a
+minute the first time) and then closes by itself; if it stays, open it to see
+what went wrong. No administrator rights are needed.
 
-- The shortcut runs the code in that folder and does not update it: run
-  `git pull` there for new versions. If you move the folder, paste the
-  commands again from the new place.
+- To stop GP Studio, press **Quit** at the top right of the page. If you closed
+  the tab, double-click the shortcut again to get it back.
+- To get a new version, press **Update** at the top right of the page.
+- If you made the shortcut before Quit existed, paste the commands again: they
+  replace it. Do the same if you move the folder.
 - If company policy blocks the commands (PowerShell constrained language mode),
   right-click the desktop, choose **New > Shortcut**, enter
-  `cmd /k node gpstudio.cjs ui`, then set **Start in** to the cloned folder in
-  the shortcut's **Properties**.
+  `cmd /c node gpstudio.cjs ui || pause`, then in the shortcut's **Properties**
+  set **Start in** to the cloned folder and **Run** to *Minimized*.
 - To remove it, delete the shortcut from the desktop.
 
 ## Four modules
@@ -109,9 +117,9 @@ shows the same list, read from the catalog.
 
 Each `v*` tag publishes binaries for Windows, Linux and macOS (amd64 and arm64)
 on the repository's Releases page, with `SHA256SUMS` (`sha256sum -c SHA256SUMS`).
-`gpstudio version --check` says whether a newer release exists. It is the only
-command that contacts anything, and only when you run it. It sends nothing about
-you or your projects. While the repository is private it needs a token in
+`gpstudio version --check`, and **Update** in the UI, say whether a newer release
+exists. Nothing is contacted until you ask, and nothing about you or your
+projects is sent. While the repository is private it needs a token in
 `GH_TOKEN` or `GITHUB_TOKEN`. To release, push a tag such as `v0.23.0`.
 
 ## Get the code
@@ -188,7 +196,9 @@ images and generated files, with an Assess summary of the project folder
 
 `gpstudio verification` lists which CI systems and deploy targets were run end
 to end on a real CI system and cloud, and the badge each starter sample gets:
-**CI + CD verified**, **CI verified** or **Not yet run**. The runs live in
+**CI + CD verified**, **CI verified** or **Not yet run**; the UI says
+**Verified with a Node.js app** when the run used another language than the
+starter. The runs live in
 `templates/verification.yaml` with fake-name settings and a fingerprint of the
 files they generated (version numbers left out). When a template change alters
 those files, the badge shows "older version" until the run is repeated. After
@@ -265,11 +275,12 @@ one (press Enter) or lets you type another; `--port 8080` picks one up front,
 
 - **Layout:** four equally important modules. The start page shows a card
   for each, grouped as **New pipeline** (Generate) and **Existing pipelines**
-  (Assess, Modernize, Migrate); each opens the module's own
+  (Assess, Modernize, Migrate), with one line of proof from the catalog and
+  the recorded runs, and a link to its starters or samples; each opens the module's own
   page (`#/generate`, `#/assess`, `#/modernize`, `#/migrate`). **Generate**
   lists your pipelines with CI system, language, cloud, deploy target,
   template set (and whether an update is available) and files edited by hand,
-  with **+ New pipeline**. **Assess**, **Modernize** and **Migrate** list your
+  with **+ Blank pipeline** and the starter templates below. **Assess**, **Modernize** and **Migrate** list your
   repositories and pipelines with level, score and coverage; fixes Modernize
   can make; or the current CI system and where it can move; each with
   **+ Add repository**, and four **sample pipelines** (GitHub Actions,
@@ -326,7 +337,7 @@ one (press Enter) or lets you type another; `--port 8080` picks one up front,
   the page); empty that folder yourself when you no longer need it. Projects
   generated before settings were saved are listed too: opening one recovers
   its CI system, language, cloud and registry from `.gpstudio/lock`.
-- **Starter samples:** **+ New pipeline** asks "Start blank or from a sample?" and lists them in the sample table: one row each with CI system, app stack, cloud, target and end-to-end verification, a search box, a filter per column and sortable headers (verified first). The sample pipelines on Assess, Modernize and Migrate use the same table (Migrate adds Target CI, one row per CI system a sample can move to; Assess shows level and score, Modernize the fixes). Filters stay in the address, so a filtered view can be shared or reloaded; a row click opens the sample. Ready-made projects with example values (Java
+- **Starter templates:** the Generate page lists them in the sample table: one row each with CI system, app stack, cloud, target and end-to-end verification, a search box, a filter per column and sortable headers (verified first). The sample pipelines on Assess, Modernize and Migrate use the same table (Migrate adds Target CI, one row per CI system a sample can move to; Assess shows level and score, Modernize the fixes). Filters stay in the address, so a filtered view can be shared or reloaded; a row click opens the sample. Ready-made projects with example values (Java
   service on AWS and on each CI system, Python service to ECS, Go service to
   EKS with Argo CD, .NET service to ECS, Python function on Lambda, Java service on EC2, GitLab CI to EKS with Argo CD, Gradle on GitLab CI, Node.js web app, Harbor without internet on runners,
   Artifactory without cloud access, onboarding an existing app). **Open
@@ -371,6 +382,20 @@ node gpstudio.cjs ui
 Same UI, same security checks (127.0.0.1 only, one-time key, writes only
 inside `output\`). Options: `--port 8080` (default 8000), `--no-open`, `--new-tab`, `--dir <folder>`, and
 `--no-build` to reuse the last build in `dist-node\`.
+
+The launcher runs the UI in the background: the command prints the link and
+returns, and messages go to `dist-node\ui.log`. `--foreground` keeps it in the
+terminal instead (Ctrl+C stops it). If the port is taken by another program,
+the background UI uses the next free one.
+
+**Update** (top right) looks for new commits on the branch your clone follows,
+only when you press it, and lists them. **Update now** moves your clone to
+them (fast-forward only), rebuilds and restarts; the tab reloads itself. Your
+projects in `output\` are not touched. If the new version does not build, the
+clone goes back to the version you had; if you have commits of your own, it
+tells you and changes nothing. In the installed binary, Update looks for a
+newer release and links to it. The version under the name is
+`major.minor.<number of commits>`, so it goes up with every update.
 
 Running `ui` again (either edition) reuses the tab that is already open: the
 tab reloads itself on the new run instead of a new tab opening, and an older
@@ -486,7 +511,7 @@ See `testdata/cases/gha-java-harbor-mirror` for the full generated output.
 | `engine/` | Schema validation, pipeline model, rendering, diff, guarded writes |
 | `cli/` | Thin command-line front end (`init`, `upgrade`, `validate`, `assess`, `modernize`, `migrate`, `report`, `ui`) |
 | `engine/assess/` | Assess: observed pipeline model, control checks, scoring; one reader package per CI platform |
-| `cmd/gpstudio-node/`, `gpstudio.cjs` | Same code as WebAssembly under Node.js, for machines that block unsigned programs |
+| `cmd/gpstudio-node/`, `gpstudio.cjs`, `launcher/` | Same code as WebAssembly under Node.js, for machines that block unsigned programs |
 | `cmd/gpstudio-wasm/`, `scripts/build-browser.sh` | Browser edition: the engine as WebAssembly in the browser tab, settings in local storage |
 | `server/` | Local HTTP server for the UI: 127.0.0.1 only, token, same-origin, guarded writes |
 | `web/` | React UI source; built output in `web/dist` is embedded in the binary |
@@ -536,8 +561,8 @@ Start the UI (`node gpstudio.cjs ui`, or `go build -o gpstudio ./cmd/gpstudio &&
 and open the link it prints. Nothing below touches this repository: samples are
 copied to your user cache folder, and generated projects go to `output/`.
 
-1. **Generate.** Home, **Generate**, **+ New pipeline**, pick a sample such as the
-   Java service on AWS, **Open sample**. Go through Settings, Architecture
+1. **Generate.** Home, **Generate**, open a starter template such as the
+   Java service on AWS. Go through Settings, Architecture
    and Review and apply (preview the files and diffs, tick "I reviewed",
    apply). Then check the files in `output/<name>/`. Open the project again,
    change a setting (for example add a fourth environment) and confirm the

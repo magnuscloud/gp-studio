@@ -32,7 +32,7 @@ func TestLiveHoldsUntilStop(t *testing.T) {
 	s.Stop()
 	select {
 	case code := <-done:
-		if code != http.StatusOK {
+		if code != http.StatusServiceUnavailable { // the page then waits before retrying
 			t.Fatalf("released with %d", code)
 		}
 	case <-time.After(2 * time.Second):
@@ -90,5 +90,25 @@ func TestQuit(t *testing.T) {
 	case <-quit:
 	case <-time.After(2 * time.Second):
 		t.Fatal("quit hook not called")
+	}
+}
+
+// Quit waits for no one's files: it is refused while they are being written.
+func TestQuitRefusedWhileWriting(t *testing.T) {
+	s, h := newTestServer(t, t.TempDir())
+	quit := make(chan struct{})
+	s.OnQuit(func() { close(quit) })
+	s.applyMu.Lock()
+	if w := do(h, s, "POST", "/api/quit", "{}", withToken(s.Token())); w.Code != http.StatusConflict {
+		t.Fatalf("quit while writing: %d", w.Code)
+	}
+	s.applyMu.Unlock()
+	if w := do(h, s, "POST", "/api/quit", "{}", withToken(s.Token())); w.Code != http.StatusOK {
+		t.Fatalf("quit: %d", w.Code)
+	}
+	select {
+	case <-quit:
+	case <-time.After(2 * time.Second):
+		t.Fatal("quit did not stop the run")
 	}
 }

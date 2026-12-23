@@ -13,8 +13,10 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -25,6 +27,7 @@ import (
 	"syscall/js"
 
 	"github.com/magnuscloud/assets-gp-studio/cli"
+	"github.com/magnuscloud/assets-gp-studio/server"
 )
 
 func main() {
@@ -52,6 +55,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
+	srv.UseUpdater(cloneUpdater{})
 	handler := srv.Handler()
 
 	ui := js.Global().Get("Object").New()
@@ -96,6 +100,54 @@ func main() {
 	js.Global().Set("gpstudioUI", ui)
 	js.Global().Call("gpstudioReady")
 	select {}
+}
+
+// cloneUpdater updates the Git clone the launcher runs from: Node runs Git and
+// Go (launcher/updater.cjs), then the launcher restarts the UI.
+type cloneUpdater struct{}
+
+func (cloneUpdater) Check(ctx context.Context) (*server.UpdateStatus, error) {
+	out, err := await(ctx, js.Global().Get("gpstudioUpdate").Call("check"))
+	if err != nil {
+		return nil, err
+	}
+	var st server.UpdateStatus
+	return &st, json.Unmarshal([]byte(out), &st)
+}
+
+func (cloneUpdater) Apply(ctx context.Context) error {
+	_, err := await(ctx, js.Global().Get("gpstudioUpdate").Call("apply"))
+	return err
+}
+
+// await waits for a JavaScript Promise of a string. Call it from a goroutine,
+// never from a js.Func directly.
+func await(ctx context.Context, p js.Value) (string, error) {
+	type settled struct {
+		s   string
+		err error
+	}
+	done := make(chan settled, 1)
+	var ok, bad js.Func
+	ok = js.FuncOf(func(_ js.Value, args []js.Value) any {
+		done <- settled{s: args[0].String()}
+		ok.Release()
+		bad.Release()
+		return nil
+	})
+	bad = js.FuncOf(func(_ js.Value, args []js.Value) any {
+		done <- settled{err: errors.New(args[0].Get("message").String())}
+		ok.Release()
+		bad.Release()
+		return nil
+	})
+	p.Call("then", ok, bad)
+	select {
+	case r := <-done:
+		return r.s, r.err
+	case <-ctx.Done():
+		return "", ctx.Err()
+	}
 }
 
 type response struct {

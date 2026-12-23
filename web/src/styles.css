@@ -18,11 +18,23 @@ h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing
 
 /* Top bar: one line at any width. Name, version and the privacy badge never
    wrap or shrink; the output path shortens with "…" first (a long project title too), and the
-   tagline, then the version, are dropped on narrow windows. */
-.top { display: flex; gap: 12px; align-items: center; background: var(--navy); color: #fff; padding: 10px 20px; white-space: nowrap; }
+   tagline, then the privacy badge, are dropped on narrow windows. The version
+   sits under the name. */
+.top { display: flex; gap: 12px; align-items: center; background: var(--navy); color: #fff; padding: 8px 20px; white-space: nowrap; }
 .top code { background: rgba(255,255,255,.12); color: #fff; }
 .brand { flex: none; font-weight: 700; font-size: 16px; background: none; border: 0; color: #fff; padding: 0; cursor: pointer; }
-.ver { flex: none; font-weight: 400; font-size: 12px; opacity: .7; }
+.brand-block { flex: none; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+.ver { font-weight: 400; font-size: 11px; color: #c9d1de; }
+.topbtn { flex: none; padding: 4px 12px; font-size: 13px; color: #fff; background: none; border-color: rgba(255,255,255,.45); }
+.topbtn:hover:not(:disabled), .topbtn[aria-expanded=true] { background: rgba(255,255,255,.14); }
+.update { flex: none; position: relative; }
+.update-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 50; width: 420px; max-width: calc(100vw - 40px); padding: 16px; white-space: normal; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 28px rgba(20,33,61,.25); }
+.update-panel p { margin: 0 0 8px; }
+.update-panel .bad { overflow-wrap: anywhere; }
+.update-panel .actions { margin-top: 12px; }
+.update-list { margin: 0 0 8px; padding-left: 18px; max-height: 240px; overflow-y: auto; font-size: 13px; }
+.update-list li { margin-bottom: 4px; }
+.stopped { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; padding: 20px; text-align: center; background: var(--bg); }
 .crumb { flex: none; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .grow { flex: 1; }
 .repo { flex: 0 1 auto; min-width: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
@@ -268,7 +280,7 @@ button.danger:hover:not(:disabled) { background: var(--fail-bg); }
 .wordmark-2 { color: #e0b43a; }
 .tagline { flex: none; font-size: 13px; color: #c9d1de; }
 @media (max-width: 1100px) { .tagline { display: none; } }
-@media (max-width: 760px) { .ver { display: none; } }
+@media (max-width: 900px) { .local { display: none; } }
 
 /* Start page: starter samples */
 .samples { margin-top: 22px; }
@@ -295,10 +307,13 @@ button.danger:hover:not(:disabled) { background: var(--fail-bg); }
 .module-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 8px 0 6px; }
 .module-card { display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; cursor: pointer; transition: box-shadow .15s, transform .15s; border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 10px; padding: 14px 16px 12px; background: var(--panel); }
 .module-card .mc-step { margin: 0; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
-.module-card:hover, .module-card:focus-visible { box-shadow: 0 4px 14px rgba(20,33,61,.12); transform: translateY(-1px); }
+.module-card:hover, .module-card:focus-within { box-shadow: 0 4px 14px rgba(20,33,61,.12); transform: translateY(-1px); }
 .module-card .mc-title { margin: 2px 0 6px; font-size: 19px; font-weight: 700; }
 .module-card .mc-count { margin-bottom: 10px; }
-.module-card .mc-open { color: var(--accent); font-weight: 600; }
+.module-card .mc-proof { display: block; min-height: 53px; margin: 0 0 10px; padding: 8px 10px; border-radius: 6px; background: var(--add); color: #0a4f39; font-size: 13px; line-height: 1.4; }
+.module-card .mc-proof b { font-size: 15px; }
+.module-card .mc-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.module-card .mc-open { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; }
 .module-card .mc-purpose { margin: 0 0 12px; line-height: 1.45; flex: 1; min-height: 66px; }
 .mc-generate { border-top-color: #0b6e4f; } .mc-assess { border-top-color: #1e40af; } .mc-modernize { border-top-color: #b45309; } .mc-migrate { border-top-color: #6d28d9; }
 .mc-flow { margin: 4px 0 18px; }
@@ -453,7 +468,7 @@ button.danger:hover:not(:disabled) { background: var(--fail-bg); }
 .history-table td:nth-child(4) { white-space: nowrap; }
 
 /* End-to-end verification badges (starter samples) */
-.vbadge { position: relative; display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line); background: #f3f4f6; color: var(--muted); cursor: default; }
+.vbadge { position: relative; display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--line); background: #f3f4f6; color: var(--muted); cursor: default; white-space: nowrap; }
 .vbadge.vb-cicd { background: var(--add); border-color: #9fd6b4; color: #0a4f39; font-weight: 600; }
 .vbadge.vb-ci { background: var(--cloud); border-color: #c9d8f5; color: #1e3a8a; font-weight: 600; }
 .vbadge.vb-stale { background: var(--warn-bg); border-color: #f0d29b; color: var(--warn); font-weight: 600; }
@@ -485,3 +500,10 @@ button.danger:hover:not(:disabled) { background: var(--fail-bg); }
 .st-filters select { width: auto; max-width: 220px; }
 .st-table .chip { white-space: nowrap; }
 .st-table .demo-about { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Generate: starter templates on the page. Supported: what has run, per target and CI system. */
+section.starters { border: 0; padding: 0; background: none; }
+.verified-table tbody th { width: auto; }
+.verified-table td, .verified-table tbody th { padding: 8px 12px; vertical-align: middle; }
+.verified-table td:last-child .vb-pop { left: auto; right: 0; }
+.route-badge { margin: 0 0 12px; }

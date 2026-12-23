@@ -140,6 +140,8 @@ export function display(def: any, v: unknown): string {
     if (o?.title) return o.title;
   }
   if (typeof v === "boolean") return v ? "On" : "Off";
+  // A list of objects (deploy environments), in order: "dev → int (approval) → prod (approval)".
+  if (Array.isArray(v)) return v.map((x) => (x && typeof x === "object" ? `${(x as any).name ?? JSON.stringify(x)}${(x as any).approval ? " (approval)" : ""}` : String(x))).join(v.some((x) => x && typeof x === "object") ? " → " : ", ") || "—";
   if (typeof v === "object") {
     const entries = Object.entries(v as object);
     return entries.length ? entries.map(([k, x]) => `${k} → ${x}`).join("\n") : "—";

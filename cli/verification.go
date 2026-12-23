@@ -74,6 +74,9 @@ func newVerification() *cobra.Command {
 				if s.Badge.Run != nil {
 					status = currentText(s.Badge.Current)
 				}
+				if s.Badge.OtherStack != "" {
+					status += ", run used " + s.Badge.OtherStack
+				}
 				fmt.Fprintf(w, "%s\t%s\t%s\n", s.ID, engine.BadgeText(s.Badge.Level), status)
 			}
 			if err := w.Flush(); err != nil {

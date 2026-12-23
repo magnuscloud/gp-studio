@@ -58,7 +58,9 @@ type Verification struct {
 // VerificationStatus is a run plus whether it still holds for this template set.
 type VerificationStatus struct {
 	Verification
-	Current bool `json:"current"` // false: the generated files changed since the run
+	Current  bool   `json:"current"`            // false: the generated files changed since the run
+	Language string `json:"language,omitempty"` // the run's language module (generate only)
+	Stack    string `json:"stack,omitempty"`    // that language's title, e.g. "Node.js (npm)"
 }
 
 // Badge is what a starter sample shows. Level is LevelCI, LevelCICD or ""
@@ -67,6 +69,9 @@ type Badge struct {
 	Level   string              `json:"level"`
 	Current bool                `json:"current"`
 	Run     *VerificationStatus `json:"run,omitempty"`
+	// OtherStack is the language the run used, when it is not the settings'
+	// own: the CI system and deploy target ran, this language did not.
+	OtherStack string `json:"other_stack,omitempty"`
 }
 
 // LoadVerifications reads verification.yaml; a catalogue without it has no runs.
@@ -105,6 +110,12 @@ func (c *Catalog) Verifications() ([]VerificationStatus, error) {
 	return c.verifications(true)
 }
 
+// GenerateRuns returns the recorded runs of generated pipelines, without the
+// Modernize and Migrate ones.
+func (c *Catalog) GenerateRuns() ([]VerificationStatus, error) {
+	return c.verifications(false)
+}
+
 // verifications checks the recorded runs; withDemos false leaves out the
 // Modernize and Migrate runs, which need the Assess readers registered
 // (front ends import engine/assess/readers) and run the module per sample.
@@ -130,7 +141,15 @@ func (c *Catalog) verifications(withDemos bool) ([]VerificationStatus, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s: %s: %w", VerificationFile, v.ID, err)
 		}
-		out = append(out, VerificationStatus{Verification: v, Current: fp == v.Fingerprint})
+		st := VerificationStatus{Verification: v, Current: fp == v.Fingerprint}
+		if id, _ := lookup(v.Config, "language.id").(string); id != "" {
+			m, err := c.Module("language", id)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %s: %w", VerificationFile, v.ID, err)
+			}
+			st.Language, st.Stack = id, m.Title
+		}
+		out = append(out, st)
 	}
 	return out, nil
 }
@@ -202,7 +221,11 @@ func BadgeFor(cfg map[string]any, runs []VerificationStatus) Badge {
 	if best == nil {
 		return Badge{}
 	}
-	return Badge{Level: best.Level, Current: best.Current, Run: best}
+	b := Badge{Level: best.Level, Current: best.Current, Run: best}
+	if lang, _ := lookup(cfg, "language.id").(string); lang != "" && best.Language != "" && lang != best.Language {
+		b.OtherStack = best.Stack
+	}
+	return b
 }
 
 // Check validates a run before it is recorded.

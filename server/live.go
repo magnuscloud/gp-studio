@@ -12,7 +12,7 @@ package server
 //
 // POST /api/quit lets a new run replace an older one still listening on the
 // same port: the new run reads the old run's token from the session file,
-// which only this user can read.
+// which only this user can read. The page's Quit button uses it too.
 
 import (
 	"crypto/rand"
@@ -93,7 +93,9 @@ func (s *Server) prevTokenOK(tok string) bool {
 }
 
 // liveWait answers at once when the page knows another instance (or none),
-// otherwise holds the request until the server stops or livePoll passes.
+// otherwise holds the request until livePoll passes. Once the server is
+// stopping it answers 503, so the page waits before it asks again: an instant
+// answer would have it ask in a tight loop until the process ends.
 func (s *Server) liveWait(w http.ResponseWriter, r *http.Request) {
 	s.markSeen()
 	if r.URL.Query().Get("instance") == s.live.instance {
@@ -102,6 +104,8 @@ func (s *Server) liveWait(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-t.C:
 		case <-s.live.stop:
+			writeErr(w, http.StatusServiceUnavailable, "stopping")
+			return
 		case <-r.Context().Done():
 			return
 		}
@@ -122,6 +126,12 @@ func (s *Server) quit(w http.ResponseWriter, _ *http.Request) {
 	s.live.mu.Unlock()
 	if f == nil {
 		writeErr(w, http.StatusNotImplemented, "this run cannot be stopped from here")
+		return
+	}
+	// Never stop in the middle of writing files or updating. The lock is kept:
+	// nothing may start writing in the moments before this run ends.
+	if !s.applyMu.TryLock() {
+		writeErr(w, http.StatusConflict, "files are being written or an update is running: try again when it has finished")
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})

@@ -49,15 +49,16 @@ func newUI() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			srv.UseUpdater(releaseUpdater{})
 			StartSession(srv, srv.Port())
 			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 			defer stop()
 			srv.OnQuit(func() {
-				fmt.Fprintln(out, "A new GP Studio UI run took over this port; stopping.")
+				fmt.Fprintln(out, "GP Studio was asked to stop; stopping.")
 				stop()
 			})
 			fmt.Fprintf(out, "%s UI for %s\n\n  %s\n\n", brand.Name, abs, srv.URL())
-			fmt.Fprintln(out, "Listening on 127.0.0.1 only. Keep this link private; press Ctrl+C to stop.")
+			fmt.Fprintln(out, "Listening on 127.0.0.1 only. Keep this link private; press Quit on the page or Ctrl+C to stop.")
 			if newTab || !noOpen {
 				go func() {
 					// An open tab from the last run reloads itself; open one only if none comes back.

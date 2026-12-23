@@ -25,10 +25,16 @@ type Sample struct {
 
 // Samples loads every starter sample (samples/<id>.yaml), in catalog order.
 func (c *Catalog) Samples() ([]Sample, error) {
-	runs, err := c.verifications(false) // starter samples show Generate runs only
+	runs, err := c.GenerateRuns() // starter samples show Generate runs only
 	if err != nil {
 		return nil, err
 	}
+	return c.SamplesWith(runs)
+}
+
+// SamplesWith is Samples for a caller that already has the Generate runs:
+// checking them generates every recorded pipeline again.
+func (c *Catalog) SamplesWith(runs []VerificationStatus) ([]Sample, error) {
 	out := make([]Sample, 0, len(c.SampleList))
 	for _, s := range c.SampleList {
 		cfg, err := c.SampleConfig(s.ID)

@@ -1,8 +1,24 @@
 import type { ReactNode } from "react";
-import type { Badge } from "./api";
+import type { Badge, Config, VerificationRun } from "./api";
 
 /** Badge label for a verification level. */
 export const badgeLabel = (b?: Badge): string => (b?.level === "ci-cd" ? "CI + CD verified" : b?.level === "ci" ? "CI verified" : "Not yet run");
+
+/** What the badge says: a run that used another language is not shown as this pipeline's own. */
+export const badgeState = (b?: Badge): string => (b?.level && b.other_stack ? `Verified with a ${appName(b.other_stack)} app` : badgeLabel(b));
+/** "Node.js (npm)" is "Node.js". */
+export const appName = (stack: string) => stack.replace(/ \(.*\)$/, "");
+
+/** The badge for a pipeline's settings, as the engine's BadgeFor picks it for the starters. */
+export function badgeFor(cfg: Config, runs: VerificationRun[]): Badge {
+  const target = cfg.deploy?.target || "none";
+  const rank = (r: VerificationRun) => (r.level === "ci-cd" ? 2 : 0) + (r.current ? 4 : 0);
+  const best = runs
+    .filter((r) => r.ci === cfg.ci?.system && r.target === target && (!r.cloud || r.cloud === cfg.cloud?.provider) && (!r.registry || r.registry === cfg.registry?.type))
+    .sort((a, b) => rank(b) - rank(a) || b.date.localeCompare(a.date))[0];
+  if (!best) return { level: "", current: false };
+  return { level: best.level, current: best.current, run: best, other_stack: best.language && cfg.language?.id && best.language !== cfg.language.id ? best.stack : undefined };
+}
 
 const fmtDate = (d: string) => {
   const t = new Date(`${d}T00:00:00`);
@@ -25,15 +41,16 @@ export default function VerifyBadge({ badge, sample }: { badge?: Badge; sample?:
     return <span className="vbadge vb-none" title={what}>Not yet run</span>;
   }
   const stale = !badge.current;
-  const cls = stale ? "vb-stale" : badge.level === "ci-cd" ? "vb-cicd" : "vb-ci";
+  const cls = stale ? "vb-stale" : badge.level === "ci-cd" && !badge.other_stack ? "vb-cicd" : "vb-ci";
   const gap = run.gaps?.length ? ` · ${run.gaps.length === 1 ? "1 part untested" : `${run.gaps.length} parts untested`}` : "";
   return (
-    <span className={`vbadge ${cls}`} tabIndex={0} aria-label={`${badgeLabel(badge)}${stale ? ", on an older version" : ""}. Details follow.`}>
-      <span aria-hidden="true">{stale ? "◔" : "✓"}</span> {badgeLabel(badge)}
+    <span className={`vbadge ${cls}`} tabIndex={0} aria-label={`${badgeState(badge)}${stale ? ", on an older version" : ""}. Details follow.`}>
+      <span aria-hidden="true">{stale ? "◔" : "✓"}</span> {badgeState(badge)}
       {stale ? <span className="vb-sub"> · older version</span> : gap && <span className="vb-sub">{gap}</span>}
       <span className="vb-pop" role="tooltip">
         <b>{badgeLabel(badge)}</b> on template set {run.template_set}, {fmtDate(run.date)}
         {stale && <span className="vb-warn">The templates changed this pipeline's files since that run. Run it again to renew the badge.</span>}
+        {badge.other_stack && <span className="vb-warn">The run used a {appName(badge.other_stack)} app: this CI system and target ran, this language has not yet.</span>}
         <span>{run.tested}.</span>
         {run.notes?.map((n) => <span key={n} className="muted">{n}.</span>)}
         {run.gaps?.map((g) => <span key={g} className="vb-warn">Not covered: {g}.</span>)}
@@ -50,4 +67,10 @@ export default function VerifyBadge({ badge, sample }: { badge?: Badge; sample?:
       </span>
     </span>
   );
+}
+
+/** Whether this pipeline's CI system and deploy target have run end to end; shown while the person decides. */
+export function RouteBadge({ config, runs }: { config: Config; runs?: VerificationRun[] }) {
+  if (!runs?.length || !config.ci?.system) return null;
+  return <p className="route-badge"><span className="muted">This CI system and target on real CI:</span> <VerifyBadge badge={badgeFor(config, runs)} /></p>;
 }

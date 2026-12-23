@@ -11,12 +11,12 @@ This section is the current summary. The sections below it keep the original 202
 - **Languages:** Java (Maven and Gradle), Node.js (npm, pnpm, Yarn), Python (pip, uv, Poetry), Go, .NET.
 - **Deploy targets (app CI/CD only):**
   - AWS: ECS, EKS (Argo CD or Flux), EC2 (SSM), EC2 Auto Scaling from baked AMIs, Lambda (zip and image), S3 and CloudFront static sites.
-  - Azure: AKS (GitOps), Container Apps, Functions (zip or image), App Service (container or zip), VM Scale Sets from baked images.
-  - Google Cloud: GKE (GitOps), Cloud Run, Cloud Functions as images, managed instance groups.
+  - Azure: AKS (GitOps), Container Apps, Functions (zip; not Java or Go), App Service (container or zip), VM Scale Sets from baked images.
+  - Google Cloud: GKE (GitOps), Cloud Run (services, and functions built as images), managed instance groups.
   - Each cloud target is offered on all four CI systems. The Kubernetes GitOps targets (EKS, AKS, GKE) use Argo CD or Flux, as the decisions log records for each CI system.
 - **Infrastructure:** GP Studio never provisions infrastructure. No clusters, networks, IAM roles, registries, KMS keys or Terraform are created. The client's own IaC creates them. The pipeline uses an existing OIDC role, registry and signing key. Settings that used to create them (`cloud.create_oidc_provider`, `registry.create_repository`) are retired and ignored (section 12, 2026-12-05).
-- **Signing and identity:** Cosign signing with a cloud key vault (AWS KMS, Azure Key Vault, Google Cloud KMS) or keyless. Every CI system uses OIDC or federated identity. No long-lived cloud credentials are stored.
-- **Verification:** each generated cell is either verified on a real CI and cloud run or marked as generated only. The UI's Verification column shows which. Real runs are recorded in the decisions log. Google Cloud has no real-project run yet.
+- **Signing and identity:** Cosign signs with a key held in AWS KMS, Azure Key Vault or Google Cloud KMS. Keyless signing is not a setting; some verification runs substituted it (or a throwaway key) for the KMS key. Cloud access uses OIDC or federated identity, with no long-lived cloud credentials. Harbor and other OCI registries that cannot accept CI OIDC tokens need a robot account whose password the client keeps as a CI secret.
+- **Verification:** real CI and cloud runs are recorded in `templates/verification.yaml` and shown in the UI's Verification column. As of 2026-12-23, CI alone has run on all four CI systems (Jenkins in local Docker). CI plus deployment has run from GitHub Actions, GitLab CI and Azure DevOps to ECS, EC2, Lambda (zip and image), static sites, Container Apps and Functions. No recorded run yet: any deployment from Jenkins, any Google Cloud target, Kubernetes GitOps, EC2 Auto Scaling, App Service and VM Scale Sets.
 - **Distribution:** GitHub Releases of this repository, with an opt-in `gpstudio version --check`.
 - **Not yet built:** a competitor comparison (backlog, owner's pick), and the regulatory policy packs in section 10.
 

@@ -48,18 +48,11 @@ The UI opens at `http://127.0.0.1:8000` with a one-time key. More detail under
 
 ### Desktop shortcut (Windows)
 
-To start the UI with a double-click, open PowerShell in the cloned folder (the
-one with `gpstudio.cjs`) and paste this once:
+To start the UI with a double-click, open the cloned folder in File Explorer
+and double-click `create-shortcut.cmd` once. From PowerShell in that folder:
 
 ```powershell
-$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\GP Studio.lnk")
-$shortcut.TargetPath = $env:ComSpec
-$shortcut.Arguments = '/c node gpstudio.cjs ui || pause'
-$shortcut.WindowStyle = 7
-$shortcut.WorkingDirectory = $PWD.Path
-$shortcut.IconLocation = "$((Get-Command node).Source),0"
-$shortcut.Description = 'Start the GP Studio local UI'
-$shortcut.Save()
+.\create-shortcut.cmd
 ```
 
 The **GP Studio** shortcut starts the UI in the background and opens your
@@ -70,9 +63,9 @@ what went wrong. No administrator rights are needed.
 - To stop GP Studio, press **Quit** at the top right of the page. If you closed
   the tab, double-click the shortcut again to get it back.
 - To get a new version, press **Update** at the top right of the page.
-- If you made the shortcut before Quit existed, paste the commands again: they
-  replace it. Do the same if you move the folder.
-- If company policy blocks the commands (PowerShell constrained language mode),
+- If you made the shortcut before Quit existed, or move the folder, run
+  `create-shortcut.cmd` again: it replaces the old shortcut.
+- If company policy blocks the script (PowerShell constrained language mode),
   right-click the desktop, choose **New > Shortcut**, enter
   `cmd /c node gpstudio.cjs ui || pause`, then in the shortcut's **Properties**
   set **Start in** to the cloned folder and **Run** to *Minimized*.
@@ -511,7 +504,7 @@ See `testdata/cases/gha-java-harbor-mirror` for the full generated output.
 | `engine/` | Schema validation, pipeline model, rendering, diff, guarded writes |
 | `cli/` | Thin command-line front end (`init`, `upgrade`, `validate`, `assess`, `modernize`, `migrate`, `report`, `ui`) |
 | `engine/assess/` | Assess: observed pipeline model, control checks, scoring; one reader package per CI platform |
-| `cmd/gpstudio-node/`, `gpstudio.cjs`, `launcher/` | Same code as WebAssembly under Node.js, for machines that block unsigned programs |
+| `cmd/gpstudio-node/`, `gpstudio.cjs`, `launcher/`, `create-shortcut.cmd` | Same code as WebAssembly under Node.js, for machines that block unsigned programs |
 | `cmd/gpstudio-wasm/`, `scripts/build-browser.sh` | Browser edition: the engine as WebAssembly in the browser tab, settings in local storage |
 | `server/` | Local HTTP server for the UI: 127.0.0.1 only, token, same-origin, guarded writes |
 | `web/` | React UI source; built output in `web/dist` is embedded in the binary |

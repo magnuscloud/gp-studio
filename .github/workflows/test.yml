@@ -34,9 +34,10 @@ jobs:
       - name: Build
         run: go build -o dist/ ./cmd/gpstudio
       # Node.js is on the runner image. Starting in the background and
-      # updating behave differently on Windows, so both run there too.
+      # updating behave differently on Windows, so both run there too. The
+      # desktop shortcut test runs on Windows only.
       - name: Test the Node.js launcher
-        run: node --test launcher/updater.test.cjs launcher/background.test.cjs
+        run: node --test launcher/updater.test.cjs launcher/background.test.cjs launcher/shortcut.test.cjs
 
   web:
     # The built UI is committed (web/dist) so `go build` needs no Node.js.

@@ -13,7 +13,9 @@ test("ui starts in the background, a rerun takes its place, and Quit stops it", 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gpstudio-bg-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
   const port = 20000 + (process.pid % 20000);
-  const env = { ...process.env, HOME: dir, XDG_CACHE_HOME: dir, APPDATA: dir };
+  // Its own home, so it does not meet a real UI's session; Go keeps its caches.
+  const [GOMODCACHE, GOCACHE] = spawnSync("go", ["env", "GOMODCACHE", "GOCACHE"], { encoding: "utf8" }).stdout.trim().split(/\r?\n/);
+  const env = { ...process.env, GOMODCACHE, GOCACHE, HOME: dir, XDG_CACHE_HOME: dir, APPDATA: dir };
   // Returning at all shows that the command does not wait for the UI to end.
   const start = () => {
     const r = spawnSync(process.execPath, [LAUNCHER, "ui", "--no-open", "--port", String(port), "--dir", dir], { env, encoding: "utf8", timeout: 5 * 60 * 1000 });

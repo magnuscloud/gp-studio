@@ -178,7 +178,7 @@ Entries use the current names (`gpstudio`, `.gpstudio/`, `GPSTUDIO_*`), includin
 ### 2026-12-23: Azure deploys through PROD (template set 0.41.16)
 
 - No template changes. These runs close the PROD gap of the entry for 0.41.15.
-- Verified from CI to DEV, INT and PROD, with the Azure Key Vault signature and the SBOM checked before INT and PROD: App Service (container and zip), Container Apps, Functions and AKS from GitHub Actions, GitLab CI and Jenkins, and VM Scale Sets from GitHub Actions and Jenkins, with two instances in PROD. AKS had one cluster per environment.
+- Verified from CI to DEV, INT and PROD, with the Azure Key Vault signature and the SBOM checked before INT and PROD: App Service (container and zip), Container Apps, Functions and AKS from all four CI systems, and VM Scale Sets from GitHub Actions, Azure DevOps and Jenkins, with two instances in PROD. AKS had one cluster per environment.
 - PROD was a temporary third environment for the sample app. Claude ran the tests and gave the INT and PROD approvals, so they show that the pipeline waits, not that a second person reviewed. The badge details say so.
 - A release signed with another key was refused before INT on GitHub Actions and GitLab CI: the test projects still held the public key of an earlier test.
 - Not covered: GitLab CI to VM Scale Sets in PROD (free minutes), `sync_status` and `lock_branches` on AKS (both need a GitHub App), Flux and Argo CD reading a private GitLab or Azure DevOps project directly.

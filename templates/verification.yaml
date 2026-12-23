@@ -1042,23 +1042,23 @@ pipelines:
     cloud: azure
     target: container-apps
     level: ci-cd
-    template_set: 0.41.8
-    date: "2026-12-13"
+    template_set: 0.41.16
+    date: "2026-12-23"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
-    tested: Node.js image built, tested, scanned, pushed to Azure Container Registry, deployed to Azure Container Apps in DEV, signed with Azure Key Vault and released to INT and PROD, signature and SBOM verified, smoke-tested
+    tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Container Apps in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT and PROD after approvals with signature and SBOM verified, smoke-tested
     notes:
-      - Standard Azure Key Vault EC P-256 key (no Managed HSM)
-      - Service connections with workload identity federation (Entra issuer) and managed identities
-      - CVE-2026-136270 in the pinned distroless node22 base accepted via trivyignore until the digest refresh
-    fingerprint: e6048deaa21dfde03c5b3105b40a5a45f0c39df75e937d0f0bfc8a036198deaa
-    base_fingerprint: 6fd5b7dd5e3f9daaca3f4fe835b72c69adceca98c7ea41e5aab7bb5c11affcc0
+      - ACR repository permissions with ABAC conditions
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: ec8d36c29a2d6acf493467c188ddd952e37723f550afa98b739ff37953b90e76
+    base_fingerprint: 554d63341ce9582508483df2a3fcf45dcbb9ab55857e8647c67d4e6a81697d63
     base_images:
-      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
-      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
         default_branch: main
-        organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
+        pool: ""
+        renovate: true
         repository: example-org/e2e-app
         system: azure-devops
         vm_image: ubuntu-24.04
@@ -1066,7 +1066,7 @@ pipelines:
         key_vault: example-signing-kv
         provider: azure
         signing_key: gpstudio-cosign
-        tenant_id: 00000000-0000-4000-8000-0000000000aa
+        tenant_id: ""
       container:
         dockerfile: Dockerfile
         generate_dockerfile: true
@@ -1081,12 +1081,12 @@ pipelines:
           - approval: true
             name: prod
         smoke_command: ""
-        smoke_path: /healthz
+        smoke_path: /health
         target: container-apps
       language:
         entrypoint: server.js
         id: node
-        node_version: 22
+        node_version: 24
       mirror:
         login: none
         registries: {}
@@ -1114,24 +1114,25 @@ pipelines:
     cloud: azure
     target: functions
     level: ci-cd
-    template_set: 0.41.8
-    date: "2026-12-13"
+    template_set: 0.41.16
+    date: "2026-12-23"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
-    tested: Node.js zip package built, tested, scanned and uploaded to Blob Storage, signed with Azure Key Vault, zip-deployed to Azure Function App staging slots and swapped in DEV, INT and PROD, signature and SBOM verified, smoke-tested
+    tested: Node.js zip package built, scanned and uploaded to Blob Storage, zip-deployed to an Azure Function App staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT and PROD after approvals with signature and SBOM verified, smoke-tested
     notes:
-      - Standard Azure Key Vault EC P-256 key (no Managed HSM)
       - Function Apps on the Windows Consumption plan with one staging slot
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
     gaps:
       - Premium and Dedicated plans
-    fingerprint: 86eac5766788731f028fae37110dcfb27cf49d100b658d2f78db04005780b916
-    base_fingerprint: 43c83a58ba0a6c98738eedf7063833a8b70b572cd3c187b505739a6775beed96
+    fingerprint: 9d34aa95e7446dbf561c8c37c593d4dbeaea36b6e0ba94bc2ede8b20f64f67ad
+    base_fingerprint: 9f1d6f81b2c54f3314f42e51a6bb701c9e0596626eadcc307a38c60a7af26ebd
     base_images:
-      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
-      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         default_branch: main
-        organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
+        pool: ""
+        renovate: true
         repository: example-org/e2e-app
         system: azure-devops
         vm_image: ubuntu-24.04
@@ -1139,7 +1140,7 @@ pipelines:
         key_vault: example-signing-kv
         provider: azure
         signing_key: gpstudio-cosign
-        tenant_id: 00000000-0000-4000-8000-0000000000aa
+        tenant_id: ""
       container:
         dockerfile: Dockerfile
         generate_dockerfile: true
@@ -1156,13 +1157,13 @@ pipelines:
         release_container: release
         slot: staging
         smoke_command: ""
-        smoke_path: /healthz
-        storage_account: examplepackages
+        smoke_path: /health
+        storage_account: ""
         target: functions
       language:
         entrypoint: server.js
         id: node
-        node_version: 22
+        node_version: 24
       mirror:
         login: none
         registries: {}
@@ -3563,16 +3564,15 @@ pipelines:
     cloud: azure
     target: app-service
     level: ci-cd
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
-    tested: .NET image built, scanned, pushed to Azure Container Registry, deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    tested: .NET image built, scanned, pushed to Azure Container Registry, deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT and PROD after approvals with signature and SBOM verified, smoke-tested
     notes:
       - Linux Premium v3 plan; ACR repository permissions with ABAC conditions
-    gaps:
-      - PROD (the runs deployed to DEV and INT)
-    fingerprint: f2f2cc6106a0559418509a0fadff0b2e4e316449733f84c9fa2f1efc7c96e8e7
-    base_fingerprint: 5ad811e9e50b179af111ccec15533ac177f44c826a3d01a1634fc378608fd7ab
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: 22bf4fa43492e1dd8ff84126bc621264d8f531eb36ed1f873128e44d53f0ffa9
+    base_fingerprint: 78c28934d24d041f4ae1b9fd8b6d5919ef55a185792170da25ce3c880e62f26e
     base_images:
       - mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:b0d2fb5222beaf8dd6501192a8cafbef42a04fcfcc72602ecd4c4e756aacc2fb
       - mcr.microsoft.com/dotnet/sdk:10.0-noble@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
@@ -3599,6 +3599,8 @@ pipelines:
             name: dev
           - approval: true
             name: int
+          - approval: true
+            name: prod
         slot: staging
         smoke_command: ""
         smoke_path: /health
@@ -3634,16 +3636,15 @@ pipelines:
     cloud: azure
     target: app-service-zip
     level: ci-cd
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
-    tested: .NET package built, scanned and uploaded to Blob Storage, zip-deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    tested: .NET package built, scanned and uploaded to Blob Storage, zip-deployed to an App Service staging slot and swapped in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT and PROD after approvals with signature and SBOM verified, smoke-tested
     notes:
       - Linux Premium v3 plan
-    gaps:
-      - PROD (the runs deployed to DEV and INT)
-    fingerprint: 097c42c62ebf7c6bf71107f346e12eadfeba8bc95a965abbb0eca4a4729d7aa1
-    base_fingerprint: b23ea8e2c3fc0becb7d380f5217a5f36f48bddc5e4d6c7aab90f21a56e36489e
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: 36a353149e68a5d6f12e8f5148182623b054a5144a217dbf738d384ecc011586
+    base_fingerprint: 74fa0c750a13ed6d00e1bfc557868a275992c714302c24fa46ccd53132f2c5e1
     base_images:
       - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
       - mcr.microsoft.com/dotnet/sdk:10.0-noble@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
@@ -3671,6 +3672,8 @@ pipelines:
             name: dev
           - approval: true
             name: int
+          - approval: true
+            name: prod
         release_container: release
         slot: staging
         smoke_command: ""
@@ -3707,18 +3710,17 @@ pipelines:
     cloud: azure
     target: kubernetes
     level: ci-cd
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
-    tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Kubernetes Service (AKS) through Flux in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT after approval with signature and SBOM verified, smoke-tested
+    tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Kubernetes Service (AKS) through Flux in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and deployed to INT and PROD after approvals with signature and SBOM verified, smoke-tested
     notes:
-      - Separate AKS clusters for DEV and INT
-      - Kyverno 1.20 in the INT cluster admitted the signed release and refused unsigned and foreign images
+      - Separate AKS clusters for DEV, INT and PROD
+      - In an earlier run on 2026-12-23, Kyverno 1.20 in the INT cluster admitted the signed release and refused unsigned and foreign images
       - Deploy branches copied to a throwaway Git server for the clusters, which had no access to the private project
-    gaps:
-      - PROD (the runs deployed to DEV and INT)
-    fingerprint: a495c145c058f2722cd7a94158bc8cac692abd0efb2f40bc5322dc0fb408c1e0
-    base_fingerprint: 704b0c2be9a1ac533c46750bc524bd5167ec87398591f908126a268513153388
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: 01f0b01401ab83cadf793fcce7aa0ad79ecd5d36baf052b11f2257f9ae6cb9e4
+    base_fingerprint: 24f3b48916df1d43652da8a14a8e1412bd9b0c0a1982c05adbaa3bb70129ac60
     base_images:
       - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
       - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
@@ -3745,6 +3747,8 @@ pipelines:
             name: dev
           - approval: true
             name: int
+          - approval: true
+            name: prod
         gitops: flux
         image_name: ""
         lock_branches: true
@@ -4012,17 +4016,15 @@ pipelines:
     cloud: azure
     target: vmss
     level: ci-cd
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
-    tested: Node.js package baked into a Compute Gallery image and rolled out to a VM scale set in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and rolled out to two instances in INT after approval with signature and SBOM verified, smoke-tested
+    tested: Node.js package baked into a Compute Gallery image and rolled out to a VM scale set in DEV, then signed with an Azure Key Vault key (EC P-256, standard vault), released, and rolled out to INT and to two instances in PROD after approvals with signature and SBOM verified, smoke-tested
     notes:
       - ARM64 sizes with NVMe disks (Standard_D1pls_v7), the only small size a trial subscription offers
-      - Ran just before the automatic rollback was added to the deploy script, which ran for real from GitHub Actions
-    gaps:
-      - PROD (the runs deployed to DEV and INT)
-    fingerprint: 8bc6dafe34b9a500ee82bfe4efbfee2ccecffb0f1160d7d342c66f99985ae55d
-    base_fingerprint: 62c49bcfb6d9471ed6ef3af1aba46f9ee7001643d1d8a629f37e2f08f57d7dc4
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: ec88a78f00d03e3c477ae1466b37a58a3821821f65e4de90e6cd09ffc87b2fdd
+    base_fingerprint: 4b59930aab3bc7f24281ca6f87af85d17062181fd434c793143a6650dfca8b84
     base_images:
       - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
       - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
@@ -4051,6 +4053,8 @@ pipelines:
             name: dev
           - approval: true
             name: int
+          - approval: true
+            name: prod
         install_dir: /opt/e2e
         release_container: release
         service: e2e

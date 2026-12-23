@@ -540,70 +540,70 @@ proofs:
     missing:
       - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: azure-devops-container-apps
-    template_set: 0.41.8
-    date: "2026-12-13"
+    template_set: 0.41.16
+    date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#20261213.9"
-        started: "2026-12-13T04:09:52Z"
-        seconds: 4328
+        number: "#20261223.6"
+        started: "2026-12-23T14:09:08Z"
+        seconds: 5555
         jobs:
-          - { name: "Build and test", seconds: 20 }
-          - { name: "Code security scans", seconds: 71 }
-          - { name: "Build and scan image", seconds: 66 }
+          - { name: "Build and test", seconds: 29 }
+          - { name: "Code security scans", seconds: 83 }
+          - { name: "Build and scan image", seconds: 64 }
           - { name: "Push candidate", seconds: 91 }
-          - { name: "Deploy to AZ-DEV", seconds: 100 }
-          - { name: "Promote, sign and release", seconds: 115 }
-          - { name: "Release to deploy", seconds: 4 }
-          - { name: "Deploy to AZ-INT", seconds: 139 }
-          - { name: "Deploy to AZ-PROD", seconds: 161 }
+          - { name: "Deploy to AZACA-DEV", seconds: 107 }
+          - { name: "Promote, sign and release", seconds: 99 }
+          - { name: "Release to deploy", seconds: 6 }
+          - { name: "Deploy to AZACA-INT", seconds: 149 }
+          - { name: "Deploy to AZACA-PROD", seconds: 143 }
     signature:
       kind: image
-      digest: "sha256:d8acef529618d6b37cc51fc0473ed9111c7ad93740c34cf66a3644499de0b2b8"
+      digest: "sha256:f6dcb8c64ef243fbffdc742208cc7f71c2ba382eeb308c292812f3f7044364ab"
       signed_with: "Azure Key Vault key"
       verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
-      - { env: AZ-DEV, answer: 200 }
-      - { env: AZ-INT, answer: 200 }
-      - { env: AZ-PROD, answer: 200 }
+      - { env: AZACA-DEV, answer: 200 }
+      - { env: AZACA-INT, answer: 200 }
+      - { env: AZACA-PROD, answer: 200 }
     shots:
-      - file: azure-devops-container-apps.webp
-        caption: "The pipeline run: every stage passed"
+      - file: azure-devops-container-apps-app.webp
+        caption: "The app deployed to PROD"
     missing:
-      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+      - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: azure-devops-functions
-    template_set: 0.41.8
-    date: "2026-12-13"
+    template_set: 0.41.16
+    date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#20261213.11"
-        started: "2026-12-13T04:15:22Z"
-        seconds: 3459
+        number: "#20261223.8"
+        started: "2026-12-23T14:09:27Z"
+        seconds: 6776
         jobs:
-          - { name: "Build and test", seconds: 20 }
-          - { name: "Code security scans", seconds: 72 }
-          - { name: "Build package", seconds: 24 }
-          - { name: "Zip and scan package", seconds: 43 }
-          - { name: "Upload candidate", seconds: 47 }
-          - { name: "Deploy to FN-DEV", seconds: 178 }
-          - { name: "Promote, sign and release", seconds: 92 }
-          - { name: "Release to deploy", seconds: 3 }
-          - { name: "Deploy to FN-INT", seconds: 200 }
-          - { name: "Deploy to FN-PROD", seconds: 213 }
+          - { name: "Build and test", seconds: 29 }
+          - { name: "Code security scans", seconds: 82 }
+          - { name: "Build package", seconds: 22 }
+          - { name: "Zip and scan package", seconds: 57 }
+          - { name: "Upload candidate", seconds: 50 }
+          - { name: "Deploy to AZFN-DEV", seconds: 169 }
+          - { name: "Promote, sign and release", seconds: 90 }
+          - { name: "Release to deploy", seconds: 6 }
+          - { name: "Deploy to AZFN-INT", seconds: 191 }
+          - { name: "Deploy to AZFN-PROD", seconds: 210 }
     signature:
       kind: package
-      digest: "sha256:2a954bee2e33f99646e16201e0b90530e2dca4e78c590bd4c7133f88ee91f514"
+      digest: "sha256:09511ef1ef850b7a1ed7beef93d38ef8625caf267cd74d39cd5ef5df256940c8"
       signed_with: "Azure Key Vault key"
       verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
-      - { env: FN-DEV, answer: 200 }
-      - { env: FN-INT, answer: 200 }
-      - { env: FN-PROD, answer: 200 }
+      - { env: AZFN-DEV, answer: 200 }
+      - { env: AZFN-INT, answer: 200 }
+      - { env: AZFN-PROD, answer: 200 }
     shots:
-      - file: azure-devops-functions.webp
-        caption: "The pipeline run: every stage passed"
+      - file: azure-devops-functions-app.webp
+        caption: "The app deployed to PROD"
     missing:
-      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+      - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: gitlab-ci-lambda
     template_set: 0.41.8
     date: "2026-12-08"
@@ -1604,97 +1604,102 @@ proofs:
     missing:
       - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: azure-devops-app-service
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#20261223.4"
-        started: "2026-12-23T09:05:13Z"
-        seconds: 4770
+        number: "#20261223.7"
+        started: "2026-12-23T14:09:19Z"
+        seconds: 5918
         jobs:
-          - { name: "Build and test", seconds: 51 }
-          - { name: "Code security scans", seconds: 81 }
-          - { name: "Build and scan image", seconds: 69 }
-          - { name: "Push candidate", seconds: 62 }
-          - { name: "Deploy to AZAPPSVC-DEV", seconds: 164 }
+          - { name: "Build and test", seconds: 38 }
+          - { name: "Code security scans", seconds: 79 }
+          - { name: "Build and scan image", seconds: 70 }
+          - { name: "Push candidate", seconds: 69 }
+          - { name: "Deploy to AZAPPSVC-DEV", seconds: 160 }
           - { name: "Promote, sign and release", seconds: 92 }
-          - { name: "Release to deploy", seconds: 18 }
-          - { name: "Deploy to AZAPPSVC-INT", seconds: 200 }
+          - { name: "Release to deploy", seconds: 7 }
+          - { name: "Deploy to AZAPPSVC-INT", seconds: 190 }
+          - { name: "Deploy to AZAPPSVC-PROD", seconds: 198 }
     signature:
       kind: image
-      digest: "sha256:6d0a305bbe0014b4ea179b8619d7b4eb04809c97c4aafcf529bfd8c3319af07b"
+      digest: "sha256:7ffd19bcdc0651457421e6d9194708d91b4935768790081b917999e92d204341"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: AZAPPSVC-DEV, answer: 200 }
       - { env: AZAPPSVC-INT, answer: 200 }
+      - { env: AZAPPSVC-PROD, answer: 200 }
     shots:
       - file: azure-devops-app-service-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
     missing:
       - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: azure-devops-app-service-zip
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#20261223.3"
-        started: "2026-12-23T08:47:50Z"
-        seconds: 4601
+        number: "#20261223.9"
+        started: "2026-12-23T14:09:34Z"
+        seconds: 7016
         jobs:
           - { name: "Build and test", seconds: 38 }
-          - { name: "Code security scans", seconds: 82 }
-          - { name: "Build package", seconds: 41 }
-          - { name: "Zip and scan package", seconds: 52 }
-          - { name: "Upload candidate", seconds: 61 }
-          - { name: "Deploy to AZZIP-DEV", seconds: 213 }
-          - { name: "Promote, sign and release", seconds: 106 }
-          - { name: "Release to deploy", seconds: 19 }
+          - { name: "Code security scans", seconds: 81 }
+          - { name: "Build package", seconds: 40 }
+          - { name: "Zip and scan package", seconds: 49 }
+          - { name: "Upload candidate", seconds: 49 }
+          - { name: "Deploy to AZZIP-DEV", seconds: 190 }
+          - { name: "Promote, sign and release", seconds: 89 }
+          - { name: "Release to deploy", seconds: 7 }
           - { name: "Deploy to AZZIP-INT", seconds: 210 }
+          - { name: "Deploy to AZZIP-PROD", seconds: 239 }
     signature:
       kind: package
-      digest: "sha256:584adcdb2b3a896f0f664cdad7bc74820cbc29ee2599aa332d096c7c6b590811"
+      digest: "sha256:89eb631bc49f2b801ac7ca200be62ac3cf32e540f282fbad35f02ac22e81826c"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: AZZIP-DEV, answer: 200 }
       - { env: AZZIP-INT, answer: 200 }
+      - { env: AZZIP-PROD, answer: 200 }
     shots:
       - file: azure-devops-app-service-zip-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
     missing:
       - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: azure-devops-aks-flux
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#20261223.6"
-        started: "2026-12-23T09:14:49Z"
-        seconds: 5685
+        number: "#20261223.5"
+        started: "2026-12-23T14:08:57Z"
+        seconds: 6589
         jobs:
-          - { name: "Build and test", seconds: 29 }
+          - { name: "Build and test", seconds: 30 }
           - { name: "Code security scans", seconds: 81 }
-          - { name: "Build and scan image", seconds: 76 }
-          - { name: "Push candidate", seconds: 73 }
-          - { name: "Deploy to AZAKS-DEV", seconds: 10 }
-          - { name: "Promote, sign and release", seconds: 106 }
-          - { name: "Release to deploy", seconds: 9 }
-          - { name: "Deploy to AZAKS-INT", seconds: 92 }
+          - { name: "Build and scan image", seconds: 81 }
+          - { name: "Push candidate", seconds: 70 }
+          - { name: "Deploy to AZAKS-DEV", seconds: 101 }
+          - { name: "Promote, sign and release", seconds: 109 }
+          - { name: "Release to deploy", seconds: 8 }
+          - { name: "Deploy to AZAKS-INT", seconds: 159 }
+          - { name: "Deploy to AZAKS-PROD", seconds: 202 }
     signature:
       kind: image
-      digest: "sha256:df7f45eac79bf7ffd19909544d4a47704e45f0929f2f468f18f3e1189eb9b7dd"
+      digest: "sha256:c7c35330280509079df7f08c3c576d0a7180cc72faf7f7f1a9abf95d2136fd82"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: AZAKS-DEV, answer: 200 }
       - { env: AZAKS-INT, answer: 200 }
+      - { env: AZAKS-PROD, answer: 200 }
     shots:
       - file: azure-devops-aks-flux-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
     missing:
       - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
-      - "The first INT attempt failed: its smoke test ended before Flux had applied the release. The second attempt passed; generated pipelines now allow five minutes."
   - id: jenkins-app-service
     template_set: 0.41.16
     date: "2026-12-23"
@@ -1941,35 +1946,37 @@ proofs:
       - file: github-actions-vmss-rollback.webp
         caption: "An earlier deployment run on the same day, with a release broken on purpose: the INT upgrade failed, the previous image was put back and the job failed"
   - id: azure-devops-vmss
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#20261223.9"
-        started: "2026-12-23T09:59:27Z"
-        seconds: 5619
+        number: "#20261223.10"
+        started: "2026-12-23T14:09:39Z"
+        seconds: 7516
         jobs:
-          - { name: "Build and test", seconds: 57 }
+          - { name: "Build and test", seconds: 19 }
           - { name: "Code security scans", seconds: 80 }
-          - { name: "Build package", seconds: 28 }
-          - { name: "Zip and scan package", seconds: 60 }
-          - { name: "Upload candidate", seconds: 63 }
-          - { name: "Bake image", seconds: 652 }
-          - { name: "Deploy to AZVMSS-DEV", seconds: 141 }
+          - { name: "Build package", seconds: 29 }
+          - { name: "Zip and scan package", seconds: 51 }
+          - { name: "Upload candidate", seconds: 49 }
+          - { name: "Bake image", seconds: 680 }
+          - { name: "Deploy to AZVMSS-DEV", seconds: 130 }
           - { name: "Promote, sign and release", seconds: 120 }
-          - { name: "Release to deploy", seconds: 7 }
-          - { name: "Deploy to AZVMSS-INT", seconds: 235 }
+          - { name: "Release to deploy", seconds: 6 }
+          - { name: "Deploy to AZVMSS-INT", seconds: 229 }
+          - { name: "Deploy to AZVMSS-PROD", seconds: 250 }
     signature:
       kind: package
-      digest: "sha256:846692543ac50872c9155b8fabf2cb53b912386fffaa0b172db0ebbf50063a39"
+      digest: "sha256:e593197145c1fee36d72fc3fe2d7acd2ac269e337f25090337837e9019e92e0d"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: AZVMSS-DEV, answer: 200 }
       - { env: AZVMSS-INT, answer: 200 }
+      - { env: AZVMSS-PROD, answer: 200 }
     shots:
       - file: azure-devops-vmss-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
     missing:
       - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: gitlab-ci-mig

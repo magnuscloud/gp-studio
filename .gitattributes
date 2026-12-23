@@ -2,3 +2,5 @@
 # otherwise embedded templates differ between Windows and Linux builds.
 * text=auto eol=lf
 *.png binary
+# cmd.exe misreads some scripts with LF endings.
+*.cmd text eol=crlf

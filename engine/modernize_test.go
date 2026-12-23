@@ -102,13 +102,6 @@ func TestModernizeImproves(t *testing.T) {
 			for id := range b {
 				// n/a -> anything: a control that applies now, for example a
 				// threshold once a scanner gates.
-				// PI-02: a job that runs for pull requests and now logs in with
-				// OIDC holds id-token: write; the role's trust policy (default
-				// branch only) is what keeps pull requests out. Accepted trade
-				// for removing stored keys (GP-CR-01), and noted in the change set.
-				if id == "GP-PI-02" && fixed["GP-CR-01"] && rank[a["GP-CR-01"]] > rank[b["GP-CR-01"]] {
-					continue
-				}
 				if b[id] != assess.NA && rank[a[id]] < rank[b[id]] {
 					t.Errorf("%s got worse: %s -> %s", id, b[id], a[id])
 				}
@@ -151,7 +144,7 @@ func TestModernizeTypicalTeam(t *testing.T) {
 		t.Fatalf("change set %+v", cs)
 	}
 	for _, want := range []string{"+permissions:", "persist-credentials: false", "gpstudio-code-scan:", "@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0",
-		"- if: github.event_name != 'pull_request'", "+          role-to-assume: ${{ vars.GPSTUDIO_AWS_ROLE_ARN }}", "-          aws-secret-access-key:", "+      id-token: write"} {
+		"+  build-publish:", "+    if: github.event_name != 'pull_request'", "+          role-to-assume: ${{ vars.GPSTUDIO_AWS_ROLE_ARN }}", "-          aws-secret-access-key:", "+      id-token: write"} {
 		if !strings.Contains(cs.Files[1].Diff, want) {
 			t.Errorf("diff lacks %q", want)
 		}
@@ -249,7 +242,7 @@ func TestModernizeOtherCI(t *testing.T) {
 			`registry.example.com/orders:\${BRANCH_NAME}`,
 			"--scan . --failOnCVSS 7'",
 			"-    AWS_SECRET_ACCESS_KEY = credentials('aws-secret-key')",
-			"+    AWS_WEB_IDENTITY_TOKEN_FILE = credentials('gpstudio-aws-id-token')",
+			"+        AWS_WEB_IDENTITY_TOKEN_FILE = credentials('gpstudio-aws-id-token')",
 			"+++ b/renovate.json5",
 		},
 	}

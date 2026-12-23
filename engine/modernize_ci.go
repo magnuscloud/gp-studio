@@ -152,6 +152,13 @@ func (m *modernizer) prOther() {
 		t := targets[j]
 		ids := dedupeStrings(t.ids)
 		var ok bool
+		if m.limited[j] {
+			for _, id := range ids {
+				m.file(j.Pos.File).fix(id, j.Pos.Line, "%s: now runs only on the default branch", j.ID)
+				m.handled[id] = true
+			}
+			continue
+		}
 		switch j.Pipeline.Platform {
 		case "gitlab-ci":
 			ok = m.gitlabRules(j, ids)
@@ -171,6 +178,23 @@ func (m *modernizer) prOther() {
 // gitlabRules: a job with no rules, only or except runs only on the
 // default branch. A rule without when keeps the job's own when.
 func (m *modernizer) gitlabRules(j *assess.Job, ids []string) bool {
+	if !m.gitlabCanLimit(j, ids) {
+		return false
+	}
+	f := m.file(j.Pos.File)
+	in := indent(f.line(j.Pos.Line)) + 2
+	f.insertA[j.Pos.Line] = append(f.insertA[j.Pos.Line],
+		spaces(in)+"rules:",
+		spaces(in)+"  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # never for merge requests or other branches")
+	for _, id := range ids {
+		f.fix(id, j.Pos.Line, "job %s: run only on the default branch, not for merge requests or other branches", j.ID)
+	}
+	return true
+}
+
+// gitlabCanLimit: the job has no rules of its own or inherited; a note
+// says so otherwise.
+func (m *modernizer) gitlabCanLimit(j *assess.Job, ids []string) bool {
 	f := m.file(j.Pos.File)
 	if f == nil {
 		return false
@@ -195,12 +219,6 @@ func (m *modernizer) gitlabRules(j *assess.Job, ids []string) bool {
 				}
 			}
 		}
-	}
-	f.insertA[j.Pos.Line] = append(f.insertA[j.Pos.Line],
-		spaces(in)+"rules:",
-		spaces(in)+"  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # never for merge requests or other branches")
-	for _, id := range ids {
-		f.fix(id, j.Pos.Line, "job %s: run only on the default branch, not for merge requests or other branches", j.ID)
 	}
 	return true
 }

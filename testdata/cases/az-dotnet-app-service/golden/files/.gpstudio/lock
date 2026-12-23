@@ -1,15 +1,15 @@
 {
   "config_sha256": "11ec772d922060fc68585430c73b30b8bbcd5ec57443fbc4e6b71f77c2e7e96b",
   "files": {
-    ".azure-pipelines/gpstudio-ci.yml": "c8b8b31c672ff1f34f64fa5fde10cdc2bfc8a58367ec19cd42ae258d745fea29",
-    ".gpstudio/NEXT_STEPS.md": "29e022bb4d2835eafdfb68736cc3fdd09b9a4ddecc4511fc0e3de895fa96d3c1",
-    ".gpstudio/architecture.md": "54fb8872ead1da1d5894c1e50ad8730cdf3ff5b5eff04a2e7d45b70195bfbfec",
-    ".gpstudio/azure-permissions.md": "12264de59bd22fc9cd28542dfe2d7d95ff52d7816d7d1deab2fe2e24f4c2519a",
+    ".azure-pipelines/gpstudio-ci.yml": "fc32762af57ada4e5e03e647ca0c900bef5dfe25ba4cbfccb8fbc720f98ec8a6",
+    ".gpstudio/NEXT_STEPS.md": "637b641f4d6b3eef9520876ecfea9376b0b601392e90fbb5572eda50fdcc5beb",
+    ".gpstudio/architecture.md": "776cbda571574dcab74b2dd478196c2471e8a35a59261d79957c0bbf0bf78242",
+    ".gpstudio/azure-permissions.md": "4038441cdc22dbbc0378f563d8c33d9df88731687c80e772608419a6547797d2",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/smoke-test.sh": "5eebe61745931b7faf84b9eef3cebc907e8b9e5ba338b615a3d95189c22cc658",
-    ".gpstudio/deploy/webapp-deploy.sh": "f673d107dc6b7c441d415a87ba60f9bce1438f732c52e697d6e59d6aabfcc00e",
-    ".gpstudio/policy.yaml": "087c1e9cc8c0f6d9185955b6c8528a722fcb6d87de809308057c114b9bbb6253",
-    "Dockerfile": "183e2b202eec534ac76d8e75c7946762c532dbef582950cf5a7bfdb227296ce2"
+    ".gpstudio/deploy/smoke-test.sh": "9e518177091cecbe5035b1a3e6d9ede80fae64abc59b145aef7a23f3e05d7ac0",
+    ".gpstudio/deploy/webapp-deploy.sh": "b507e9696bb828f794781d8166fad138aac50635a45a00c59d447d658cca4cfe",
+    ".gpstudio/policy.yaml": "413748c133c78be84dbf4637f3eddc1224992a2162467cb65e369c096da55f3d",
+    "Dockerfile": "3098c93a08ea517dddb92b7dd561868f40b94bde20b9b6d5265e057faea76cde"
   },
   "generator": "GP Studio",
   "modules": {
@@ -19,5 +19,5 @@
     "language": "dotnet@0.3.1",
     "registry": "acr@0.1.0"
   },
-  "template_set": "0.41.12"
+  "template_set": "0.41.13"
 }

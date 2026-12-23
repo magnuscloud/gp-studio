@@ -162,8 +162,9 @@ manifest cannot run an image that did not pass [[ $cd.First.Title ]].
 ## 2. Argo CD applications
 
 One application per environment, in that environment's cluster. If the
-repository is private, give Argo CD read access to it (a read-only deploy key
-or token, as a repository secret in Argo CD).
+repository is private, give Argo CD read access to it: a read-only token, as a
+repository secret in Argo CD. A deploy key works over SSH only, so with one
+change `repoURL` to `ssh://git@<host>/<path>.git`.
 [[- range $cd.Environments ]]
 
 [[ .Title ]] cluster:
@@ -250,8 +251,21 @@ data:
 ## 2. Flux sources and kustomizations
 
 One set per environment, in that environment's cluster. If the repository is
-private, put read-only credentials for it in the secret `[[ $p.Project ]]-git`
-(for example a deploy key); for a public repository, drop `secretRef`.
+private, put read-only credentials for it in the secret `[[ $p.Project ]]-git`;
+for a public repository, drop `secretRef`. The address below is HTTPS, which
+takes a `username` and a `password` (a read-only access or deploy token). A
+deploy key works over SSH only: change `url` to
+`ssh://git@<host>/<path>.git` and store `identity` (the private key),
+`identity.pub` and `known_hosts` (the Git host's key) in the secret.
+
+Create each deploy branch with an empty commit before you apply these. Flux
+retries a branch that does not exist less and less often, up to many minutes
+apart, so the first deploy's smoke test would give up before Flux looks again.
+In a clone of this repository, once per environment:
+
+```sh
+git push origin "$(git commit-tree "$(git mktree </dev/null)" -m 'Empty deploy branch'):refs/heads/[[ $cd.BranchPrefix ]]<env>"
+```
 [[- range $cd.Environments ]]
 
 [[ .Title ]] cluster:
@@ -331,6 +345,23 @@ spec:
 [[- end ]]
 [[- end ]]
 [[- end ]]
+[[- if not $cd.SyncStatus ]]
+
+## 3. Know when a deploy is healthy
+
+The deploy job commits the manifests and goes straight to the smoke test: it
+does not wait for [[ $cd.GitOpsTitle ]]. Until [[ $cd.GitOpsTitle ]] has applied the commit, the
+smoke test reaches the previous release, and a passing one does not prove the
+new one. Have [[ $cd.GitOpsTitle ]] alert you when a sync fails or a workload stays unhealthy
+([[ if eq $cd.GitOps "argocd" ]]Argo CD Notifications[[ else ]]Flux notification-controller alerts[[ end ]]), and check there before you approve the next environment.
+[[- if eq $cd.GitOps "argocd" ]]
+
+Argo CD looks for new commits every two to three minutes by default, longer
+than the smoke test keeps trying, so the first deploy would fail it. Set
+`timeout.reconciliation` to `30s` and `timeout.reconciliation.jitter` to `0s` in the ConfigMap `argocd-cm`
+and restart the application controller and repo server, or have the Git host call Argo CD's webhook.
+[[- end ]]
+[[- end ]]
 
 ## 4. Image pulls
 
@@ -408,7 +439,7 @@ Do not apply it in [[ $cd.First.Title ]]: [[ $cd.First.Title ]] runs unsigned ca
 
 ## 6. Rolling back
 
-Start the [[ .Brand.Name ]] CD workflow by hand with the earlier release image
+Follow *Rolling back* in `[[ .Brand.Dir ]]/NEXT_STEPS.md` with the earlier release image
 (`<registry>/[[ .P.Repository ]]@sha256:<digest>`): it is verified and goes through
 [[ $cd.LaterTitles "and" ]] with their approvals, like any release. In an emergency, `git revert`
 on a deploy branch rolls that environment back at once, without the checks.

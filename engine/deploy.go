@@ -827,6 +827,7 @@ func (c *Catalog) planDeploy(p *Pipeline, cfg map[string]any, sel Selection, pub
 		} else if mig {
 			perms = []string{
 				"Compute Instance Admin (v1) (roles/compute.instanceAdmin.v1) in the " + e.title + " group's project, to make instance templates and update the group (no narrower predefined role covers both)",
+				"A custom role with compute.healthChecks.use and compute.regionHealthChecks.use in the project of the group's autohealing health check: Compute Engine checks it on every group update, and Compute Instance Admin does not include it",
 				"Service Account User (roles/iam.serviceAccountUser) on the group's runtime service account only, which the new template names",
 				"Compute Image User (roles/compute.imageUser) on the image project (of " + ev("IMAGE_FAMILY") + "), so the template may use its images",
 			}

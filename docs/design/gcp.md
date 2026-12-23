@@ -156,6 +156,7 @@ Cloud Run target or left for later (recommended: later, section 4).
 
 **Verified on a real project 2026-12-23 (Cloud Run, all four CI systems):** Cosign `gcpkms://`
 with an `external_account` credential on GitLab, Jenkins and Azure DevOps,
-and the Azure DevOps OIDC token against a Google provider. **Still to
-verify:** Cloud Run tag URLs reachable from the runners for a pre-traffic
-smoke test, GKE and managed instance groups.
+and the Azure DevOps OIDC token against a Google provider. Later the
+same day: functions as images, GKE (Flux from GitLab CI, Argo CD from GitHub
+Actions) and managed instance groups (GitHub Actions). **Still to verify:**
+Cloud Run tag URLs reachable from the runners for a pre-traffic smoke test.

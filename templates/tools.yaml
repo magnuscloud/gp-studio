@@ -50,9 +50,9 @@ base_images:
   node-24:            {image: docker.io/library/node, tag: 24-trixie-slim, digest: "sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143"}
   distroless-node22:  {image: gcr.io/distroless/nodejs22-debian13, tag: nonroot, digest: "sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533"}
   distroless-node24:  {image: gcr.io/distroless/nodejs24-debian13, tag: nonroot, digest: "sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe"}
-  # Go (2026-12-06): toolchain images, and distroless static for the binary.
-  golang-1.26:        {image: docker.io/library/golang, tag: 1.26-trixie, digest: "sha256:9d04cecbc3a5e9781700b86e19d52cb120f13a4bd201f5efb35de29e4c25ba1d"}
-  golang-1.27:        {image: docker.io/library/golang, tag: 1.27-trixie, digest: "sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28"}
+  # Go (2026-12-23): toolchain images, and distroless static for the binary.
+  golang-1.26:        {image: docker.io/library/golang, tag: 1.26-trixie, digest: "sha256:b2c8c53becd3d01a624909c470eb30447fd04bbdd6785b24dfc6ec9842f73045"}
+  golang-1.27:        {image: docker.io/library/golang, tag: 1.27-trixie, digest: "sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50"}
   distroless-static:  {image: gcr.io/distroless/static-debian13, tag: nonroot, digest: "sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5"}
   # Python (2026-12-06): distroless Python is Debian 13's Python 3.13, so the
   # build images are 3.13 too (packages are installed for that interpreter).

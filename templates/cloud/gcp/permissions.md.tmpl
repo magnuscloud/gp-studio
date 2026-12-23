@@ -237,6 +237,19 @@ accounts need **Compute Instance Admin (v1)** in the group's project (no
 narrower predefined role covers templates and group updates; a custom role
 with `compute.instanceTemplates.*`, `compute.instanceGroupManagers.update`
 and `.get` works too) and **Service Account User** on the runtime account.
+
+They also need to use the group's autohealing health check, which Compute
+Instance Admin does not include. The predefined role that does (Compute Load
+Balancer Admin) is far broader, so make a custom role with
+`compute.healthChecks.use` and `compute.regionHealthChecks.use` and grant it
+in the health check's project:
+
+```sh
+gcloud iam roles create [[ .Brand.Command ]]HealthCheckUser --project=<project> \
+  --permissions=compute.healthChecks.use,compute.regionHealthChecks.use
+gcloud projects add-iam-policy-binding <project> \
+  --member=serviceAccount:<deploy account> --role=projects/<project>/roles/[[ .Brand.Command ]]HealthCheckUser
+```
 [[- end ]]
 [[- if $gitops ]]
 

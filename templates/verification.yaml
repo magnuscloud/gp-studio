@@ -569,17 +569,17 @@ pipelines:
     sample: jenkins-java
     ci: github-actions
     level: ci
-    template_set: 0.41.10
+    template_set: 0.41.13
     date: "2026-12-23"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51214781983
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51241212600
     tested: "Migrated pipeline on a pull request: Java build and tests, Gitleaks, Semgrep, Trivy and Checkov gates, hardened image built, scanned and its SBOM made"
     notes:
       - Applied with --overwrite-edited, as the migration checklist says, so the hardened Dockerfile replaced the sample's
       - Sample app code in place of the sample's stub
     gaps:
       - Push, deploy, signing and release on main (need the AWS account)
-    fingerprint: 359ee3263f8949bf6129988657be4cd6e848deeacaa632d96bb4ccacb2e4cf9d
+    fingerprint: e0103168b0f37969cb0c16b92e284b0f8150b984f38471864528baf93705b1d4
   - id: migrate-gitlab-ci-java-to-github-actions
     module: migrate
     sample: gitlab-ci-java
@@ -2106,6 +2106,384 @@ pipelines:
         location: us-central1
         project: example-delivery
         repository: e2e-app
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: gitlab-ci-cloud-run-function
+    ci: gitlab-ci
+    cloud: gcp
+    target: cloud-run
+    level: ci-cd
+    template_set: 0.41.13
+    date: "2026-12-23"
+    where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project
+    tested: "Node.js HTTP function as an image to Google Cloud Run, DEV and INT: Functions Framework, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+      - CloudEvent functions and Eventarc triggers
+    fingerprint: bd44155c95ac0cb1463b294be227a6c081779497fc8106983d92c561156631a6
+    config:
+      ci:
+        default_branch: main
+        gitlab_url: https://gitlab.com
+        renovate: true
+        repository: example-org/e2e-app
+        runner_tags: []
+        system: gitlab-ci
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: gitlab
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        container: ""
+        environments:
+          - approval: false
+            name: gcp-dev
+          - approval: false
+            name: gcp-int
+        function_signature: http
+        function_target: quote
+        smoke_command: ""
+        smoke_path: /health
+        target: cloud-run
+      language:
+        entrypoint: index.js
+        id: node
+        node_version: 22
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: e2e-app
+        location: us-central1
+        project: example-delivery
+        repository: e2e-app
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: github-actions-cloud-run-function
+    ci: github-actions
+    cloud: gcp
+    target: cloud-run
+    level: ci-cd
+    template_set: 0.41.13
+    date: "2026-12-23"
+    runs:
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51232642611
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51233441034
+    tested: "Python (uv) HTTP function as an image to Google Cloud Run, DEV and INT: Functions Framework, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+      - CloudEvent functions and Eventarc triggers
+    fingerprint: 2607903d36cd1fd9b341367b28ffb48a8f8a5bebd18d3e4e748859e0507dcce9
+    config:
+      ci:
+        default_branch: main
+        dependabot: true
+        repository: example-org/e2e-app
+        runner: ubuntu-24.04
+        system: github-actions
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: github
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        container: ""
+        environments:
+          - approval: false
+            name: gcp-dev
+          - approval: false
+            name: gcp-int
+        function_signature: http
+        function_target: quote_price
+        smoke_command: ""
+        smoke_path: /health
+        target: cloud-run
+      language:
+        id: python-uv
+        python_version: "3.13"
+        start: app.py
+        uv_version: 0.13.13
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: ""
+        location: us-central1
+        project: ""
+        repository: ""
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: github-actions-mig
+    ci: github-actions
+    cloud: gcp
+    target: mig
+    level: ci-cd
+    template_set: 0.41.13
+    date: "2026-12-23"
+    runs:
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51235743474
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51236824294
+    tested: "Java zip package baked into a Compute Engine image, rolled out to zonal managed instance groups, DEV and INT: Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+      - Regional groups
+      - Rollback of a release that does not become healthy
+    fingerprint: 63020ed9180e95148fc54fa42dd909b072e9e98aa6e9238c4ebd4a8afc9f2bcd
+    config:
+      ci:
+        default_branch: main
+        dependabot: true
+        repository: example-org/e2e-app
+        runner: ubuntu-24.04
+        system: github-actions
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: github
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        base_image: projects/example-delivery/global/images/family/e2e-base
+        candidate_bucket: example-delivery-candidate
+        environments:
+          - approval: false
+            name: mig-dev
+          - approval: false
+            name: mig-int
+        install_dir: ""
+        machine_type: e2-standard-2
+        release_bucket: example-delivery-release
+        service: ""
+        smoke_command: ""
+        smoke_path: /health
+        target: mig
+      language:
+        id: java-maven
+        jar_path: target/app.jar
+        java_version: 21
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: gitlab-ci-gke-flux
+    ci: gitlab-ci
+    cloud: gcp
+    target: kubernetes
+    level: ci-cd
+    template_set: 0.41.13
+    date: "2026-12-23"
+    where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project
+    tested: "Java image to GKE with Flux, DEV and INT: deploy branches pushed with the job token, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    notes:
+      - "The first DEV deploy timed out waiting for Flux and was retried: the setup page now says to create the deploy branches first"
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+      - Separate clusters per environment (one cluster, two namespaces)
+      - Signature enforcement in the cluster (Kyverno)
+    fingerprint: 93928d1292f6db0d8edb37e4d8e0c2ba325fd5307b0228b5b479c9b1126924df
+    config:
+      ci:
+        default_branch: main
+        gitlab_url: https://gitlab.com
+        renovate: true
+        repository: example-org/e2e-app
+        runner_tags: []
+        system: gitlab-ci
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: gitlab
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: gke-dev
+          - approval: false
+            name: gke-int
+        gitops: flux
+        image_name: ""
+        lock_branches: true
+        manifests_dir: deploy/k8s
+        namespace: ""
+        port: 8080
+        smoke_command: ""
+        smoke_path: /health
+        sync_status: true
+        target: kubernetes
+      language:
+        id: java-maven
+        jar_path: target/app.jar
+        java_version: 21
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: ""
+        location: us-central1
+        project: ""
+        repository: ""
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: github-actions-gke-argocd
+    ci: github-actions
+    cloud: gcp
+    target: kubernetes
+    level: ci-cd
+    template_set: 0.41.13
+    date: "2026-12-23"
+    runs:
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51239657718
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51240486997
+    tested: "Go image to GKE with Argo CD, DEV and INT: deploy branches, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+      - "Locked deploy branches and waiting for Argo CD's commit status (both turned off: they need GitHub Apps)"
+      - Separate clusters per environment (one cluster, two namespaces)
+      - Signature enforcement in the cluster (Kyverno)
+    fingerprint: 40aa7709536db4b75058124c8e093994a254815c49d08e81bc0623b6f4840366
+    config:
+      ci:
+        default_branch: main
+        dependabot: true
+        repository: example-org/e2e-app
+        runner: ubuntu-24.04
+        system: github-actions
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: github
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        environments:
+          - approval: false
+            name: gke-dev
+          - approval: false
+            name: gke-int
+        gitops: argocd
+        image_name: ""
+        lock_branches: false
+        manifests_dir: deploy/k8s
+        namespace: ""
+        port: 8080
+        smoke_command: ""
+        smoke_path: /health
+        sync_status: false
+        target: kubernetes
+      language:
+        go_version: "1.27"
+        id: go
+        main_package: ./cmd/fares
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: ""
+        location: us-central1
+        project: ""
+        repository: ""
         type: artifact-registry
       security:
         fail_on: high

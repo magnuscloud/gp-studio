@@ -1,16 +1,16 @@
 {
   "config_sha256": "43af2f40194d7f81eef884e803964158cf3634f72ca214a97f03e9009446ae5b",
   "files": {
-    ".gitlab/gpstudio-ci.yml": "02321cfedfa59b39e32707faef613dd8fca1173596ff193d82dfe4add27d9638",
-    ".gpstudio/NEXT_STEPS.md": "f1a240da02b8c561178c8a4943cd46de4b7efdc8a41afc412e37e5738755dd88",
-    ".gpstudio/architecture.md": "093a0f159ccef4ddf781ba400bd5ebb363ddf9677b6560dc061169545065ac64",
-    ".gpstudio/aws-permissions.md": "2252ac9f9274b297d1c3883efd504b8575fffb092a4c568f3567960e03005aec",
+    ".gitlab/gpstudio-ci.yml": "07a078d868c8b53f190d0eea8fb931ff3b4396291c19f413f6997d5fdf2ff03f",
+    ".gpstudio/NEXT_STEPS.md": "5dfcb4505c139d279fc631113c102416da3458ae1b276d89089d63868f95dcc0",
+    ".gpstudio/architecture.md": "e4e8f316d22606df052d445bad6fa496bc723398f42767d8bee5edd1d9b5f277",
+    ".gpstudio/aws-permissions.md": "cb55256e2bd757568912525c90bac7bffc507e97f8f56f2705e980bf37adc4a6",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/ec2-deploy.sh": "56a8c6e866af04772da1aafe6cb372957f574d43596b815a8aa7b895a8b7e567",
-    ".gpstudio/deploy/ec2-install.sh": "cba5746304e019bb7dcf3b78ace9a08bf7f191b3dc3d340c5ec497977fc1e28e",
-    ".gpstudio/deploy/smoke-test.sh": "3c60c1d4c73bdd3568c482779e1659f522b753e6e476a8da27b641b866fe0692",
+    ".gpstudio/deploy/ec2-deploy.sh": "d521975f3e43d1ffae609545f516ea21adaf9abde245978e1ee0497c74cc4207",
+    ".gpstudio/deploy/ec2-install.sh": "6edf0f4e729aa9c55537f8c9607bccd5405dd28e9dd56a1078b8c42af36f25e9",
+    ".gpstudio/deploy/smoke-test.sh": "03ebe4465a6f9d590dae404048f372ea479b60a7fe7953074b9b9549196906ac",
     ".gpstudio/ec2-setup.md": "b7d0e702843a30192193cdae83410badad2ab1316467f06dbf4593ccd0c831f0",
-    ".gpstudio/policy.yaml": "b68c080ad3c1ebb516ddf52b86d7870e5f2790ae2d27c4d842b6ea79f0105eb5"
+    ".gpstudio/policy.yaml": "d2acd0f126ba1c8a00acb317f735a8967fc8cb281aabc97e1e908f532ec5c9af"
   },
   "generator": "GP Studio",
   "modules": {
@@ -20,5 +20,5 @@
     "language": "node@0.4.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.12"
+  "template_set": "0.41.13"
 }

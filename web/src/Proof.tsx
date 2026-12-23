@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { BROWSER_EDITION, type Info, type Proof as ProofData, type Repo, type VerificationRun } from "./api";
-import { appName, badgeLabel, fmtDate } from "./VerifyBadge";
+import { appName, RefreshedNote, badgeLabel, fmtDate } from "./VerifyBadge";
 
 /** Finds a recorded run by its id: generated pipelines, then the sample pipelines' Modernize and Migrate runs. */
 export function findRun(id: string, info?: Info, repos: Repo[] = []): VerificationRun | undefined {
@@ -43,6 +43,7 @@ export default function Proof({ id, info, repos, onBack, backLabel }: { id: stri
         {sample && <p className="muted proof-sub">{sample}</p>}
         <p className="proof-tested"><span className={`vbadge ${!run.current ? "vb-stale" : run.level === "ci-cd" ? "vb-cicd" : "vb-ci"}`}>{run.current ? "✓" : "◔"} {badgeLabel({ level: run.level, current: run.current })}</span> {run.tested}.</p>
         {!run.current && <p className="vb-warn">The templates changed this pipeline's files since this run, so it proves the older version.</p>}
+        {run.current && !!run.refreshed?.length && <p className="muted"><RefreshedNote run={run} /></p>}
         <dl className="proof-facts">
           <div><dt>Date</dt><dd>{runs[0]?.started ? utc(runs[0].started) : fmtDate(run.date)}</dd></div>
           <div><dt>Template set</dt><dd>{run.template_set}</dd></div>

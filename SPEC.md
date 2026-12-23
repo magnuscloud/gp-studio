@@ -600,6 +600,13 @@ F. CLI wizard + dry-run, validate/upgrade, local UI. Then tier-2 languages. (`va
 - Deploy accounts need Compute Instance Admin (v1) in the group's project (no narrower predefined role covers templates and group updates; custom role documented). Golden cases `gha-python-uv-mig`, `gl-java-gradle-mig`, `jk-go-mig`, `az-node-mig`. **To verify on a real project:** the startup-script bake and guest attribute, `gcloud storage cp` with the external_account credentials, template copy for regional templates, and the rollback path.
 - Also fixed: NEXT_STEPS step 1 named `aws-permissions.md` for Google Cloud pipelines.
 
+### 2026-12-23: badges stay valid after a base image refresh
+
+- A refreshed base image no longer turns a badge into "older version, run again". A run still holds when the generated files differ from the tested ones only in the digest or patch version of the same base image. The badge, its proof page and `gpstudio verification` name the tested image and the one pinned now.
+- Everything else still makes a badge read "older version": another repository, major or minor version or variant (such as `-trixie-slim`), a refreshed tool image (scanners, Docker), and any other changed line.
+- `verification.yaml` keeps two more fields per run: `base_images`, the exact base images it tested, and `base_fingerprint`, the output hash with their digests and patch versions left out. All 65 earlier runs got them by generating their files again from the commit they were recorded on; each reproduced its recorded fingerprint. A run without these fields holds only on an exact match.
+- Result on template set 0.41.16: 46 of 65 runs are valid, 24 of them with a refreshed base image. Of the other 19, 11 differ only in the refreshed Docker tool images (and base images).
+
 ### 2026-12-23: Google Cloud with approvals, regional groups, separate clusters and event functions (template set 0.41.15)
 
 - No template changes: these runs close the gaps that the entries for 0.41.13 and 0.41.14 list. The pipelines were generated with 0.41.14.

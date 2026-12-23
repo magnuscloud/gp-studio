@@ -5,6 +5,9 @@
 # config is the run's settings with fake names; fingerprint hashes the files
 # they generated (versions left out), so a later template change that alters
 # those files shows "verified on an older version" until the run is repeated.
+# base_images are the exact base images it tested; base_fingerprint is the same
+# hash with their digests and patch versions left out, so a refreshed build of
+# the same base image keeps the badge and the badge names the tested one.
 # module: generate (default), or modernize / migrate: those runs start from a
 # sample existing pipeline (sample), ci is where the result ran, and the
 # fingerprint is of what the module writes for that sample.
@@ -26,6 +29,10 @@ pipelines:
     gaps:
       - AWS KMS signing
     fingerprint: f66ac4e51e99fab9e9c9d618c888f115a518ccd20a09ad894f94f4c594bace91
+    base_fingerprint: 65d2f6c990d67e770dfad405b95f1c7f6f869c98c9ae54f565b7e29805d21bde
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
     config:
       ci:
         default_branch: main
@@ -84,6 +91,10 @@ pipelines:
       - AWS KMS signing
       - Jenkins OIDC id token to AWS
     fingerprint: e79e4ea18faeb08a0742e6b8dad3a535c198aef7b51a7d7a018fc4b5b8837479
+    base_fingerprint: a7a8e1d84f6f16c5809440fd8dac630a2c6ea2628cd1a9635329c6f79be27ed1
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
     config:
       ci:
         default_branch: main
@@ -129,6 +140,9 @@ pipelines:
     gaps:
       - AWS KMS signing
     fingerprint: 566c485397cc2fe18c33dc4ff23a69396029bc2851e16447b524464774a108ac
+    base_fingerprint: 00a1b71ddf0c8a77dd61133e8b894ca113369b664461a71e48719a5f26961f76
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -200,6 +214,10 @@ pipelines:
     gaps:
       - AWS KMS signing
     fingerprint: 318e1035502277eeb78312ac2c96ecaad5642aed320ce067259dd6ebc0fa2885
+    base_fingerprint: ca16968a8e5488802ab35c9a219adc48676c09f37cb4d746545705e4064f00d1
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - public.ecr.aws/lambda/nodejs:22@sha256:66131e02927d07a3a9988052d78b26984462ed17dbc8e83ea9ef00134c712696
     config:
       ci:
         default_branch: main
@@ -271,6 +289,9 @@ pipelines:
       - AWS KMS signing
       - CloudFront (the test account could not create a distribution yet)
     fingerprint: 79eb8f45e75a5bef8dfbc41a82cd815dfa62aa2905ff4d3cc9b34ca5697acc34
+    base_fingerprint: cd628bfcb26b83ed856f308ba53fbe7121a01b781e497a2c809f4ea726afa541
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -344,6 +365,9 @@ pipelines:
     gaps:
       - AWS KMS signing
     fingerprint: 5f4b0ef482aa3a92754477e45fd6c06bf44cfeb36ea2f4f1060b0d62324b6593
+    base_fingerprint: e8faf89f9979b506456cd7a4791a39fc22e439d9dafbcad5b1d6b4fd71c1a1e7
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -416,6 +440,10 @@ pipelines:
     gaps:
       - AWS KMS signing
     fingerprint: feb02b9f65d6222caf3148009d11bab11d26c9502614233d7d4feb004febad08
+    base_fingerprint: c29b611df02b07fc95ba89ac5070d5b6e0208fb959001b7f3894d5e533a41b19
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
     config:
       ci:
         default_branch: main
@@ -484,6 +512,10 @@ pipelines:
     gaps:
       - AWS KMS signing
     fingerprint: 26bb986d6180e94dfb2a00870fda3e44c5eb818de9fbf0b9a68a88503a57c48c
+    base_fingerprint: df9e83df96e93283a6e36de5f79382319b17d5c2c778c4c5cc230f22c473b8b7
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
     config:
       ci:
         default_branch: main
@@ -547,6 +579,7 @@ pipelines:
       - The sample's CodeQL and Snyk steps (need GitHub Advanced Security and a Snyk token)
       - AWS login and ECS deploy on main (the sample's registry and cluster are fake)
     fingerprint: 61ca9385190ab1ac1b3da235fd5170dba9ebef0c93928ea731ed2b350fc45ce7
+    base_fingerprint: f6ff6023206536884f2e97b44c862e99904fcc582aec985b395f0c2a1479c072
   - id: modernize-jenkins-java
     module: modernize
     sample: jenkins-java
@@ -564,6 +597,7 @@ pipelines:
       - The sample's OWASP Dependency-Check step (needs the plugin and an NVD feed)
       - The exchange of the id token with AWS, image push and kubectl deploys on main (fake registry and clusters)
     fingerprint: 8cabcfc46f11e5bc8f94ecf9db949b17ad1bd521955bf757878b056f190bce9d
+    base_fingerprint: 53e488af9e72e6f04615715e8b2e1ceaca46bd293959143c9a72cafd9ce872cd
   - id: migrate-jenkins-java-to-github-actions
     module: migrate
     sample: jenkins-java
@@ -580,6 +614,10 @@ pipelines:
     gaps:
       - Push, deploy, signing and release on main (need the AWS account)
     fingerprint: e0103168b0f37969cb0c16b92e284b0f8150b984f38471864528baf93705b1d4
+    base_fingerprint: 889e112713ce184a823cd08d171fcab9118323b18f1c3dbefbd6df311c5fbe58
+    base_images:
+      - docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+      - gcr.io/distroless/java21-debian13:nonroot@sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3
   - id: migrate-gitlab-ci-java-to-github-actions
     module: migrate
     sample: gitlab-ci-java
@@ -596,6 +634,10 @@ pipelines:
     gaps:
       - Push, deploy, signing and release on main (need the AWS account)
     fingerprint: fdedf6a75e9429f70738b53c521341578830716129b39815c743536368757ead
+    base_fingerprint: aeb655e3ed73cdaf66a0d885bdb36a349c62dacb2fb9f938b2d80554d2c506f7
+    base_images:
+      - docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+      - gcr.io/distroless/java21-debian13:nonroot@sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3
   - id: migrate-azure-devops-java-to-github-actions
     module: migrate
     sample: azure-devops-java
@@ -612,6 +654,10 @@ pipelines:
     gaps:
       - Push, deploy, signing and release on main (need the AWS account)
     fingerprint: f1a459bbd16535bf0351cd16270ce8f4b933ff4e4b2f6e1f87072f6c81126224
+    base_fingerprint: b189718337f0021cb3dc8dce85923fddeeac2de00d6ba28005a8616c2ef8d8ec
+    base_images:
+      - docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+      - gcr.io/distroless/java21-debian13:nonroot@sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3
   - id: migrate-github-actions-node-to-jenkins
     module: migrate
     sample: github-actions-node
@@ -627,6 +673,10 @@ pipelines:
     gaps:
       - Push, deploy, signing and release on main (need the AWS account)
     fingerprint: be52859026994faf40ae891831d2691669bded9aa1bfb7a076ab470b8befd6c9
+    base_fingerprint: 8be3ed5f052c1ca8bd9f36cb4302c03319835790bc74446d30a83c150ae5f537
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
   - id: azure-devops-ci
     ci: azure-devops
     target: none
@@ -643,6 +693,10 @@ pipelines:
       - AWS service connection (OIDC) and KMS signing
       - Robot-account registry login
     fingerprint: 3556e41ae279c5aa535103e5d8ead2a94394cdbcbc5342ddb394b0356ef79ec3
+    base_fingerprint: c85a1867843404591ad08fa5549e9e9101a556ee607cfb4030ea193a55ba9305
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
     config:
       ci:
         default_branch: main
@@ -702,6 +756,10 @@ pipelines:
       - Azure Free Trial subscription; ACR repository permissions with ABAC conditions
       - CVE-2026-136270 in the pinned distroless node22 base accepted via trivyignore until the digest refresh
     fingerprint: d4f3eb45091671c3bb675a22d26f50a55b0548e9ed5ddb4fda39068ff6a4daf5
+    base_fingerprint: 4a03e87fe49593280b729c0be1cb30958b54f762ff57db669bc93d0e8870513b
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
     config:
       ci:
         default_branch: azure-container-apps
@@ -774,6 +832,9 @@ pipelines:
       - Key Vault signing
       - Premium and Dedicated plans
     fingerprint: 0d6295dd33e58087683d9b419eebcba7da7f0aa390d6356b5a02b5160ce2f370
+    base_fingerprint: 62adf448cf94f4b52001d0e56c080f01ccce7099918061739c4c79b7e6f17007
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -845,6 +906,10 @@ pipelines:
     gaps:
       - Key Vault signing
     fingerprint: 4fcff27334f426d993a550236c74890026fe344d96a9570ec1495e3c724e3e28
+    base_fingerprint: 5738bff0e132067c8b7bbb9c5c13977aeefb27e0ccc249a264942d4a47b7f631
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
     config:
       ci:
         default_branch: main
@@ -916,6 +981,10 @@ pipelines:
       - Key Vault signing
       - Premium and Dedicated plans
     fingerprint: 07fbcc07491ac36670c9cfbd8b0db411240f8130702739a80d572a7029e391f9
+    base_fingerprint: 5caadaf9f24c3611b0a4fe0a4dc6f374e7c20100c7ea64395a3089eca36944b3
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -987,6 +1056,10 @@ pipelines:
       - Service connections with workload identity federation (Entra issuer) and managed identities
       - CVE-2026-136270 in the pinned distroless node22 base accepted via trivyignore until the digest refresh
     fingerprint: e6048deaa21dfde03c5b3105b40a5a45f0c39df75e937d0f0bfc8a036198deaa
+    base_fingerprint: 6fd5b7dd5e3f9daaca3f4fe835b72c69adceca98c7ea41e5aab7bb5c11affcc0
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
     config:
       ci:
         default_branch: main
@@ -1056,6 +1129,10 @@ pipelines:
     gaps:
       - Premium and Dedicated plans
     fingerprint: 86eac5766788731f028fae37110dcfb27cf49d100b658d2f78db04005780b916
+    base_fingerprint: 43c83a58ba0a6c98738eedf7063833a8b70b572cd3c187b505739a6775beed96
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -1128,6 +1205,10 @@ pipelines:
     gaps:
       - AWS KMS signing
     fingerprint: be27a733d71945c79bac26d0ae1248037127143f6b9d94b185ae1ef9d0e1509d
+    base_fingerprint: a10e165ad702b5e469df139431284928b7d759065c4e7f96db3060cccfc0c4bd
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -1199,6 +1280,10 @@ pipelines:
     gaps:
       - AWS KMS signing
     fingerprint: c9b5ce4bb812eb8b7fffbd7c355fab16fe15da129c6c4289ffe574be798b7a16
+    base_fingerprint: dcfec440ee6218479a54751ebcb576725216e2d23c75570be58caaf7f7a6a10d
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - public.ecr.aws/lambda/nodejs:22@sha256:66131e02927d07a3a9988052d78b26984462ed17dbc8e83ea9ef00134c712696
     config:
       ci:
         default_branch: main
@@ -1270,6 +1355,10 @@ pipelines:
       - AWS KMS signing
       - CloudFront (the test account could not create a distribution yet)
     fingerprint: 7d78f8ddb51b9fdb34ab8a074f606970896a6cb0e833a6c398b53f045cf0f774
+    base_fingerprint: eccbb29dc67f360fbf2f5f4ac1a64c972f5db60e2728d4b54f3dc74c94e5a41f
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -1341,6 +1430,10 @@ pipelines:
     gaps:
       - AWS KMS signing
     fingerprint: 23064f21177c2ee4b9ec8c53e282046c1da8769d125df5c545e8c50fcdfbdeb7
+    base_fingerprint: 6f1472afcf858aebbb9d246ee4b44c52d48e4051fcb8093abca57ea0351aa67d
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -1412,6 +1505,10 @@ pipelines:
     gaps:
       - AWS KMS signing
     fingerprint: a674a85101dbf72d31fa620dcb2616fb34697a9f650355dcdf38084cec692f45
+    base_fingerprint: a0d6c2588cf3ddbb60992a75d8c278ffef7ead98e24e7c79748ef24b994967cd
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
     config:
       ci:
         default_branch: main
@@ -1481,6 +1578,10 @@ pipelines:
       - AWS KMS signing
       - Approval checks on the INT and PROD environments (left off so the run could finish unattended)
     fingerprint: 402b5086242677b723ce74ded41e7289c071cd17758f7f4963ce4d5cdcb49fca
+    base_fingerprint: e34db241080f138fa1ff6981d77348bcaa2dcf6c2814c16b2867f220ac35917e
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -1553,6 +1654,10 @@ pipelines:
       - AWS KMS signing
       - Approval checks on the INT and PROD environments (left off so the run could finish unattended)
     fingerprint: 4c3f81bb3dc0484702e76a54776bc04d9b2ea52b6b8a8b09b3cfb0876bcef863
+    base_fingerprint: 69f0bf9adee032f3965a1ffb6b105568021ef94a9ab4016561a042a1f774f937
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - public.ecr.aws/lambda/nodejs:22@sha256:66131e02927d07a3a9988052d78b26984462ed17dbc8e83ea9ef00134c712696
     config:
       ci:
         default_branch: main
@@ -1625,6 +1730,10 @@ pipelines:
       - CloudFront (the test account could not create a distribution yet)
       - Approval checks on the INT and PROD environments (left off so the run could finish unattended)
     fingerprint: 4cecb8cb46d26918bd82ecd073db606f500a228ef2331ed312ce8e898e57fb8d
+    base_fingerprint: 0492dab792bab47e3db5ebdf333154fa30e1623135109f25800d77d5eed652f2
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -1698,6 +1807,10 @@ pipelines:
       - AWS KMS signing
       - Approval checks on the INT and PROD environments (left off so the run could finish unattended)
     fingerprint: 384ea45c0f13599a4eb059afd3a84584c136f1c555b49de66677a4d249d9db0f
+    base_fingerprint: ca29907ae2040e8e2ced7b4cd91c493194e71891254563896eaa3f14c277c8d1
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -1771,6 +1884,10 @@ pipelines:
       - AWS KMS signing
       - Approval checks on the INT and PROD environments (left off so the run could finish unattended)
     fingerprint: fc9aae7cff7b78f3b4b6a99eb0bb91e785d53864c879ce05066a1a72eebeffc1
+    base_fingerprint: 0349315e0b285a2e2355f23f16db80fa809072b23de43e79febbebbc8ef3818d
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1
     config:
       ci:
         default_branch: main
@@ -1837,6 +1954,10 @@ pipelines:
       - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51303082523
     tested: "Node.js image to Google Cloud Run, DEV and INT: INT after a required review, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
     fingerprint: d695995749686308bae899e4d357c00dd7fa02beab1e7ea11795ceedd08a4099
+    base_fingerprint: 3fa4a562daeb778bcad69b84f6e9342cd5cf634966ad10ea49914a3fd7c53159
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
     config:
       ci:
         default_branch: main
@@ -1907,6 +2028,10 @@ pipelines:
     gaps:
       - Approvals (both environments deployed without reviewers)
     fingerprint: 7003107ddbdde923d689b7f6f0fa564b02f51e56cf5e363ec9f4d918f03f6ed9
+    base_fingerprint: cdef6f9111a00975058962bfdf7393263f8008fc532751f273160ae3f83ef4b3
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
     config:
       ci:
         default_branch: main
@@ -1980,6 +2105,10 @@ pipelines:
     gaps:
       - Approvals (both environments deployed without reviewers)
     fingerprint: d9b8f65e629ca26a4c8fc77fc7616e8e1bf28f81211b1a4b0e2b34df4fa6ae49
+    base_fingerprint: baebf140afe351fc89ba72e1cd603854ae0de2e90ac80ada5f89b76128de59fe
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
         agent_label: docker
@@ -2052,6 +2181,10 @@ pipelines:
       - Approvals (both environments deployed without reviewers)
       - Branch control checks on the service connections
     fingerprint: bb849ae1d04f52eff97c8c977747857b42dbc6d3e962237cbc98c339d5e939cc
+    base_fingerprint: c50d2e13ccaddedb697e3243bc56ce646f4c11e191472322bad7809b5bfa06fb
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
     config:
       ci:
         default_branch: main
@@ -2125,6 +2258,10 @@ pipelines:
       - Approvals (both environments deployed without reviewers)
       - CloudEvent functions and Eventarc triggers
     fingerprint: bd44155c95ac0cb1463b294be227a6c081779497fc8106983d92c561156631a6
+    base_fingerprint: a764fadcac1e6bafd0dae988ecb0b7ec63870bb7a140ab5ee4031a473e89b4cc
+    base_images:
+      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
     config:
       ci:
         default_branch: main
@@ -2200,6 +2337,10 @@ pipelines:
     gaps:
       - CloudEvent functions and Eventarc triggers
     fingerprint: 2607903d36cd1fd9b341367b28ffb48a8f8a5bebd18d3e4e748859e0507dcce9
+    base_fingerprint: 376241f98ad7db211249ce19b29868d9d21625fc4c543675f7ff8b60033895bb
+    base_images:
+      - gcr.io/distroless/python3-debian13:nonroot@sha256:ea9e345788506e3b546f48ac256f461ab4c98bd08360878ae27fb1ec500304f0
+      - ghcr.io/astral-sh/uv:0.13.13-python3.13-trixie-slim@sha256:9e39bc6371dd6bbbff46f98f7228ad4aa0ba50a4082055908b4344f205c49e00
     config:
       ci:
         default_branch: main
@@ -2271,6 +2412,9 @@ pipelines:
       - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51315186825
     tested: "Java zip package baked into a Compute Engine image, rolled out to regional managed instance groups, DEV and INT: INT after a required review, Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
     fingerprint: 2ad8ef9ce302bdda71cc16708635149590518193ccf3afe4711dd2eff333ad6f
+    base_fingerprint: bba61a5bf498bd7b6fae393769f3988b48efc16c3ba227f111596a6b34ba3971
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -2343,6 +2487,10 @@ pipelines:
     gaps:
       - "Required approvals for INT (they need GitLab Premium): INT was started by hand"
     fingerprint: bb8dc5625d99c1c4dbe9833c988efc35b3a8f08b9fb472a581f806fe29572548
+    base_fingerprint: 3a3da78a347eb3fb291b2ec9c5bf96a377a479adb27ebe7a5a5751b9e142fc9d
+    base_images:
+      - docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+      - gcr.io/distroless/java21-debian13:nonroot@sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3
     config:
       ci:
         default_branch: main
@@ -2423,6 +2571,10 @@ pipelines:
       - Separate clusters per environment (one cluster, two namespaces)
       - Signature enforcement in the cluster (Kyverno)
     fingerprint: 1ba33ee830c493ab25083a7e3923b6d22f5cbf32807c742e1a5fce18f7e30197
+    base_fingerprint: 0689862f0ded7093e17138ededd7a0814e5e5a7bd5f2f5035a28b9c20ddaa798
+    base_images:
+      - docker.io/library/golang:1.27-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
+      - gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
     config:
       ci:
         default_branch: main
@@ -2502,6 +2654,10 @@ pipelines:
       - Separate clusters per environment (one cluster, two namespaces)
       - Signature enforcement in the cluster (Kyverno)
     fingerprint: df56a4b934e28d7cf44da439b36ff686b81ecc76206adb6358b92038bae19c20
+    base_fingerprint: 9bfe65b960022248bddc36ded45c004c06f2522b5a6db76efba07bcc01daf4e0
+    base_images:
+      - docker.io/library/golang:1.27-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
+      - gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
     config:
       ci:
         agent_label: docker
@@ -2578,6 +2734,10 @@ pipelines:
       - INT kept the old version until the approval; branch control was checked on the environments and the service connections
       - The INT cluster checked signatures with the Kyverno policy of the setup page, in the form it has since 0.41.15, and refused an unsigned image
     fingerprint: 525f2ff036e5237e82488fbedba053297598ea492026f81ba4a23a6f3aba566f
+    base_fingerprint: 66b9aba227ead428bfc3ce49f78510f1d241abfe9915a226b691ad9b2548d489
+    base_images:
+      - docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+      - gcr.io/distroless/java21-debian13:nonroot@sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3
     config:
       ci:
         default_branch: main
@@ -2654,6 +2814,10 @@ pipelines:
     notes:
       - INT kept the old version until the approval; branch control was checked on the environments and the service connections
     fingerprint: ad356e9f902430a0590cd3c479283efdc1aaa620aff3761ad45fd72810fffadd
+    base_fingerprint: 782291c9edd29487e3200aeb4ad5e1843525a4214b3bc21f0d5d63fd9ccc5068
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -2728,6 +2892,10 @@ pipelines:
       - A user without the approval right could not start INT; INT kept the old version until an approver did
       - A release that failed its health check was rolled back to the previous one in a separate run, on zonal groups
     fingerprint: c17be09fe9bc21b2ff9f01d7092e6e182804ff8ccd1a9bdcbd8640ff29dc8b7b
+    base_fingerprint: d65f6e419824b3c8bef59d9d3427a2e04543bb5ef9d13c9ba7fcef1f63f675a2
+    base_images:
+      - docker.io/library/golang:1.27-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         agent_label: docker
@@ -2803,6 +2971,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: bb8d890dc41ae29d329d42975fbe29fc193af45e1114797aa473630e0fb98a9e
+    base_fingerprint: dae4bfaeab469fa183b194bfcbc1bfb9a82de13baf3f53f8372250e8306284c6
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
         default_branch: main
@@ -2871,6 +3043,9 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: 68315c3acdb75f935ebfb3a49fe5b196c890474b3f42a0ac18453aa4cbf71075
+    base_fingerprint: ca7303383d00689893ac8149b58676b4063505ee60262983480e492c61f3947d
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         default_branch: main
@@ -2943,6 +3118,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: 3a0c373e32c793fe6c112d3b3bf54d01b0315cfa6415a34407cb5cda06dfaa11
+    base_fingerprint: eb39d8200a3de7e668316bdc85406602a6b39e7f554420e227348bbffa6d5030
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
         default_branch: main
@@ -3018,6 +3197,9 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: 5ab6cdc09c2862e14c266f1e731597d1d5a57abe543c4fa8fcedd790d5ad4b91
+    base_fingerprint: 193f25fc32612507344a10031462e5c865fde0b1a72ce0944e0702ed35232844
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         default_branch: main
@@ -3089,6 +3271,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: 617f248698b5777b9ff6e6d30041d9db3c4ea2f6d2c3fbb9dbeb6f0246c0f059
+    base_fingerprint: c680335e5f86603930894f856cec0c4542dba73f7cec3530bc54770c651c5c59
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
         default_branch: main
@@ -3156,6 +3342,9 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: d66d8e56f8aa3e6ebdad694ba4f1d70d715b0d77788a4c33f8b04ed8ac74ca48
+    base_fingerprint: 400404172e285ac51f81873fed9c6339c6b88ff3e0126f9d7425e8b251bcc6c6
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         default_branch: main
@@ -3227,6 +3416,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: 4e3f22925a717b875783ab2181d437b65639462c96cb439d6983cef39bb9b6a5
+    base_fingerprint: a84e11bf3e9755d285c0110466335eb8c2fa849bc727c6ecb0150358fd8405f5
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
         default_branch: main
@@ -3301,6 +3494,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: 5e6a0926019ef401fef39e02ff020572ae17cde52ade5b6eb81f3c2f0236de46
+    base_fingerprint: 55a9fd53a681cb247b2b6b0a388ed31f5be9081a651a70abd2f25353aa50a315
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         default_branch: main
@@ -3373,6 +3570,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: f2f2cc6106a0559418509a0fadff0b2e4e316449733f84c9fa2f1efc7c96e8e7
+    base_fingerprint: 5ad811e9e50b179af111ccec15533ac177f44c826a3d01a1634fc378608fd7ab
+    base_images:
+      - mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:b0d2fb5222beaf8dd6501192a8cafbef42a04fcfcc72602ecd4c4e756aacc2fb
+      - mcr.microsoft.com/dotnet/sdk:10.0-noble@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
     config:
       ci:
         default_branch: main
@@ -3440,6 +3641,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: 097c42c62ebf7c6bf71107f346e12eadfeba8bc95a965abbb0eca4a4729d7aa1
+    base_fingerprint: b23ea8e2c3fc0becb7d380f5217a5f36f48bddc5e4d6c7aab90f21a56e36489e
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+      - mcr.microsoft.com/dotnet/sdk:10.0-noble@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
     config:
       ci:
         default_branch: main
@@ -3511,6 +3716,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: a495c145c058f2722cd7a94158bc8cac692abd0efb2f40bc5322dc0fb408c1e0
+    base_fingerprint: 704b0c2be9a1ac533c46750bc524bd5167ec87398591f908126a268513153388
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
         default_branch: main
@@ -3584,6 +3793,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: e6650e2ff8fec82fb0a5dc9f2104675b2283c9dacbb56d2cd5df0dd68c66a1b0
+    base_fingerprint: 9886452fdcf138011641c0c3511f78ed976a2737655e01146c0d47f15c20c757
+    base_images:
+      - docker.io/library/golang:1.27-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
+      - gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
     config:
       ci:
         agent_label: docker
@@ -3651,6 +3864,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: aa49ff6d63c6f0d2e5bd970bddb1dbb0ce708e3a15ad8d6a911397bda5fe16f2
+    base_fingerprint: e2db602ed7bfdc2b2b02547344be46ba4818441e86d13fec0b3d7a580ec90d7f
+    base_images:
+      - docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         agent_label: docker
@@ -3722,6 +3939,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: a90e3a467d957596d94abe9d3e819819b6ca941aa012dd5edbfa894e4b7e097d
+    base_fingerprint: 8e5ae67ed752628dcbe917005ec752e63fb493b97afbc8508518c412b86d7a8d
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
         agent_label: docker
@@ -3796,6 +4017,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: 8bc6dafe34b9a500ee82bfe4efbfee2ccecffb0f1160d7d342c66f99985ae55d
+    base_fingerprint: 62c49bcfb6d9471ed6ef3af1aba46f9ee7001643d1d8a629f37e2f08f57d7dc4
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         default_branch: main
@@ -3869,6 +4094,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: f17f734e5717dc6ec9f77ec9c16b3ea590e623a1136747f5ee46ee309daa0ab4
+    base_fingerprint: a437f1048dc2b5dfc41a355e8eb606c8ca83fb48c578d821fd39646e045009e6
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         agent_label: docker
@@ -3939,6 +4168,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: 0e079cf5a3fc5836601aa31261323304f043b27b5608a6ca35793aab64cc9b7e
+    base_fingerprint: 70df94c68b1c40d6635ac77491a3220d683888b413a8c9768dd850ab39da6917
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
         agent_label: docker
@@ -4004,6 +4237,10 @@ pipelines:
     gaps:
       - PROD (the runs deployed to DEV and INT)
     fingerprint: bc8f352fbcd05a9c9be938ae1850518206b25ee67f6900820eccc7999d0137aa
+    base_fingerprint: 7686a5f1e708936759ce5bfe43fc75dad56e64667b253330746214770742caef
+    base_images:
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         agent_label: docker
@@ -4071,6 +4308,10 @@ pipelines:
     gaps:
       - "Required approvals for INT (they need GitLab Premium): INT was started by hand"
     fingerprint: 497cf85aa65e051469f8a8b1fc360fff4f7906a38983401bc2170eb0f2712f29
+    base_fingerprint: d3ba9f1500f89a931110d162c1ef130b768dc5839508fefe1f0ebcb022c8b99d
+    base_images:
+      - docker.io/library/eclipse-temurin:21-jdk-noble@sha256:43151467884a80872f6b3683c08969a8d07188ce3d0c357da52bb7e931c350c1
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
     config:
       ci:
         default_branch: main
@@ -4143,6 +4384,10 @@ pipelines:
       - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
       - A user without the approval right could not start INT; INT kept the old version until an approver did
     fingerprint: 1eadd61189433733c9b33e30378f8cd507a65eccbe354eeb3ff357a36c4251b5
+    base_fingerprint: 57ead88c2446c44107390e5fe0d3dacfd36597d79919b509edb3b61bd1464aae
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+      - gcr.io/distroless/python3-debian13:nonroot@sha256:ea9e345788506e3b546f48ac256f461ab4c98bd08360878ae27fb1ec500304f0
     config:
       ci:
         agent_label: docker
@@ -4215,6 +4460,10 @@ pipelines:
     notes:
       - INT kept the old version until the approval; branch control was checked on the environments and the service connections
     fingerprint: 4b274e9a12a69e8de43cc73b3774484e57447d9e180e317f883b0a0e4df8d741
+    base_fingerprint: b112af07dbaff65d5ff79e5637cc7486cecf6f2ed13db565e644a3f97d5d24d6
+    base_images:
+      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+      - gcr.io/distroless/python3-debian13:nonroot@sha256:ea9e345788506e3b546f48ac256f461ab4c98bd08360878ae27fb1ec500304f0
     config:
       ci:
         default_branch: main

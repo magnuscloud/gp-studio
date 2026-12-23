@@ -59,10 +59,13 @@ func newVerification() *cobra.Command {
 			w := tabwriter.NewWriter(out, 0, 0, 2, ' ', 0)
 			fmt.Fprintln(w, "PIPELINE\tRESULT\tVERIFIED ON\tSTATUS")
 			for _, r := range runs {
-				fmt.Fprintf(w, "%s\t%s\t%s, %s\t%s\n", pipelineName(cat, r.Verification), engine.BadgeText(r.Level), r.TemplateSet, r.Date, currentText(r.Current))
+				fmt.Fprintf(w, "%s\t%s\t%s, %s\t%s\n", pipelineName(cat, r.Verification), engine.BadgeText(r.Level), r.TemplateSet, r.Date, currentText(r))
 			}
 			w.Flush()
 			for _, r := range runs {
+				for _, i := range r.Refreshed {
+					fmt.Fprintf(out, "Base image refreshed since %s: tested %s, now %s\n", r.ID, i.Tested, i.Now)
+				}
 				for _, g := range r.Gaps {
 					fmt.Fprintf(out, "Not covered by %s: %s\n", r.ID, g)
 				}
@@ -72,7 +75,7 @@ func newVerification() *cobra.Command {
 			for _, s := range samples {
 				status := ""
 				if s.Badge.Run != nil {
-					status = currentText(s.Badge.Current)
+					status = currentText(*s.Badge.Run)
 				}
 				if s.Badge.OtherStack != "" {
 					status += ", run used " + s.Badge.OtherStack
@@ -87,7 +90,7 @@ func newVerification() *cobra.Command {
 			row := func(id, what string, b engine.Badge) {
 				status := ""
 				if b.Run != nil {
-					status = currentText(b.Current)
+					status = currentText(*b.Run)
 				}
 				fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", id, what, engine.BadgeText(b.Level), status)
 			}
@@ -108,11 +111,14 @@ func newVerification() *cobra.Command {
 	return cmd
 }
 
-func currentText(current bool) string {
-	if current {
-		return "current"
+func currentText(r engine.VerificationStatus) string {
+	switch {
+	case !r.Current:
+		return "older version, run again"
+	case len(r.Refreshed) > 0:
+		return "current, base image refreshed since"
 	}
-	return "older version, run again"
+	return "current"
 }
 
 func pipelineName(cat *engine.Catalog, v engine.Verification) string {
@@ -195,6 +201,9 @@ const verificationHeader = `# End-to-end verification of generated pipelines: wh
 # config is the run's settings with fake names; fingerprint hashes the files
 # they generated (versions left out), so a later template change that alters
 # those files shows "verified on an older version" until the run is repeated.
+# base_images are the exact base images it tested; base_fingerprint is the same
+# hash with their digests and patch versions left out, so a refreshed build of
+# the same base image keeps the badge and the badge names the tested one.
 # module: generate (default), or modernize / migrate: those runs start from a
 # sample existing pipeline (sample), ci is where the result ran, and the
 # fingerprint is of what the module writes for that sample.
@@ -221,14 +230,15 @@ func runRecord(cmd *cobra.Command, o *recordOpts) error {
 		if err != nil {
 			return err
 		}
-		fp, err := cat.DemoFingerprint(o.module, o.sample, o.to)
+		files, err := cat.DemoOutput(o.module, o.sample, o.to)
 		if err != nil {
 			return err
 		}
 		v = engine.Verification{
 			ID: o.id, Module: o.module, Sample: o.sample, CI: ci, Level: o.level, TemplateSet: cat.TemplateSet,
-			Date: o.date, Runs: o.runs, Where: o.where, Tested: o.tested, Notes: o.notes, Gaps: o.gaps, Fingerprint: fp,
+			Date: o.date, Runs: o.runs, Where: o.where, Tested: o.tested, Notes: o.notes, Gaps: o.gaps,
 		}
+		cat.SetOutput(&v, files)
 	case "", engine.ModuleGenerate:
 		if o.config == "" {
 			return errors.New("--config is required for a generate run")
@@ -265,7 +275,7 @@ func generateRun(cat *engine.Catalog, o *recordOpts) (engine.Verification, error
 	} else if err := yaml.Unmarshal(j, &cfg); err != nil {
 		return v, err
 	}
-	fp, err := cat.Fingerprint(cfg)
+	res, err := cat.Generate(cfg)
 	if err != nil {
 		return v, err
 	}
@@ -281,11 +291,13 @@ func generateRun(cat *engine.Catalog, o *recordOpts) (engine.Verification, error
 		// A CI-only run ends with the push: it speaks for that registry.
 		registry, _ = lookupString(cfg, "registry", "type")
 	}
-	return engine.Verification{
+	v = engine.Verification{
 		ID: o.id, CI: ci, Cloud: cloud, Target: target, Registry: registry, Level: o.level, TemplateSet: cat.TemplateSet,
 		Date: o.date, Runs: o.runs, Where: o.where, Tested: o.tested, Notes: o.notes, Gaps: o.gaps,
-		Fingerprint: fp, Config: cfg,
-	}, nil
+		Config: cfg,
+	}
+	cat.SetOutput(&v, res.Files)
+	return v, nil
 }
 
 // writeRun adds v to the verification file, replacing a run with its id.

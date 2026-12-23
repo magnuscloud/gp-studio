@@ -194,7 +194,10 @@ to end on a real CI system and cloud, and the badge each starter sample gets:
 starter. The runs live in
 `templates/verification.yaml` with fake-name settings and a fingerprint of the
 files they generated (version numbers left out). When a template change alters
-those files, the badge shows "older version" until the run is repeated. After
+those files, the badge shows "older version" until the run is repeated. The one
+exception is a refreshed base image: a new digest or patch version of the same
+image keeps the badge, and the badge names the image that was tested. A new
+major or minor version, another variant or a changed tool image does not. After
 a passing run, record it from a checkout at the tested template set:
 `gpstudio verification record --id <id> --config <fake-name settings> --level ci|ci-cd --tested "<what ran>" --run <link>`
 (`--note`, `--gap` and `--where` add detail; the same id is replaced).

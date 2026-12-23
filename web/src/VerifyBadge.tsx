@@ -21,6 +21,15 @@ export function badgeFor(cfg: Config, runs: VerificationRun[]): Badge {
   return { level: best.level, current: best.current, run: best, other_stack: best.language && cfg.language?.id && best.language !== cfg.language.id ? best.stack : undefined };
 }
 
+/** "docker.io/library/node:24-slim@sha256:0123…" is "library/node:24-slim (build 0123456789ab)". */
+const imageBuild = (ref: string) => ref.replace(/^[^/]+\//, "").replace(/@sha256:([0-9a-f]{12})[0-9a-f]*$/, " (build $1)");
+
+/** Names the base images a still-valid run tested, when newer builds are pinned now. */
+export function RefreshedNote({ run }: { run: VerificationRun }) {
+  if (!run.current || !run.refreshed?.length) return null;
+  return <>Tested with {run.refreshed.map((r) => imageBuild(r.tested)).join(" and ")}. The pipeline now uses a newer build of the same base image{run.refreshed.length > 1 ? "s" : ""}; nothing else changed.</>;
+}
+
 export const fmtDate = (d: string) => {
   const t = new Date(`${d}T00:00:00`);
   return isNaN(t.getTime()) ? d : t.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -55,6 +64,7 @@ export default function VerifyBadge({ badge, sample, onProof }: { badge?: Badge;
       <span className="vb-pop" role="tooltip">
         <b>{badgeLabel(badge)}</b> on template set {run.template_set}, {fmtDate(run.date)}
         {stale && <span className="vb-warn">The templates changed this pipeline's files since that run. Run it again to renew the badge.</span>}
+        {!stale && !!run.refreshed?.length && <span className="muted"><RefreshedNote run={run} /></span>}
         {badge.other_stack && <span className="vb-warn">The run used a {appName(badge.other_stack)} app: this CI system and target ran, this language has not yet.</span>}
         <span>{run.tested}.</span>
         {run.notes?.map((n) => <span key={n} className="muted">{n}.</span>)}

@@ -37,31 +37,36 @@ const (
 // CI system the resulting pipeline ran on (for Migrate, the target), and
 // they have no Config: their fingerprint is of what the module writes.
 type Verification struct {
-	ID          string         `yaml:"id" json:"id"`
-	Module      string         `yaml:"module,omitempty" json:"module,omitempty"` // empty: generate
-	Sample      string         `yaml:"sample,omitempty" json:"sample,omitempty"` // modernize/migrate: the sample pipeline's id
-	CI          string         `yaml:"ci" json:"ci"`
-	Cloud       string         `yaml:"cloud,omitempty" json:"cloud,omitempty"`       // empty: any cloud (CI-only pipelines)
-	Target      string         `yaml:"target,omitempty" json:"target,omitempty"`     // deploy target; "none" for CI only; empty for sample runs
-	Registry    string         `yaml:"registry,omitempty" json:"registry,omitempty"` // CI only: the registry type pushed to
-	Level       string         `yaml:"level" json:"level"`
-	TemplateSet string         `yaml:"template_set" json:"template_set"`
-	Date        string         `yaml:"date" json:"date"`                       // YYYY-MM-DD of the passing run
-	Runs        []string       `yaml:"runs,omitempty" json:"runs,omitempty"`   // links to the passing CI and CD runs
-	Where       string         `yaml:"where,omitempty" json:"where,omitempty"` // where it ran, when there is no link
-	Tested      string         `yaml:"tested" json:"tested"`                   // what the run covered, in a phrase
-	Notes       []string       `yaml:"notes,omitempty" json:"notes,omitempty"`
-	Gaps        []string       `yaml:"gaps,omitempty" json:"gaps,omitempty"` // parts of the pipeline the run could not cover
-	Fingerprint string         `yaml:"fingerprint" json:"-"`                 // OutputFingerprint of what was run, on the tested template set
-	Config      map[string]any `yaml:"config,omitempty" json:"-"`            // the run's settings, with fake names (generate only)
+	ID          string   `yaml:"id" json:"id"`
+	Module      string   `yaml:"module,omitempty" json:"module,omitempty"` // empty: generate
+	Sample      string   `yaml:"sample,omitempty" json:"sample,omitempty"` // modernize/migrate: the sample pipeline's id
+	CI          string   `yaml:"ci" json:"ci"`
+	Cloud       string   `yaml:"cloud,omitempty" json:"cloud,omitempty"`       // empty: any cloud (CI-only pipelines)
+	Target      string   `yaml:"target,omitempty" json:"target,omitempty"`     // deploy target; "none" for CI only; empty for sample runs
+	Registry    string   `yaml:"registry,omitempty" json:"registry,omitempty"` // CI only: the registry type pushed to
+	Level       string   `yaml:"level" json:"level"`
+	TemplateSet string   `yaml:"template_set" json:"template_set"`
+	Date        string   `yaml:"date" json:"date"`                       // YYYY-MM-DD of the passing run
+	Runs        []string `yaml:"runs,omitempty" json:"runs,omitempty"`   // links to the passing CI and CD runs
+	Where       string   `yaml:"where,omitempty" json:"where,omitempty"` // where it ran, when there is no link
+	Tested      string   `yaml:"tested" json:"tested"`                   // what the run covered, in a phrase
+	Notes       []string `yaml:"notes,omitempty" json:"notes,omitempty"`
+	Gaps        []string `yaml:"gaps,omitempty" json:"gaps,omitempty"` // parts of the pipeline the run could not cover
+	Fingerprint string   `yaml:"fingerprint" json:"-"`                 // OutputFingerprint of what was run, on the tested template set
+	// BaseFingerprint and BaseImages let a run hold when only base images
+	// were refreshed since (Catalog.BaseFingerprint); empty: exact match only.
+	BaseFingerprint string         `yaml:"base_fingerprint,omitempty" json:"-"`
+	BaseImages      []string       `yaml:"base_images,omitempty" json:"base_images,omitempty"`
+	Config          map[string]any `yaml:"config,omitempty" json:"-"` // the run's settings, with fake names (generate only)
 }
 
 // VerificationStatus is a run plus whether it still holds for this template set.
 type VerificationStatus struct {
 	Verification
-	Current  bool   `json:"current"`            // false: the generated files changed since the run
-	Language string `json:"language,omitempty"` // the run's language module (generate only)
-	Stack    string `json:"stack,omitempty"`    // that language's title, e.g. "Node.js (npm)"
+	Current   bool           `json:"current"`             // false: the generated files changed since the run
+	Refreshed []ImageRefresh `json:"refreshed,omitempty"` // current, but these base images were rebuilt since the run
+	Language  string         `json:"language,omitempty"`  // the run's language module (generate only)
+	Stack     string         `json:"stack,omitempty"`     // that language's title, e.g. "Node.js (npm)"
 }
 
 // Badge is what a starter sample shows. Level is LevelCI, LevelCICD or ""
@@ -106,7 +111,8 @@ func (c *Catalog) LoadVerifications() ([]Verification, error) {
 
 // Verifications returns every recorded run, each checked against the
 // current templates: a run is current while the files its settings generate
-// today match, line for line, the files that were tested.
+// today match, line for line, the files that were tested, apart from
+// refreshed builds of the same base images (named in Refreshed).
 func (c *Catalog) Verifications() ([]VerificationStatus, error) {
 	runs, err := c.allRuns()
 	return slices.Clone(runs), err
@@ -148,18 +154,22 @@ func (c *Catalog) verifications(withDemos bool) ([]VerificationStatus, error) {
 		if demo && !withDemos {
 			continue
 		}
-		var fp string
+		var files []File
 		if demo {
 			// Run the module on the shipped sample again: the run holds while
 			// it would still write the files that were tested.
-			fp, err = c.DemoFingerprint(v.Module, v.Sample, v.CI)
+			files, err = c.DemoOutput(v.Module, v.Sample, v.CI)
 		} else {
-			fp, err = c.Fingerprint(v.Config)
+			var res *Result
+			if res, err = c.Generate(v.Config); err == nil {
+				files = res.Files
+			}
 		}
 		if err != nil {
 			return nil, fmt.Errorf("%s: %s: %w", VerificationFile, v.ID, err)
 		}
-		st := VerificationStatus{Verification: v, Current: fp == v.Fingerprint}
+		st := VerificationStatus{Verification: v}
+		st.Current, st.Refreshed = c.holds(&v, files)
 		if id, _ := lookup(v.Config, "language.id").(string); id != "" {
 			m, err := c.Module("language", id)
 			if err != nil {
@@ -185,6 +195,11 @@ func (c *Catalog) Fingerprint(cfg map[string]any) (string, error) {
 // file headers: they change on every release even when the file does not.
 var headerVersions = regexp.MustCompile(`template set [^ \n]+ \([^)\n]*\)`)
 
+// fingerprinted leaves out the lock file and Markdown guidance.
+func fingerprinted(path string) bool {
+	return path != LockPath && !strings.HasSuffix(path, ".md")
+}
+
 // OutputFingerprint hashes what a pipeline does: every generated file except
 // the lock file and Markdown guidance, with version numbers left out of the
 // headers. Two template sets give the same fingerprint for the same settings
@@ -194,7 +209,7 @@ func OutputFingerprint(files []File) string {
 	sort.Slice(sorted, func(i, j int) bool { return sorted[i].Path < sorted[j].Path })
 	h := sha256.New()
 	for _, f := range sorted {
-		if f.Path == LockPath || strings.HasSuffix(f.Path, ".md") {
+		if !fingerprinted(f.Path) {
 			continue
 		}
 		h.Write([]byte(f.Path))

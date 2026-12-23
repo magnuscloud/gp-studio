@@ -1834,15 +1834,15 @@ pipelines:
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.10
+    template_set: 0.41.12
     date: "2026-12-23"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51212767001
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51214333038
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51225148473
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51225930968
     tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
     gaps:
       - Approvals (both environments deployed without reviewers)
-    fingerprint: b7813d5e91679a677b41cfbd1196162881db257dc18dbe08e2acf069efcb10d3
+    fingerprint: d695995749686308bae899e4d357c00dd7fa02beab1e7ea11795ceedd08a4099
     config:
       ci:
         default_branch: main
@@ -1907,13 +1907,13 @@ pipelines:
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.11
+    template_set: 0.41.12
     date: "2026-12-23"
     where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project
     tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
     gaps:
       - Approvals (both environments deployed without reviewers)
-    fingerprint: e6414768164ac4371529a433a73a3cdf89f506ed8de46f293cd3bd37342bab6f
+    fingerprint: 7003107ddbdde923d689b7f6f0fa564b02f51e56cf5e363ec9f4d918f03f6ed9
     config:
       ci:
         default_branch: main
@@ -1929,6 +1929,152 @@ pipelines:
         provider: gcp
         workload_pool: ci-pipelines
         workload_provider: gitlab
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        container: ""
+        environments:
+          - approval: false
+            name: gcp-dev
+          - approval: false
+            name: gcp-int
+        function_signature: http
+        function_target: ""
+        smoke_command: ""
+        smoke_path: /health
+        target: cloud-run
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 22
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: e2e-app
+        location: us-central1
+        project: example-delivery
+        repository: e2e-app
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: jenkins-cloud-run
+    ci: jenkins
+    cloud: gcp
+    target: cloud-run
+    level: ci-cd
+    template_set: 0.41.12
+    date: "2026-12-23"
+    where: Jenkins LTS in Docker (multibranch job), throwaway Google Cloud project
+    tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    notes:
+      - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+    fingerprint: 338d5c269366f77993e68a6c8141f50221ba19785dfa401a2d5fafc4795d7d3a
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: e2e/app
+        system: jenkins
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: jenkins
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        container: ""
+        environments:
+          - approval: false
+            name: gcp-dev
+          - approval: false
+            name: gcp-int
+        function_signature: http
+        function_target: ""
+        smoke_command: ""
+        smoke_path: /health
+        target: cloud-run
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 22
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: e2e-app
+        location: us-central1
+        project: example-delivery
+        repository: e2e-app
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: azure-devops-cloud-run
+    ci: azure-devops
+    cloud: gcp
+    target: cloud-run
+    level: ci-cd
+    template_set: 0.41.12
+    date: "2026-12-23"
+    where: Azure DevOps Microsoft-hosted agents, private throwaway project
+    tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+      - Branch control checks on the service connections
+    fingerprint: bb849ae1d04f52eff97c8c977747857b42dbc6d3e962237cbc98c339d5e939cc
+    config:
+      ci:
+        default_branch: main
+        organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
+        pool: ""
+        renovate: true
+        repository: example-org/e2e-app
+        system: azure-devops
+        vm_image: ubuntu-24.04
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: azure-devops
       container:
         dockerfile: Dockerfile
         generate_dockerfile: true

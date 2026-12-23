@@ -1,4 +1,4 @@
-GP Studio architecture: orders-web                                         template set 0.41.11
+GP Studio architecture: orders-web                                         template set 0.41.12
 ────────────────────────────────────────────────────────────────────────────
 CI   GitHub Actions · Node.js (npm) · node 22
      runs on: pull requests and pushes to release; publishes only from release

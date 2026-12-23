@@ -49,7 +49,7 @@ Two ways to grant access; GP Studio would generate one of them (section 8):
 |---|---|---|
 | GitHub Actions | `token.actions.githubusercontent.com` | `repo:<owner>/<repo>:ref:refs/heads/<default>`, `repo:<owner>/<repo>:environment:<env>` |
 | GitLab CI | the GitLab address | `project_path:<group>/<project>:ref_type:branch:ref:<default>` (CI and deploy, as on AWS and Azure) |
-| Azure DevOps | `vstoken.dev.azure.com/<org id>` | `sc://<org>/<project>/<service connection>`, one connection per account; Azure DevOps has no Google connection type, so how a job gets that token is to be proven first (section 8) |
+| Azure DevOps | `login.microsoftonline.com/<tenant id>/v2.0` | `/eid1/…/sc/<org id>/<service connection id>`, mapped to the part after `/sc/` (Google allows 127 characters); one Azure Resource Manager connection per account, as Azure DevOps has no Google connection type. Audience `fb60f99c-7a34-4190-8149-302f77469936` (proven 2026-12-23) |
 | Jenkins | the Jenkins OIDC issuer | the default-branch job, as on AWS and Azure |
 
 Sign-in: `google-github-actions/auth` (GitHub, pinned by SHA) and, on the
@@ -154,7 +154,8 @@ Deploy environments may each be in their own project.
 Also to decide: whether Binary Authorization should be built with the first
 Cloud Run target or left for later (recommended: later, section 4).
 
-**To verify on a real project before calling it done:** Cosign `gcpkms://`
-with an `external_account` credential on GitLab, Jenkins and Azure DevOps;
-the Azure DevOps OIDC token against a Google provider; and Cloud Run tag
-URLs reachable from the runners for the pre-traffic smoke test.
+**Verified on a real project 2026-12-23 (Cloud Run, all four CI systems):** Cosign `gcpkms://`
+with an `external_account` credential on GitLab, Jenkins and Azure DevOps,
+and the Azure DevOps OIDC token against a Google provider. **Still to
+verify:** Cloud Run tag URLs reachable from the runners for a pre-traffic
+smoke test, GKE and managed instance groups.

@@ -1,17 +1,17 @@
 {
   "config_sha256": "118679dcd0b7fe70bdb2e8fdf2375c0e30497e82c063086fdbe80aaa81c061a3",
   "files": {
-    ".azure-pipelines/gpstudio-ci.yml": "2e878022e710ce7bbc0009e08894e094c11e6c6aad2a62ae9336bd8a06b96b10",
-    ".gpstudio/NEXT_STEPS.md": "9433eebaf9dc0543a144670750d1f7df0d3d7832b920fa808a649853b8990435",
-    ".gpstudio/architecture.md": "11e49f5469f5cc74f7f85906eda3fd7b0ab60705a79b712e48019799398685c5",
-    ".gpstudio/aws-permissions.md": "f39f6b0e0f580f155867ceed203111695c511286778057a7a064a6441987b8c5",
+    ".azure-pipelines/gpstudio-ci.yml": "df309ad2a0a62280285ca879f3b52e2de5ca07785ec1c8f74611a0bedb79325e",
+    ".gpstudio/NEXT_STEPS.md": "8c6dc2c2f273817cb7edb201396db35a0ef1338f61be37dee1e31af234345f8d",
+    ".gpstudio/architecture.md": "4f6f71dc04ada27512df034079d4f28087d1451b4f63642401885a533ba3ef8c",
+    ".gpstudio/aws-permissions.md": "79ca9b717224e59a45cd195b2329eaf6ef02914e1a5c5c2963610f56506cab28",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/ami-bake.sh": "e9c10ff984430de9f7d8f5c5371ff662e12f3ef1426b86680170ac9917137575",
-    ".gpstudio/deploy/asg-deploy.sh": "632161d75dc2813a6effd2a62267926136f3345073367ed3be4b61fb7cd57017",
-    ".gpstudio/deploy/ec2-install.sh": "79e354a6b3dd3cd8dad386c94bb36107179ec2448c704ed03375163446a7b530",
-    ".gpstudio/deploy/smoke-test.sh": "f7b6c989bed7641a125923ab78c2cf29c4ed6596a25aef1473cd29ea5b2931db",
+    ".gpstudio/deploy/ami-bake.sh": "70fd4cb747a65128b1ee372d91c8c1a33ac77a2b74319747f2a5756e1888ef07",
+    ".gpstudio/deploy/asg-deploy.sh": "628a413d70d6d3968c7552b7f2cffe8aa95e08b86ee246e3c86a08d6447e8521",
+    ".gpstudio/deploy/ec2-install.sh": "2134f806b5da3e0575ed51b772c6fce397a53dbd49d00f4aab7c2aa5ed9eff01",
+    ".gpstudio/deploy/smoke-test.sh": "bfea3a4fd4491899b2daa679790be68e85374d447c018d1c6bc9ca0a315d0e53",
     ".gpstudio/ec2-asg-setup.md": "db6630bf8b9eb1e5f438acc3eb8c924022c4a3a0270582225c1acdaf19c86611",
-    ".gpstudio/policy.yaml": "267c9e604e14863c682c16f500745e7bcf175c09695472426623a34d9640b9de"
+    ".gpstudio/policy.yaml": "839adc0aaa6479940fb78e6b2c71a546fdbf58cab08e2900f02c0f1f7371a949"
   },
   "generator": "GP Studio",
   "modules": {
@@ -21,5 +21,5 @@
     "language": "python-pip@0.3.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.11"
+  "template_set": "0.41.12"
 }

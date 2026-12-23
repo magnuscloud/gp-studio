@@ -17,9 +17,9 @@
 [[- $what = "Jenkins job" ]]
 [[- end -]]
 [[- if eq .P.CI.ID "azure-devops" ]]
-[[- $mapping = "google.subject=assertion.sub" ]]
-[[- $cond = printf "assertion.sub.startsWith('sc://%s/')" (or .CI.repository .RepoPlaceholder) ]]
-[[- $what = "Azure DevOps project" ]]
+[[- $mapping = "google.subject=assertion.sub.split('/sc/')[1]" ]]
+[[- $cond = "assertion.sub.startsWith('<SUBJECT IDENTIFIER UP TO AND INCLUDING THE ORGANIZATION ID>/')" ]]
+[[- $what = "Azure DevOps organization" ]]
 [[- end -]]
 [[- $num := or (index .Cloud "project_number") "<PROJECT_NUMBER>" -]]
 [[- $pool := index .Cloud "workload_pool" -]]
@@ -73,8 +73,17 @@ service account key exists anywhere.
 One pool for the pipelines, with an OIDC provider for [[ .P.CI.Title ]]:
 
 [[- if eq .P.CI.ID "azure-devops" ]]
-- Issuer `[[ .OIDC.Issuer ]]`; allowed audience `api://AzureADTokenExchange`
-  (Azure DevOps tokens always carry it).
+- Issuer `https://login.microsoftonline.com/<TENANT_ID>/v2.0`; allowed audience
+  `fb60f99c-7a34-4190-8149-302f77469936`. Microsoft Entra writes this ID into the tokens for
+  the audience the connection shows as `api://AzureADTokenExchange`.
+- Azure DevOps sets the issuer and subject of each service connection, so
+  create the connections first (the setup steps in `NEXT_STEPS.md`) and copy
+  the **Issuer** and **Subject identifier** each one shows. The subject reads
+  `/eid1/c/pub/t/<…>/a/<…>/sc/<organization ID>/<service connection ID>`. The
+  older issuer, `https://vstoken.dev.azure.com/<organization ID>` with subjects
+  `sc://<organization>/<project>/<connection>`, is being retired.
+- Google allows 127 characters in a subject and these have more, so the mapping
+  keeps the part after `/sc/`: the organization ID and the connection ID.
 [[- else ]]
 - Issuer `[[ .OIDC.Issuer ]]`; allowed audience: the default (the provider's
   own URL, `https://iam.googleapis.com/[[ $poolPath ]]/providers/[[ $prov ]]`).
@@ -86,9 +95,9 @@ One pool for the pipelines, with an OIDC provider for [[ .P.CI.Title ]]:
 ```sh
 gcloud iam workload-identity-pools providers create-oidc [[ $prov ]] \
   --location=global --workload-identity-pool=[[ $pool ]] \
-  --issuer-uri=[[ .OIDC.Issuer ]] \[[ if eq .P.CI.ID "azure-devops" ]]
-  --allowed-audiences=api://AzureADTokenExchange \[[ end ]]
-  --attribute-mapping='[[ $mapping ]]' \
+  --issuer-uri=[[ if eq .P.CI.ID "azure-devops" ]]'<ISSUER OF THE CONNECTIONS>'[[ else ]][[ .OIDC.Issuer ]][[ end ]] \[[ if eq .P.CI.ID "azure-devops" ]]
+  --allowed-audiences=fb60f99c-7a34-4190-8149-302f77469936 \[[ end ]]
+  --attribute-mapping="[[ $mapping ]]" \
   --attribute-condition="[[ $cond ]]"
 ```
 
@@ -105,10 +114,20 @@ GitHub repositories created since July 2026 get immutable subjects (`repo:<owner
 Check with `gh api repos/<owner>/<name>/actions/oidc/customization/sub`: if `use_immutable_subject` is true, set `ci.repository_ids` to `<owner_id>/<repo_id>` (from `sub_claim_prefix`) and generate again.
 [[- end ]][[ end ]]
 
+[[- if $az ]]
+
+| Service account | Subject | Used by |
+|---|---|---|
+[[- range .P.Identities ]]
+| `[[ .Name ]]` | `<ORGANIZATION ID>/<ID OF THE CONNECTION [[ pathBase .Subject ]]>` | [[ .UsedBy ]] |
+[[- end ]]
+[[- else ]]
+
 | Service account | Subject | Used by |
 |---|---|---|
 [[- range .P.Identities ]]
 | `[[ .Name ]]` | `[[ .Subject ]]` | [[ .UsedBy ]] |
+[[- end ]]
 [[- end ]]
 
 ```sh

@@ -1,6 +1,6 @@
 id: cloud-run
 kind: deploy
-version: 0.2.0
+version: 0.2.1
 title: Google Cloud Run (new revision)
 short: "Cloud Run"
 # Images come from Artifact Registry; CD verifies the signature before every

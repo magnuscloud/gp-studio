@@ -1,15 +1,15 @@
 {
   "config_sha256": "3902ee112583dc52b4bc41ccbd182b36bffb281e03b379076e80494b5dd7c2f3",
   "files": {
-    ".gitlab/gpstudio-ci.yml": "f37c303d3376894ecfbda875e3e005480b1f47d8b7f7380b4421b45c3990583b",
-    ".gpstudio/NEXT_STEPS.md": "e46c6131a2e4aa8899fe8dc93f26f0a78d69239cf9be428f2adb12ecda340435",
-    ".gpstudio/architecture.md": "e16f2c002df363c9fee27b49183d3b3c5cecd6d559a362b772feef792dab7d8f",
-    ".gpstudio/azure-permissions.md": "8f2d0b732c33e1cb37863083c66478d3ce41b6af04ddf1e6e9421865d95cabd2",
+    ".gitlab/gpstudio-ci.yml": "28aeeafdcd90a4d6dfd5b7a2095e7e8f65845d0cef78f782a0bf2a3d96d71c83",
+    ".gpstudio/NEXT_STEPS.md": "a61d5f133faa96c8063a8f07e8ae639dcdfc567efda721c73ac9483a827e87b5",
+    ".gpstudio/architecture.md": "14839306d69ae0ce2deb69298482e305c662899165ba993f66e465a989804d7b",
+    ".gpstudio/azure-permissions.md": "980b2cd72819d5b17f76c00afd67ee19645b2b2945cf82ddd995ce84bdaca8c0",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/containerapp-deploy.sh": "08e1c6ed5a1cdb69c0ec39fbbedbb8e18055071e2e6709a5975405dccfecde3c",
-    ".gpstudio/deploy/smoke-test.sh": "b02e00107f5be84cf86c068690a6ff08ae2e69b18458b19c007f1a2c5bf9376d",
-    ".gpstudio/policy.yaml": "5f30bc433ebc21b6626fab779dd6c7bc0ec2fe682448def26eaed61caf262ca4",
-    "Dockerfile": "a50989132812086427272742f7ce406eb2b1b86739a2c8dfef3a5b7e7d5b7195"
+    ".gpstudio/deploy/containerapp-deploy.sh": "a8491baa2976f28708391ac82384d835f86d1e79363384ce52d6ab903301d866",
+    ".gpstudio/deploy/smoke-test.sh": "008c7ed5155a5dffddce4b0a763464d8c9684203e6382a3e30284c0e63ea2435",
+    ".gpstudio/policy.yaml": "624812a1d27d3521f8110eea475f96719ce5a0698ce980b0d366f87eaec532a3",
+    "Dockerfile": "13cd9b811f123ad7b53ee2c51b608f495efae29a5ba2f36d9dbe128b13568d75"
   },
   "generator": "GP Studio",
   "modules": {
@@ -19,5 +19,5 @@
     "language": "python-uv@0.3.1",
     "registry": "acr@0.1.0"
   },
-  "template_set": "0.41.11"
+  "template_set": "0.41.12"
 }

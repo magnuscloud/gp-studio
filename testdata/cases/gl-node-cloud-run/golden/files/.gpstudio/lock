@@ -1,23 +1,23 @@
 {
   "config_sha256": "0641681b1f75134b265c940a3ca2276ab84fdf2062a506f16cf7db5569d575f6",
   "files": {
-    ".gitlab/gpstudio-ci.yml": "8e1e087de07c2c0ae3d17b240cd875bd9096ff24a2d6dacaf88dc11a703feefe",
-    ".gpstudio/NEXT_STEPS.md": "657ff8249c043c493651c5c872dc75c57a7810d62363c7f0b85a70721f4f8944",
-    ".gpstudio/architecture.md": "cb0847cd7b78be58418ca5eb5a4f46b60900b9915c541bc9f4be6cbb643302ee",
+    ".gitlab/gpstudio-ci.yml": "20f334add35d8f093a74a8f8dc610e4497fa6297c6d7531dfc3f4fd3769f6904",
+    ".gpstudio/NEXT_STEPS.md": "a950b718a3fc7f685c1c75b082e17717b9514c2df59749cc7659feac647068fb",
+    ".gpstudio/architecture.md": "b191179547992669b61d849747a21e6cd58d39a35d528c41031f8796a348667b",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/cloudrun-deploy.sh": "bc81f30c279da72944cbcbbf8b91b530e19a6925349c3b7c3f92b30b190587ff",
-    ".gpstudio/deploy/smoke-test.sh": "be94c395d0bfca6ad76e8c4306a37b02731e1f02dbb64cfa849de87751681ca5",
-    ".gpstudio/gcp-permissions.md": "154c7850bfa8c22fcad97922e6f5794f143a087a3d2e9a3dc44d354bbdbc46a1",
-    ".gpstudio/policy.yaml": "8f45e67438e479f033372bbc1aa794c2e09ae7831e04c3f54515ec3a266acf82",
-    "Dockerfile": "ecbd2e92f2c3628130b3b4ba902766fa72c5ee2b400277f80638634764a24ca7"
+    ".gpstudio/deploy/cloudrun-deploy.sh": "2715d7b6fa59c215b8cedd9f6524c88e04a6d7d4b8cc272d15c39effc5791b1e",
+    ".gpstudio/deploy/smoke-test.sh": "89495f4ab5afc512bd1d42653352a7454d04c7530691521f9bd30c0b67671bac",
+    ".gpstudio/gcp-permissions.md": "1de3c33924b2bc054996cd96036b81bf3322e473bf18d0e53686701ac23f545a",
+    ".gpstudio/policy.yaml": "0c60cc2044f925eca5a899173616537f5fcf6976d311856eaa355ec5506694e0",
+    "Dockerfile": "4787e33ba954aea1a30cac1472222125bf976f71cca388c46e40102784e2c11f"
   },
   "generator": "GP Studio",
   "modules": {
     "ci": "gitlab-ci@0.9.2",
     "cloud": "gcp@0.1.1",
-    "deploy": "cloud-run@0.2.0",
+    "deploy": "cloud-run@0.2.1",
     "language": "node@0.4.1",
     "registry": "artifact-registry@0.1.0"
   },
-  "template_set": "0.41.11"
+  "template_set": "0.41.12"
 }

@@ -600,6 +600,12 @@ F. CLI wizard + dry-run, validate/upgrade, local UI. Then tier-2 languages. (`va
 - Deploy accounts need Compute Instance Admin (v1) in the group's project (no narrower predefined role covers templates and group updates; custom role documented). Golden cases `gha-python-uv-mig`, `gl-java-gradle-mig`, `jk-go-mig`, `az-node-mig`. **To verify on a real project:** the startup-script bake and guest attribute, `gcloud storage cp` with the external_account credentials, template copy for regional templates, and the rollback path.
 - Also fixed: NEXT_STEPS step 1 named `aws-permissions.md` for Google Cloud pipelines.
 
+### 2026-12-23: Cloud Run deploys of image indexes, Azure DevOps sign-in to Google Cloud (template set 0.41.12)
+
+- Found by the real Jenkins and Azure DevOps runs to Google Cloud Run. Docker with the containerd image store (the default for new Docker 29 installs) pushes an image index. Cloud Run then names the platform's image inside it on the revision, so `cloudrun-deploy.sh` rejected a healthy revision. It now compares the image on the service, which keeps the digest it was given (cloud-run 0.2.1).
+- Azure DevOps to Google Cloud: `gcp-permissions.md` named the old Azure DevOps issuer. New service connections get Microsoft Entra tokens: issuer `https://login.microsoftonline.com/<tenant>/v2.0`, audience `fb60f99c-7a34-4190-8149-302f77469936`, and a subject longer than the 127 characters Google allows, so the mapping keeps the part after `/sc/`. The managed identity behind each connection needs Reader on itself, or Azure's sign-in task fails.
+- Cloud Run is verified on all four CI systems (DEV from CI, INT from CD, Cloud KMS signatures checked before INT). GKE and managed instance groups on Google Cloud still need a real run.
+
 ### 2026-12-23: Jenkins token issuer (template set 0.41.11)
 
 - Found by the first real Jenkins run against a cloud (Google Cloud Run). The setup steps store the id token credentials on the job, and the OpenID Connect Provider plugin then issues tokens from the job's own address, `<jenkins_url>/oidc/job/<folder>/job/<job>`, not `<jenkins_url>/oidc` (which serves system-wide credentials only). The permissions pages for AWS, Azure and Google Cloud and the setup steps now name the job's issuer, and say to create the credentials on the multibranch job itself.

@@ -1,23 +1,23 @@
 {
   "config_sha256": "3b5b3b6acfb6bff81ec6a60fc978148ab958c576162c3c218070fdbc5780b1d0",
   "files": {
-    ".gpstudio/NEXT_STEPS.md": "7e1dc0a305aa8ed6542c1ffc4ba844a5d162a01cad8796707d5d6084f34ff7a7",
-    ".gpstudio/architecture.md": "f944d699e12224ef7de894ae6bc55714d2e6986c99b59521bc17fdc717fa4e01",
+    ".gpstudio/NEXT_STEPS.md": "baf473eb29ae87b8d02b0332c53baddb6d39bbefd37e09323be931bfc7b1b460",
+    ".gpstudio/architecture.md": "a8e21e8fe73148a096571e11d2e55f78aef44df9c09eb30bebb8db8e1a8a89d4",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/cloudrun-deploy.sh": "457e7341bf3af1df88fcac885265c46ae438dfa25c61b01be84479bedad3a449",
-    ".gpstudio/deploy/smoke-test.sh": "80dd39c48a7f203edb8881eeaffd1f8f0a06d57a13e719a3de128e9ead1bac07",
-    ".gpstudio/gcp-permissions.md": "03ddb36be9c7084896adaf776a048994c942a66ee3ee417806c985b6a21391a0",
-    ".gpstudio/policy.yaml": "2b7388101424e1dad18944c123503ae5ac49ea719a1f8b02876337a92803666d",
-    ".jenkins/gpstudio.Jenkinsfile": "0f1bde7c7530325d8a732c8ffba120cb32b1dcde29162789265a783c4c872587",
-    "Dockerfile": "309d40dcbcc5c06eacbbf5a59c61899446b55910c1a9368e78bf9dcf69863b0c"
+    ".gpstudio/deploy/cloudrun-deploy.sh": "382b55fdbe0fb87f61fe3f0ff5d218ef8fea6d80d0c0f36f8d9ad943f2e2c336",
+    ".gpstudio/deploy/smoke-test.sh": "335cb0d3ff1d2e877969ec7fa85c70b97108c49519200c4a34dd2e916110ab7a",
+    ".gpstudio/gcp-permissions.md": "4a90a446bac3d4e414737fdaa57492e0c3019821df47e961d331dd9c1046fbb2",
+    ".gpstudio/policy.yaml": "ccd19ee1b49c72d430b8e53a0cb8b30233d914c72796712585070d2534379e5f",
+    ".jenkins/gpstudio.Jenkinsfile": "a155022095f6a80acdefd531a4f0ac7c0f036de21be1441cbee49cba724941ab",
+    "Dockerfile": "670667cfc6f087801ebc42b20290576a2150648fd2ccdc2f7d615a8a78bcd26e"
   },
   "generator": "GP Studio",
   "modules": {
     "ci": "jenkins@0.9.1",
     "cloud": "gcp@0.1.1",
-    "deploy": "cloud-run@0.2.0",
+    "deploy": "cloud-run@0.2.1",
     "language": "python-poetry@0.2.1",
     "registry": "artifact-registry@0.1.0"
   },
-  "template_set": "0.41.11"
+  "template_set": "0.41.12"
 }

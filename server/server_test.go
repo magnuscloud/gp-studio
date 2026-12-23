@@ -95,8 +95,8 @@ func TestTokenRequired(t *testing.T) {
 	if len(info.Available) == 0 || len(info.Available[0].Modules) == 0 {
 		t.Fatalf("info should list the catalog's modules, got %+v", info.Available)
 	}
-	if len(info.Features) == 0 || len(info.Tips) == 0 || len(info.Steps) == 0 || len(info.ComingNext) == 0 {
-		t.Fatal("info should list the catalog's feature cards, tips, steps and roadmap")
+	if len(info.Features) == 0 || len(info.Tips) == 0 || len(info.Steps) == 0 || len(info.Flows) != 4 || len(info.ComingNext) == 0 {
+		t.Fatal("info should list the catalog's feature cards, tips, steps, module flows and roadmap")
 	}
 	if info.Controls == nil || len(info.Controls.Controls) < 30 || len(info.Controls.Categories) == 0 || info.Controls.Levels[3] == "" {
 		t.Fatalf("info should carry the assess control catalogue for Settings, got %+v", info.Controls)

@@ -1,0 +1,102 @@
+# "How it works" on each module page of the UI: the module's flow as steps in
+# order, and under it a second track with what happens next. Text only; it
+# must say what the engine does today (docs/design/assess.md, migrate.md).
+#
+# where: who acts in a step, so the page can draw the boundaries:
+#   repo  files in the person's repository (read or written)
+#   tool  GP Studio, on this machine
+#   you   the person decides or does something
+#   ci    the person's CI system
+# steps: title and short show on the box; text is the detail.
+# ordered: false draws a track as separate outcomes, without arrows.
+flows:
+  - module: generate
+    title: How Generate works
+    reads: "Your answers, and a `gpstudio.yaml` if the folder has one"
+    writes: "Pipeline files, a `Dockerfile` where needed and setup notes, only after you approve"
+    never: "Creates infrastructure, logs in to a cloud, or asks for a secret"
+    steps:
+      - { where: you, title: Choose, short: "A starter or a blank pipeline", text: "Open a starter template with example values, or start blank with the secure defaults. Copying one of your own pipelines works too." }
+      - { where: you, title: Answer, short: "CI, language, cloud, target, gates", text: "One form section at a time. The questions come from the chosen modules, so you only see what applies to them." }
+      - { where: tool, title: Check and plan, short: "Settings become a pipeline plan", text: "The settings are checked, then the CI, language, cloud, registry and deploy modules are combined into one plan of jobs, gates, permissions and cloud identities." }
+      - { where: tool, title: Draw, short: "Architecture before any file", text: "The plan is shown as a diagram: which job runs when, which tools it uses, and which jobs may log in to the cloud. You can save it for draw.io." }
+      - { where: you, title: Review, short: "Every file, with its diff", text: "Read each generated file. Files you edited by hand since the last run are marked, and kept unless you choose to overwrite them." }
+      - { where: repo, title: Write, short: "Files and a lock file", text: "The approved files are written to the output folder shown at the top, with `.gpstudio/lock`, which records versions and hashes. `gpstudio validate` and `gpstudio upgrade` use it later." }
+      - { where: ci, title: Run, short: "Follow NEXT_STEPS, open a pull request", text: "Copy the files into your service's repository if they are not there yet, set the CI variables listed in `.gpstudio/NEXT_STEPS.md`, and open a pull request. Your CI system runs the pipeline." }
+    after:
+      title: The pipeline it writes
+      note: "With a deploy target and signing on. Without a deploy target the pipeline ends after publishing."
+      steps:
+        - { where: ci, title: Build and test, short: "Every pull request and push", text: "Builds the code and runs the unit tests. No cloud login." }
+        - { where: ci, title: Scan the code, short: "Secrets, SAST, dependencies, IaC", text: "Gitleaks, Semgrep, Trivy and Checkov run beside the build, each with its own gate. No cloud login." }
+        - { where: ci, title: Package and scan, short: "Image or zip, scan, SBOM", text: "Builds the image or package once, scans it and lists its contents in an SBOM. A pull request stops here." }
+        - { where: ci, title: First environment, short: "After merge: push, deploy, smoke test", text: "On the default branch only: the candidate is pushed, deployed to the first environment (DEV by default) and tested there." }
+        - { where: ci, title: Promote and sign, short: "Same bytes, now a release", text: "What passed is copied to the release location without a rebuild, then signed with your cloud key, with the SBOM attached." }
+        - { where: ci, title: Later environments, short: "Approve, verify, deploy", text: "CD goes through the other environments in order (INT, then PROD by default). Each one waits for approval, verifies the signature, deploys the same release and tests it. Rolling back is deploying an earlier release." }
+
+  - module: assess
+    title: How Assess works
+    reads: "Pipeline files, local files they include, Dockerfiles and build files"
+    writes: "Nothing in your repository; a report only if you download one"
+    never: "Runs the pipeline, calls your CI system or a cloud, or sends anything out"
+    steps:
+      - { where: you, title: Pick a pipeline, short: "Your repository or a sample", text: "Add a repository by its folder, open a pipeline GP Studio generated, or try a sample." }
+      - { where: repo, title: Read, short: "Pipeline and related files", text: "Finds GitHub Actions, GitLab CI, Azure Pipelines and Jenkins files, and follows templates and scripts kept in the same repository. Read-only." }
+      - { where: tool, title: Understand, short: "Jobs, triggers, tools, logins", text: "Every CI system is turned into the same model: jobs, order, permissions and steps. Scanners, signing, pushes and deploys are recognised, including other vendors' tools." }
+      - { where: tool, title: Check, short: "Each golden path control", text: "Each control gets pass, partial, fail, unknown or not applicable. Another vendor's scanner counts as much as GP Studio's own choice." }
+      - { where: tool, title: Score, short: "Level, score and coverage", text: "The score weighs each control by severity. Coverage says how much could be read, so a hidden pipeline cannot look good." }
+      - { where: you, title: Read the report, short: "Every gap with file and line", text: "Gaps are listed with the file, the line, why it matters and what closes it. Download it as HTML, Markdown, SARIF or JSON." }
+      - { where: you, title: Decide, short: "Fix, adopt or move", text: "Go on to Modernize to fix the gaps in place, Generate to adopt the golden path, or Migrate to change CI system." }
+    after:
+      title: How the level is decided
+      note: "A level needs all its controls and those of the levels before it. Settings that only exist in your CI system are listed for you to confirm by hand."
+      steps:
+        - { where: tool, title: Baseline, short: "Level 1: the basics", text: "Least-privilege tokens, pinned actions, no stored cloud keys, no script injection, and secret, code and dependency scans that can fail the build." }
+        - { where: tool, title: Hardened, short: "Level 2: release controls", text: "Also scans the image, makes an SBOM, signs the release, and never deploys from a pull request." }
+        - { where: tool, title: Golden path, short: "Level 3: deploy and promotion", text: "Also verifies the signature before each deploy, builds once and promotes the same release through ordered environments, with approvals and smoke tests." }
+
+  - module: modernize
+    title: How Modernize works
+    reads: "The same files as Assess"
+    writes: "Edits to your own pipeline files and Dockerfiles, only after you approve"
+    never: "Changes your CI system, commits, pushes, or edits files GP Studio generated"
+    steps:
+      - { where: you, title: Pick a pipeline, short: "Your repository or a sample", text: "Use a repository you added or a sample. A sample is a copy, and Reset puts it back." }
+      - { where: tool, title: Assess, short: "Find the gaps first", text: "Runs the same checks as the Assess page, so each fix answers a gap with a file and a line." }
+      - { where: tool, title: Work out fixes, short: "Small edits, layout kept", text: "Pins versions, limits permissions, restores weak gates, adds missing scans and swaps stored cloud keys for short-lived logins where that is safe. Pins come with the tool, so nothing is downloaded." }
+      - { where: you, title: Choose, short: "All fixes or some", text: "Untick any fix you do not want. The change set is worked out again for the rest." }
+      - { where: you, title: Review, short: "The diff of every file", text: "Each file shows its diff, the gaps it closes, and notes on what to set up before you merge. You can download it as a patch." }
+      - { where: repo, title: Write, short: "Refused if a file changed", text: "Each file is compared with what you reviewed, and nothing is written if one changed. Repositories you added are read-only here: apply with the command shown on the page." }
+      - { where: ci, title: Run, short: "Your pull request, your CI", text: "Look at `git diff`, do the setup in the notes, and open a pull request. Then assess again to see the new score." }
+    after:
+      title: Where each gap goes
+      note: "Modernize only changes what it can change safely. Everything else is listed, never dropped."
+      ordered: false
+      steps:
+        - { where: repo, title: Fixed in place, short: "An edit in your file", text: "For example pins, permissions, gates, missing scans, deploys kept off pull requests, and Dependabot or Renovate." }
+        - { where: you, title: Needs Generate, short: "The structure is missing", text: "For example promoting one build through the environments, or a deploy role per environment. The page offers to open Generate with the settings read from your pipeline." }
+        - { where: you, title: Needs a person, short: "A hint instead of an edit", text: "For example signing and SBOM steps, settings in the CI system, other teams' templates, and anything that could change what your pipeline does." }
+
+  - module: migrate
+    title: How Migrate works
+    reads: "Your current pipeline, on any of the four CI systems"
+    writes: "The new pipeline and `.gpstudio/MIGRATION.md`, only after you approve"
+    never: "Deletes your old pipeline, or copies secret values"
+    steps:
+      - { where: you, title: Pick and choose, short: "A pipeline and its new CI system", text: "Any of GitHub Actions, GitLab CI, Azure DevOps Pipelines and Jenkins to any other." }
+      - { where: repo, title: Read, short: "The old pipeline", text: "Uses the same readers as Assess, so it shows how much of the old pipeline could be understood." }
+      - { where: tool, title: Take settings, short: "Language, registry, target", text: "Finds the language, registry, deploy target and environments, in order. You can open them in Generate and change them first." }
+      - { where: tool, title: Generate, short: "Golden path, not a line copy", text: "Builds the new pipeline with the Generate engine, so it comes with the scans, signing and promotion your settings allow." }
+      - { where: tool, title: Compare, short: "Score before and after, job by job", text: "Assesses the new pipeline in a scratch folder and matches every old job with the new jobs that do its work." }
+      - { where: you, title: Review, short: "Plan, files and manual work", text: "See what each job becomes, which variables to create, what needs a person, and the diff of every file." }
+      - { where: repo, title: Write, short: "Next to the old files", text: "Writes the new pipeline and `MIGRATION.md`, a checklist for the move. Repositories you added are read-only here: apply with the command shown on the page." }
+      - { where: ci, title: Switch over, short: "Set up, run, then retire the old", text: "Create the variables on the new CI system and run the new pipeline. Remove the old files yourself once it is green." }
+    after:
+      title: Where each old job goes
+      note: "Every old job gets one of these in the plan, and custom steps are listed with file and line."
+      ordered: false
+      steps:
+        - { where: tool, title: Mapped, short: "Fully covered", text: "Everything the job does is in the new pipeline." }
+        - { where: you, title: Partial, short: "Covered, with extras to carry over", text: "The main work is covered. Custom steps are listed for you to add." }
+        - { where: you, title: Manual, short: "Yours to carry over", text: "The job does something GP Studio does not model, for example a deploy to an unsupported target." }
+        - { where: tool, title: Dropped, short: "No longer needed", text: "Only setup, such as checkout or logins, which the new pipeline does its own way." }

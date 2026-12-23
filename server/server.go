@@ -264,6 +264,7 @@ type infoResponse struct {
 	Features    []engine.FeatureCard      `json:"features"`    // what pipelines get, for the start page
 	Tips        []engine.Tip              `json:"tips"`        // usage tips, for the start page
 	Steps       []engine.Tip              `json:"steps"`       // "How it works", for the start page
+	Flows       []engine.ModuleFlow       `json:"flows"`       // how each module works, for its page
 	ComingNext  []engine.RoadmapItem      `json:"coming_next"` // roadmap still to come, for the start page
 	Samples     []engine.Sample           `json:"samples"`     // starter samples, for the start page
 	// Runs are the generated pipelines run end to end, for the Supported page.
@@ -302,6 +303,11 @@ func (s *Server) info(w http.ResponseWriter, _ *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	flows, err := s.cat.Flows()
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	next, err := s.cat.ComingNext()
 	if err != nil {
 		writeErr(w, http.StatusInternalServerError, err.Error())
@@ -323,7 +329,7 @@ func (s *Server) info(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, infoResponse{
-		Name: brand.Name, Tagline: brand.Tagline, Version: brand.Version, Commit: brand.Commit, Updates: s.updater != nil, TemplateSet: s.cat.TemplateSet, Detection: d, PerProject: s.perProject, Available: available, Features: features, Tips: tips, Steps: steps, ComingNext: next, Samples: samples, Runs: runs, Controls: controls,
+		Name: brand.Name, Tagline: brand.Tagline, Version: brand.Version, Commit: brand.Commit, Updates: s.updater != nil, TemplateSet: s.cat.TemplateSet, Detection: d, PerProject: s.perProject, Available: available, Features: features, Tips: tips, Steps: steps, Flows: flows, ComingNext: next, Samples: samples, Runs: runs, Controls: controls,
 		Privacy: "Runs only on this computer. No telemetry; no repository content or credentials leave this machine.",
 	})
 }

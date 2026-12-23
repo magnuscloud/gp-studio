@@ -507,3 +507,36 @@ section.starters { border: 0; padding: 0; background: none; }
 .verified-table td, .verified-table tbody th { padding: 8px 12px; vertical-align: middle; }
 .verified-table td:last-child .vb-pop { left: auto; right: 0; }
 .route-badge { margin: 0 0 12px; }
+
+/* How a module works, at the top of its page (Flow.tsx) */
+.flow { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px 12px; margin-bottom: 14px; background: #fafbfc; }
+.flow-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+.flow-head h3 { margin: 0; } .flow-head button { margin-left: auto; }
+.flow h4 { margin: 18px 0 2px; } .flow h4 + p { margin: 0 0 8px; }
+.flow-track { display: flex; gap: 16px; }
+.flow-zone { flex: 1 1 0; min-width: 0; position: relative; border: 1px dashed #b9c1cc; border-radius: 8px; padding: 4px 6px 6px; display: flex; flex-direction: column; }
+.flow-where { font-size: 11px; font-weight: 700; padding: 0 2px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flow-boxes { display: flex; gap: 16px; flex: 1; }
+.flow-box { flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; text-align: left; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font-size: 13px; line-height: 1.3; }
+button.flow-box:hover { border-color: currentColor; }
+.flow-box.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.flow-n { display: inline-block; min-width: 16px; color: var(--muted); }
+.flow-short { font-size: 12px; color: var(--muted); }
+.flow-text { font-size: 12.5px; line-height: 1.4; margin-top: 4px; }
+/* Arrows between boxes, across the zone borders too. */
+.flow-track.ordered .flow-box:not(:last-child)::after, .flow-track.ordered .flow-zone:not(:last-child)::after { content: "→"; position: absolute; right: -15px; width: 14px; top: 50%; transform: translateY(-50%); text-align: center; color: var(--muted); font-weight: 700; line-height: 1; }
+.flow-track.ordered .flow-zone:not(:last-child)::after { right: -16px; }
+.fz-you { background: #fff7e6; } .fz-you > .flow-where { color: #8a5300; }
+.fz-tool { background: #e8f5ef; } .fz-tool > .flow-where { color: #0a4f39; }
+.fz-repo { background: #eef1f5; } .fz-repo > .flow-where { color: #3b4656; }
+.fz-ci { background: var(--cloud); } .fz-ci > .flow-where { color: #1e40af; }
+.flow-text code { overflow-wrap: anywhere; }
+.flow-detail { margin: 10px 0 0; line-height: 1.45; max-width: 900px; }
+.flow-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0 0; }
+.flow-facts > div { border-top: 1px solid var(--line); padding-top: 8px; }
+.flow-facts dt { font-weight: 700; font-size: 13px; } .flow-facts dd { margin: 2px 0 0; font-size: 13px; line-height: 1.4; }
+@media (max-width: 1000px) {
+  .flow-track, .flow-boxes { flex-direction: column; }
+  .flow-track.ordered .flow-box:not(:last-child)::after, .flow-track.ordered .flow-zone:not(:last-child)::after { content: "↓"; top: auto; bottom: -15px; right: auto; left: 50%; transform: none; }
+  .flow-facts { grid-template-columns: 1fr; }
+}

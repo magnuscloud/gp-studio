@@ -623,6 +623,7 @@ export default function App() {
               ready={routed}
               samples={info?.samples ?? []}
               runs={info?.runs ?? []}
+              flows={info?.flows ?? []}
               controls={info?.controls?.controls.length ?? 0}
               available={info?.available ?? []}
               repos={repos}

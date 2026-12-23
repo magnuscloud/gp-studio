@@ -111,6 +111,9 @@ export interface Detection {
 export interface AvailableSection { section: string; title: string; modules: { id: string; title: string }[] }
 export interface FeatureCard { title: string; items: { text: string; tool?: string; version?: string }[] }
 export interface Tip { title: string; text: string }
+/** How a module works (flows.yaml): its steps, then what follows from them. */
+export interface FlowStep { where: "you" | "tool" | "repo" | "ci"; title: string; short: string; text: string }
+export interface ModuleFlow { module: string; title: string; reads: string; writes: string; never: string; steps: FlowStep[]; after: { title: string; note: string; ordered?: boolean; steps: FlowStep[] } }
 /** The Assess control catalogue, for Settings > Control catalogue. */
 export interface Control { id: string; title: string; category: string; severity: string; level: number; evidence?: string; why: string; golden: string; fix: { kind: string; text: string }; refs?: string[] }
 /** POST /api/assess: the gpstudio.assess/v1 report. */
@@ -146,7 +149,7 @@ export interface AssessOptions { profile?: string; exceptions?: string }
 export interface ControlsInfo { categories: { id: string; title: string }[]; controls: Control[]; weights: Record<string, number>; levels: Record<number, string> }
 /** A "Coming next" item; section is one of the Available sections (ci, language, cloud, registry, deploy). */
 export interface RoadmapItem { text: string; section: string }
-export interface Info { name: string; tagline?: string; version: string; commit?: string; updates?: boolean; template_set: string; detection: Detection; per_project?: boolean; privacy: string; available?: AvailableSection[]; features?: FeatureCard[]; tips?: Tip[]; steps?: Tip[]; coming_next?: RoadmapItem[]; samples?: Sample[]; runs?: VerificationRun[]; controls?: ControlsInfo }
+export interface Info { name: string; tagline?: string; version: string; commit?: string; updates?: boolean; template_set: string; detection: Detection; per_project?: boolean; privacy: string; available?: AvailableSection[]; features?: FeatureCard[]; tips?: Tip[]; steps?: Tip[]; flows?: ModuleFlow[]; coming_next?: RoadmapItem[]; samples?: Sample[]; runs?: VerificationRun[]; controls?: ControlsInfo }
 
 /** What a check for a newer GP Studio found (POST /api/update/check). */
 export interface UpdateStatus { latest: string; available: boolean; can_apply: boolean; reason?: string; url?: string; changes?: { id: string; date: string; text: string }[]; more?: number }

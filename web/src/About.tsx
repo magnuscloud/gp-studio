@@ -11,7 +11,7 @@ interface Props {
 }
 
 /** Renders catalog text: `backticks` as code, *asterisks* as emphasis. */
-function rich(text: string) {
+export function rich(text: string) {
   return text.split(/(`[^`]+`|\*[^*]+\*)/).map((part, i) => {
     if (part.length > 1 && part.startsWith("`") && part.endsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
     if (part.length > 1 && part.startsWith("*") && part.endsWith("*")) return <i key={i}>{part.slice(1, -1)}</i>;

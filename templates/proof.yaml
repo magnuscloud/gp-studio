@@ -395,150 +395,150 @@ proofs:
       - file: azure-devops-ci.webp
         caption: "The pipeline run: every stage passed"
   - id: github-actions-container-apps
-    template_set: 0.41.8
-    date: "2026-12-13"
+    template_set: 0.41.16
+    date: "2026-12-23"
     runs:
       - title: CI
-        number: "#40"
-        started: "2026-12-13T02:35:12Z"
-        seconds: 298
+        number: "#111"
+        started: "2026-12-23T13:45:22Z"
+        seconds: 309
         jobs:
-          - { name: "Build and test", seconds: 12 }
-          - { name: "Code security scans", seconds: 82 }
-          - { name: "Build and scan image", seconds: 64 }
-          - { name: "Push candidate", seconds: 34 }
-          - { name: "Deploy to DEV", seconds: 59 }
-          - { name: "Promote, sign and release", seconds: 45 }
+          - { name: "Build and test", seconds: 9 }
+          - { name: "Code security scans", seconds: 61 }
+          - { name: "Build and scan image", seconds: 42 }
+          - { name: "Push candidate", seconds: 62 }
+          - { name: "Deploy to GHACA-DEV", seconds: 67 }
+          - { name: "Promote, sign and release", seconds: 56 }
       - title: CD
-        number: "#17"
-        started: "2026-12-13T02:40:12Z"
-        seconds: 179
+        number: "#60"
+        started: "2026-12-23T14:10:05Z"
+        seconds: 260
         jobs:
-          - { name: "Release to deploy", seconds: 7 }
-          - { name: "Deploy to INT", seconds: 73 }
-          - { name: "Deploy to PROD", seconds: 86 }
+          - { name: "Release to deploy", seconds: 5 }
+          - { name: "Deploy to GHACA-INT", seconds: 96 }
+          - { name: "Deploy to GHACA-PROD", seconds: 93 }
     signature:
       kind: image
-      digest: "sha256:050466ef064797137ea463caac1e1c0cf4a4f00aa07cb2baf7b80b0d34e2d1ef"
+      digest: "sha256:fb3c809a4546a1a4c4b179357ba07dec1a3b41c908f3d898578679bce39c02cf"
       signed_with: "Azure Key Vault key"
       verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
-      - { env: DEV, answer: 200 }
-      - { env: INT, answer: 200 }
-      - { env: PROD, answer: 200 }
+      - { env: GHACA-DEV, answer: 200 }
+      - { env: GHACA-INT, answer: 200 }
+      - { env: GHACA-PROD, answer: 200 }
     shots:
       - file: github-actions-container-apps-ci.webp
         caption: "The CI run: every job passed"
       - file: github-actions-container-apps-cd.webp
-        caption: "The deployment run: every environment passed"
-    missing:
-      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+        caption: "The deployment run: INT and PROD passed, each after an approval"
+      - file: github-actions-container-apps-app.webp
+        caption: "The app deployed to PROD"
   - id: github-actions-functions
-    template_set: 0.41.6
-    date: "2026-12-08"
+    template_set: 0.41.16
+    date: "2026-12-23"
     runs:
       - title: CI
-        number: "#35"
-        started: "2026-12-08T03:51:29Z"
-        seconds: 165
+        number: "#112"
+        started: "2026-12-23T14:04:44Z"
+        seconds: 192
         attempt: 2
         jobs:
-          - { name: "Build and test", seconds: 21 }
-          - { name: "Code security scans", seconds: 48 }
-          - { name: "Build package", seconds: 17 }
-          - { name: "Zip and scan package", seconds: 32 }
-          - { name: "Upload candidate", seconds: 24 }
-          - { name: "Deploy to AZ-DEV", seconds: 122 }
-          - { name: "Promote, sign and release", seconds: 32 }
+          - { name: "Code security scans", seconds: 46 }
+          - { name: "Build package", seconds: 11 }
+          - { name: "Upload candidate", seconds: 25 }
+          - { name: "Zip and scan package", seconds: 28 }
+          - { name: "Deploy to GHFN-DEV", seconds: 142 }
+          - { name: "Build and test", seconds: 6 }
+          - { name: "Promote, sign and release", seconds: 37 }
       - title: CD
-        number: "#16"
-        started: "2026-12-08T03:54:17Z"
-        seconds: 302
+        number: "#62"
+        started: "2026-12-23T14:12:05Z"
+        seconds: 377
         jobs:
-          - { name: "Release to deploy", seconds: 8 }
-          - { name: "Deploy to AZ-INT", seconds: 162 }
-          - { name: "Deploy to AZ-PROD", seconds: 121 }
+          - { name: "Release to deploy", seconds: 7 }
+          - { name: "Deploy to GHFN-INT", seconds: 143 }
+          - { name: "Deploy to GHFN-PROD", seconds: 145 }
     signature:
       kind: package
-      digest: "sha256:f8f51461d8b3d93b459f8f29db1b6ebbd158a679e0cebac8db07250168b4414f"
-      signed_with: "Keyless Cosign (GitHub OIDC identity)"
+      digest: "sha256:89aa310ee99d55b7aed4e59cb54dbaae8d76016efcd0a7bfb35a6b9657ef6520"
+      signed_with: "Azure Key Vault key"
       verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
-      - { env: AZ-DEV, answer: 200 }
-      - { env: AZ-INT, answer: 200 }
-      - { env: AZ-PROD, answer: 200 }
+      - { env: GHFN-DEV, answer: 200 }
+      - { env: GHFN-INT, answer: 200 }
+      - { env: GHFN-PROD, answer: 200 }
     shots:
       - file: github-actions-functions-ci.webp
         caption: "The CI run: every job passed"
       - file: github-actions-functions-cd.webp
-        caption: "The deployment run: every environment passed"
-    missing:
-      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+        caption: "The deployment run: INT and PROD passed, each after an approval"
+      - file: github-actions-functions-app.webp
+        caption: "The app deployed to PROD"
   - id: gitlab-ci-container-apps
-    template_set: 0.41.8
-    date: "2026-12-08"
+    template_set: 0.41.16
+    date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#3167631273"
-        started: "2026-12-08T04:23:53Z"
+        number: "#3239224505"
+        started: "2026-12-23T14:08:04Z"
         seconds: 655
         jobs:
-          - { name: "build", seconds: 26 }
-          - { name: "code-scan", seconds: 82 }
-          - { name: "build-image", seconds: 59 }
-          - { name: "push-candidate", seconds: 49 }
-          - { name: "deploy-az-dev", seconds: 113 }
-          - { name: "promote", seconds: 56 }
+          - { name: "build", seconds: 28 }
+          - { name: "code-scan", seconds: 88 }
+          - { name: "build-image", seconds: 71 }
+          - { name: "push-candidate", seconds: 61 }
+          - { name: "deploy-glaca-dev", seconds: 90 }
+          - { name: "promote", seconds: 82 }
           - { name: "release", seconds: 24 }
-          - { name: "deploy-az-int", seconds: 145 }
-          - { name: "deploy-az-prod", seconds: 127 }
+          - { name: "deploy-glaca-int", seconds: 112 }
+          - { name: "deploy-glaca-prod", seconds: 126 }
     signature:
       kind: image
-      digest: "sha256:9032853ea339a9c19474b2398f6d170cb1f81d301efe0dea53b0b5dbfcda0a48"
-      signed_with: "Keyless Cosign (GitLab OIDC identity)"
+      digest: "sha256:b4c9d20f4b1f1bce70a9f4e83b05f5cb6b46db271226e80f61023e922111966f"
+      signed_with: "Azure Key Vault key"
       verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
-      - { env: AZ-DEV, answer: 200 }
-      - { env: AZ-INT, answer: 200 }
-      - { env: AZ-PROD, answer: 200 }
+      - { env: GLACA-DEV, answer: 200 }
+      - { env: GLACA-INT, answer: 200 }
+      - { env: GLACA-PROD, answer: 200 }
     shots:
-      - file: gitlab-ci-container-apps.webp
-        caption: "The pipeline: every job passed"
+      - file: gitlab-ci-container-apps-app.webp
+        caption: "The app deployed to PROD"
     missing:
-      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+      - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: gitlab-ci-functions
-    template_set: 0.41.8
-    date: "2026-12-08"
+    template_set: 0.41.16
+    date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#3168158215"
-        started: "2026-12-08T07:42:55Z"
-        seconds: 761
+        number: "#3239225652"
+        started: "2026-12-23T14:08:16Z"
+        seconds: 826
         jobs:
-          - { name: "build", seconds: 13 }
-          - { name: "code-scan", seconds: 91 }
-          - { name: "package", seconds: 25 }
-          - { name: "package-scan", seconds: 61 }
-          - { name: "upload-candidate", seconds: 51 }
-          - { name: "deploy-fn-dev", seconds: 163 }
-          - { name: "promote", seconds: 59 }
+          - { name: "build", seconds: 16 }
+          - { name: "code-scan", seconds: 87 }
+          - { name: "package", seconds: 26 }
+          - { name: "package-scan", seconds: 50 }
+          - { name: "upload-candidate", seconds: 45 }
+          - { name: "deploy-glfn-dev", seconds: 171 }
+          - { name: "promote", seconds: 66 }
           - { name: "release", seconds: 29 }
-          - { name: "deploy-fn-int", seconds: 152 }
-          - { name: "deploy-fn-prod", seconds: 156 }
+          - { name: "deploy-glfn-int", seconds: 194 }
+          - { name: "deploy-glfn-prod", seconds: 185 }
     signature:
       kind: package
-      digest: "sha256:3ff0a9eda9951011e3a618b85bbe57bec672de2bf330018a955ce865092efbaf"
-      signed_with: "Keyless Cosign (GitLab OIDC identity)"
+      digest: "sha256:48c7fa2d2299dc348dd561e83704c0767e12a50830fa0876d0e4ee27cb057b66"
+      signed_with: "Azure Key Vault key"
       verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
-      - { env: FN-DEV, answer: 200 }
-      - { env: FN-INT, answer: 200 }
-      - { env: FN-PROD, answer: 200 }
+      - { env: GLFN-DEV, answer: 200 }
+      - { env: GLFN-INT, answer: 200 }
+      - { env: GLFN-PROD, answer: 200 }
     shots:
-      - file: gitlab-ci-functions.webp
-        caption: "The pipeline: every job passed"
+      - file: gitlab-ci-functions-app.webp
+        caption: "The app deployed to PROD"
     missing:
-      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+      - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: azure-devops-container-apps
     template_set: 0.41.8
     date: "2026-12-13"
@@ -1357,209 +1357,220 @@ proofs:
       - file: azure-devops-mig-app.webp
         caption: "The app deployed to INT, answering its health check"
   - id: github-actions-app-service
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: CI
-        number: "#94"
-        started: "2026-12-23T08:41:34Z"
-        seconds: 355
+        number: "#109"
+        started: "2026-12-23T13:45:16Z"
+        seconds: 352
         jobs:
-          - { name: "Code security scans", seconds: 42 }
-          - { name: "Build and test", seconds: 7 }
-          - { name: "Build and scan image", seconds: 48 }
-          - { name: "Push candidate", seconds: 57 }
-          - { name: "Deploy to GHAPPSVC-DEV", seconds: 137 }
-          - { name: "Promote, sign and release", seconds: 55 }
+          - { name: "Build and test", seconds: 8 }
+          - { name: "Code security scans", seconds: 54 }
+          - { name: "Build and scan image", seconds: 43 }
+          - { name: "Push candidate", seconds: 64 }
+          - { name: "Deploy to GHAPPSVC-DEV", seconds: 117 }
+          - { name: "Promote, sign and release", seconds: 57 }
       - title: CD
-        number: "#48"
-        started: "2026-12-23T08:48:21Z"
-        seconds: 576
+        number: "#59"
+        started: "2026-12-23T14:09:59Z"
+        seconds: 385
         jobs:
-          - { name: "Release to deploy", seconds: 2 }
-          - { name: "Deploy to GHAPPSVC-INT", seconds: 153 }
+          - { name: "Release to deploy", seconds: 4 }
+          - { name: "Deploy to GHAPPSVC-INT", seconds: 141 }
+          - { name: "Deploy to GHAPPSVC-PROD", seconds: 151 }
     signature:
       kind: image
-      digest: "sha256:4a3e9b6913ad7f1a087a5b37e6a3746ac395d4c2dea2c40492634932c5b5d042"
+      digest: "sha256:97e26e2cd83f5d8291e2a1f0c29f10b606e9da29877213b8b9efee6b6ad09256"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: GHAPPSVC-DEV, answer: 200 }
       - { env: GHAPPSVC-INT, answer: 200 }
+      - { env: GHAPPSVC-PROD, answer: 200 }
     shots:
       - file: github-actions-app-service-ci.webp
         caption: "The CI run: every job passed"
       - file: github-actions-app-service-cd.webp
-        caption: "The deployment run after the approval: INT passed"
+        caption: "The deployment run: INT and PROD passed, each after an approval"
       - file: github-actions-app-service-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
   - id: github-actions-app-service-zip
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: CI
-        number: "#95"
-        started: "2026-12-23T08:47:33Z"
-        seconds: 323
+        number: "#110"
+        started: "2026-12-23T13:45:19Z"
+        seconds: 331
         jobs:
-          - { name: "Build and test", seconds: 10 }
-          - { name: "Code security scans", seconds: 57 }
-          - { name: "Build package", seconds: 12 }
-          - { name: "Zip and scan package", seconds: 43 }
-          - { name: "Upload candidate", seconds: 26 }
-          - { name: "Deploy to GHZIP-DEV", seconds: 146 }
-          - { name: "Promote, sign and release", seconds: 34 }
+          - { name: "Build and test", seconds: 5 }
+          - { name: "Code security scans", seconds: 54 }
+          - { name: "Build package", seconds: 9 }
+          - { name: "Zip and scan package", seconds: 34 }
+          - { name: "Upload candidate", seconds: 23 }
+          - { name: "Deploy to GHZIP-DEV", seconds: 157 }
+          - { name: "Promote, sign and release", seconds: 43 }
       - title: CD
-        number: "#49"
-        started: "2026-12-23T08:55:21Z"
-        seconds: 295
+        number: "#61"
+        started: "2026-12-23T14:10:12Z"
+        seconds: 402
         jobs:
-          - { name: "Release to deploy", seconds: 4 }
-          - { name: "Deploy to GHZIP-INT", seconds: 274 }
+          - { name: "Release to deploy", seconds: 3 }
+          - { name: "Deploy to GHZIP-INT", seconds: 150 }
+          - { name: "Deploy to GHZIP-PROD", seconds: 181 }
     signature:
       kind: package
-      digest: "sha256:a66988d4f7bd85a84ee965f457f86692e150f61e486b998199328aa4141279ff"
+      digest: "sha256:dbcb0751a343677a0803450f522e0dc78c8a50b342cf30aad5a1b110bcaaffd8"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: GHZIP-DEV, answer: 200 }
       - { env: GHZIP-INT, answer: 200 }
+      - { env: GHZIP-PROD, answer: 200 }
     shots:
       - file: github-actions-app-service-zip-ci.webp
         caption: "The CI run: every job passed"
       - file: github-actions-app-service-zip-cd.webp
-        caption: "The deployment run after the approval: INT passed"
+        caption: "The deployment run: INT and PROD passed, each after an approval"
       - file: github-actions-app-service-zip-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
   - id: github-actions-aks-argocd
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: CI
-        number: "#97"
-        started: "2026-12-23T09:14:37Z"
-        seconds: 265
+        number: "#116"
+        started: "2026-12-23T14:38:16Z"
+        seconds: 241
         jobs:
-          - { name: "Code security scans", seconds: 47 }
+          - { name: "Code security scans", seconds: 50 }
           - { name: "Build and test", seconds: 7 }
-          - { name: "Build and scan image", seconds: 57 }
-          - { name: "Push candidate", seconds: 55 }
-          - { name: "Deploy to GHAKS-DEV", seconds: 26 }
-          - { name: "Promote, sign and release", seconds: 61 }
+          - { name: "Build and scan image", seconds: 44 }
+          - { name: "Push candidate", seconds: 63 }
+          - { name: "Deploy to GHAKS-DEV", seconds: 9 }
+          - { name: "Promote, sign and release", seconds: 53 }
       - title: CD
-        number: "#50"
-        started: "2026-12-23T09:22:13Z"
-        seconds: 253
+        number: "#65"
+        started: "2026-12-23T14:43:27Z"
+        seconds: 292
         jobs:
-          - { name: "Release to deploy", seconds: 4 }
-          - { name: "Deploy to GHAKS-INT", seconds: 109 }
+          - { name: "Release to deploy", seconds: 6 }
+          - { name: "Deploy to GHAKS-INT", seconds: 117 }
+          - { name: "Deploy to GHAKS-PROD", seconds: 86 }
     signature:
       kind: image
-      digest: "sha256:4e42b752425c6980c577c6ea82554018b7f16f96b329fa2ae4f2baaba21248c7"
+      digest: "sha256:b8d9c30ec6fa94de29af3dc255682eb7126e419941b00a0ab258a3592abd9b9a"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: GHAKS-DEV, answer: 200 }
       - { env: GHAKS-INT, answer: 200 }
+      - { env: GHAKS-PROD, answer: 200 }
     shots:
       - file: github-actions-aks-argocd-ci.webp
         caption: "The CI run: every job passed"
       - file: github-actions-aks-argocd-cd.webp
-        caption: "The deployment run after the approval: INT passed"
+        caption: "The deployment run: INT and PROD passed, each after an approval"
       - file: github-actions-aks-argocd-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
   - id: gitlab-ci-app-service
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#3237832494"
-        started: "2026-12-23T08:41:37Z"
-        seconds: 696
+        number: "#3239225211"
+        started: "2026-12-23T14:08:12Z"
+        seconds: 863
         jobs:
-          - { name: "build", seconds: 24 }
-          - { name: "code-scan", seconds: 86 }
-          - { name: "build-image", seconds: 64 }
-          - { name: "push-candidate", seconds: 75 }
-          - { name: "deploy-glappsvc-dev", seconds: 170 }
-          - { name: "promote", seconds: 81 }
-          - { name: "release", seconds: 30 }
-          - { name: "deploy-glappsvc-int", seconds: 191 }
+          - { name: "build", seconds: 25 }
+          - { name: "code-scan", seconds: 89 }
+          - { name: "build-image", seconds: 71 }
+          - { name: "push-candidate", seconds: 73 }
+          - { name: "deploy-glappsvc-dev", seconds: 140 }
+          - { name: "promote", seconds: 87 }
+          - { name: "release", seconds: 25 }
+          - { name: "deploy-glappsvc-int", seconds: 176 }
+          - { name: "deploy-glappsvc-prod", seconds: 204 }
     signature:
       kind: image
-      digest: "sha256:7edd22b85bb7faf7e893c1dab39af584e5c3235b3c78894a2dc048a12f197b43"
+      digest: "sha256:30b55e42d7b525c761deb159ab30f68938be508666b1c4804ef6c44f9d3ec21d"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: GLAPPSVC-DEV, answer: 200 }
       - { env: GLAPPSVC-INT, answer: 200 }
+      - { env: GLAPPSVC-PROD, answer: 200 }
     shots:
       - file: gitlab-ci-app-service-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
     missing:
       - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: gitlab-ci-app-service-zip
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#3237853911"
-        started: "2026-12-23T08:47:39Z"
-        seconds: 759
+        number: "#3239289446"
+        started: "2026-12-23T14:22:29Z"
+        seconds: 870
         jobs:
-          - { name: "build", seconds: 28 }
-          - { name: "code-scan", seconds: 90 }
-          - { name: "package", seconds: 24 }
-          - { name: "package-scan", seconds: 58 }
-          - { name: "upload-candidate", seconds: 56 }
-          - { name: "deploy-glzip-dev", seconds: 275 }
-          - { name: "promote", seconds: 71 }
-          - { name: "release", seconds: 22 }
-          - { name: "deploy-glzip-int", seconds: 187 }
+          - { name: "build", seconds: 19 }
+          - { name: "code-scan", seconds: 83 }
+          - { name: "package", seconds: 23 }
+          - { name: "package-scan", seconds: 51 }
+          - { name: "upload-candidate", seconds: 55 }
+          - { name: "deploy-glzip-dev", seconds: 201 }
+          - { name: "promote", seconds: 69 }
+          - { name: "release", seconds: 30 }
+          - { name: "deploy-glzip-int", seconds: 173 }
+          - { name: "deploy-glzip-prod", seconds: 208 }
     signature:
       kind: package
-      digest: "sha256:22e4048d365c1dde690ac35835899e47a887446d7ec2c36bad2fb299b5fd61ed"
+      digest: "sha256:ee6286f4afff2d88ecf664561e7a1b2f64ee8c8da864e77dd215a4dc6ecac785"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: GLZIP-DEV, answer: 200 }
       - { env: GLZIP-INT, answer: 200 }
+      - { env: GLZIP-PROD, answer: 200 }
     shots:
       - file: gitlab-ci-app-service-zip-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
     missing:
       - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
   - id: gitlab-ci-aks-flux
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#3237965489"
-        started: "2026-12-23T09:14:40Z"
-        seconds: 552
+        number: "#3239224779"
+        started: "2026-12-23T14:08:08Z"
+        seconds: 861
         jobs:
-          - { name: "build", seconds: 15 }
-          - { name: "code-scan", seconds: 84 }
-          - { name: "build-image", seconds: 67 }
-          - { name: "push-candidate", seconds: 80 }
-          - { name: "deploy-glaks-dev", seconds: 136 }
-          - { name: "promote", seconds: 86 }
-          - { name: "release", seconds: 28 }
-          - { name: "deploy-glaks-int", seconds: 70 }
+          - { name: "build", seconds: 24 }
+          - { name: "code-scan", seconds: 86 }
+          - { name: "build-image", seconds: 62 }
+          - { name: "push-candidate", seconds: 72 }
+          - { name: "deploy-glaks-dev", seconds: 228 }
+          - { name: "promote", seconds: 106 }
+          - { name: "release", seconds: 19 }
+          - { name: "deploy-glaks-int", seconds: 74 }
+          - { name: "deploy-glaks-prod", seconds: 214 }
     signature:
       kind: image
-      digest: "sha256:df8343f7228533efdc24023b2330fdaee23a6ba97071dac857da136c9a1a26a7"
+      digest: "sha256:f1531d655daeaff8d1cba72b676ccb6d468f8d1875b6988c1a5b7c7573f93346"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: GLAKS-DEV, answer: 200 }
       - { env: GLAKS-INT, answer: 200 }
+      - { env: GLAKS-PROD, answer: 200 }
     shots:
       - file: gitlab-ci-aks-flux-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
     missing:
       - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
-      - "The first INT attempt failed: its smoke test ended before Flux had applied the release. The second attempt passed; generated pipelines now allow five minutes."
   - id: gitlab-ci-vmss
     template_set: 0.41.15
     date: "2026-12-23"
@@ -1685,236 +1696,250 @@ proofs:
       - "The run page is in a private project, so there is no screenshot of it. Its jobs and times are listed instead."
       - "The first INT attempt failed: its smoke test ended before Flux had applied the release. The second attempt passed; generated pipelines now allow five minutes."
   - id: jenkins-app-service
-    template_set: 0.41.15
-    date: "2026-12-23"
-    runs:
-      - title: Pipeline
-        number: "#1"
-        started: "2026-12-23T09:53:30Z"
-        seconds: 1223
-        jobs:
-          - { name: "Prepare", seconds: 1 }
-          - { name: "Build and test", seconds: 113 }
-          - { name: "Code security scans", seconds: 277 }
-          - { name: "Build and scan image", seconds: 120 }
-          - { name: "Push candidate", seconds: 95 }
-          - { name: "Deploy to JKAPPSVC-DEV", seconds: 130 }
-          - { name: "Promote, sign and release", seconds: 82 }
-          - { name: "Release to deploy", seconds: 9 }
-          - { name: "Deploy to JKAPPSVC-INT", seconds: 390 }
-    signature:
-      kind: image
-      digest: "sha256:cb9d1b73149e9e1d2e74b144f46642eb9527c3023b514decf3726d605380d615"
-      signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
-    deploys:
-      - { env: JKAPPSVC-DEV, answer: 200 }
-      - { env: JKAPPSVC-INT, answer: 200 }
-    shots:
-      - file: jenkins-app-service.webp
-        caption: "The pipeline run: every stage passed"
-      - file: jenkins-app-service-app.webp
-        caption: "The app deployed to INT"
-  - id: jenkins-app-service-zip
-    template_set: 0.41.15
-    date: "2026-12-23"
-    runs:
-      - title: Pipeline
-        number: "#1"
-        started: "2026-12-23T09:53:33Z"
-        seconds: 1045
-        jobs:
-          - { name: "Prepare", seconds: 1 }
-          - { name: "Build and test", seconds: 67 }
-          - { name: "Code security scans", seconds: 322 }
-          - { name: "Build package", seconds: 12 }
-          - { name: "Zip and scan package", seconds: 97 }
-          - { name: "Upload candidate", seconds: 93 }
-          - { name: "Deploy to JKZIP-DEV", seconds: 202 }
-          - { name: "Promote, sign and release", seconds: 27 }
-          - { name: "Release to deploy", seconds: 9 }
-          - { name: "Deploy to JKZIP-INT", seconds: 209 }
-    signature:
-      kind: package
-      digest: "sha256:69070b95c9dc2e44a4b8d609e5b50432e5310b3ea4dd241ec0eacee15a607aa8"
-      signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
-    deploys:
-      - { env: JKZIP-DEV, answer: 200 }
-      - { env: JKZIP-INT, answer: 200 }
-    shots:
-      - file: jenkins-app-service-zip.webp
-        caption: "The pipeline run: every stage passed"
-      - file: jenkins-app-service-zip-app.webp
-        caption: "The app deployed to INT"
-  - id: jenkins-aks-argocd
-    template_set: 0.41.15
-    date: "2026-12-23"
-    runs:
-      - title: Pipeline
-        number: "#1"
-        started: "2026-12-23T09:53:21Z"
-        seconds: 1080
-        jobs:
-          - { name: "Prepare", seconds: 2 }
-          - { name: "Build and test", seconds: 65 }
-          - { name: "Code security scans", seconds: 331 }
-          - { name: "Build and scan image", seconds: 196 }
-          - { name: "Push candidate", seconds: 34 }
-          - { name: "Deploy to JKAKS-DEV", seconds: 62 }
-          - { name: "Promote, sign and release", seconds: 45 }
-          - { name: "Release to deploy", seconds: 99 }
-          - { name: "Deploy to JKAKS-INT", seconds: 239 }
-    signature:
-      kind: image
-      digest: "sha256:a9d44487cf5c9539c6a5d043fcc211d14272647c8dad4bb849786363f02ef6f3"
-      signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
-    deploys:
-      - { env: JKAKS-DEV, answer: 200 }
-      - { env: JKAKS-INT, answer: 200 }
-    shots:
-      - file: jenkins-aks-argocd.webp
-        caption: "The pipeline run: every stage passed"
-      - file: jenkins-aks-argocd-app.webp
-        caption: "The app deployed to INT"
-  - id: jenkins-vmss
-    template_set: 0.41.15
-    date: "2026-12-23"
-    runs:
-      - title: Pipeline
-        number: "#1"
-        started: "2026-12-23T09:53:33Z"
-        seconds: 1528
-        jobs:
-          - { name: "Prepare", seconds: 1 }
-          - { name: "Build and test", seconds: 58 }
-          - { name: "Code security scans", seconds: 330 }
-          - { name: "Build package", seconds: 14 }
-          - { name: "Zip and scan package", seconds: 93 }
-          - { name: "Upload candidate", seconds: 98 }
-          - { name: "Bake image", seconds: 644 }
-          - { name: "Deploy to JKVMSS-DEV", seconds: 89 }
-          - { name: "Promote, sign and release", seconds: 28 }
-          - { name: "Release to deploy", seconds: 2 }
-          - { name: "Deploy to JKVMSS-INT", seconds: 168 }
-    signature:
-      kind: package
-      digest: "sha256:9b90190e6e7fdd8b2327b7580c8284cbea01f749052a676595733d67f7d818e5"
-      signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
-    deploys:
-      - { env: JKVMSS-DEV, answer: 200 }
-      - { env: JKVMSS-INT, answer: 200 }
-    shots:
-      - file: jenkins-vmss.webp
-        caption: "The pipeline run: every stage passed"
-      - file: jenkins-vmss-app.webp
-        caption: "The app deployed to INT"
-  - id: jenkins-container-apps
-    template_set: 0.41.15
-    date: "2026-12-23"
-    runs:
-      - title: Pipeline
-        number: "#1"
-        started: "2026-12-23T09:53:34Z"
-        seconds: 1294
-        jobs:
-          - { name: "Prepare", seconds: 1 }
-          - { name: "Build and test", seconds: 5 }
-          - { name: "Code security scans", seconds: 66 }
-          - { name: "Build and scan image", seconds: 12 }
-          - { name: "Push candidate", seconds: 22 }
-          - { name: "Deploy to JKACA-DEV", seconds: 102 }
-          - { name: "Promote, sign and release", seconds: 37 }
-          - { name: "Release to deploy", seconds: 97 }
-          - { name: "Deploy to JKACA-INT", seconds: 223 }
-    signature:
-      kind: image
-      digest: "sha256:5546bb3ec8dcdb45c6e96a6b7fddcc4b0c06f7873710c92cf5d59adf1ff2e158"
-      signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
-    deploys:
-      - { env: JKACA-DEV, answer: 200 }
-      - { env: JKACA-INT, answer: 200 }
-    shots:
-      - file: jenkins-container-apps.webp
-        caption: "The pipeline run: every stage passed"
-      - file: jenkins-container-apps-app.webp
-        caption: "The app deployed to INT"
-  - id: jenkins-functions
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: Pipeline
         number: "#2"
-        started: "2026-12-23T10:12:52Z"
-        seconds: 415
+        started: "2026-12-23T14:08:48Z"
+        seconds: 783
         jobs:
           - { name: "Prepare", seconds: 1 }
-          - { name: "Build and test", seconds: 7 }
-          - { name: "Code security scans", seconds: 14 }
-          - { name: "Build package", seconds: 4 }
-          - { name: "Zip and scan package", seconds: 4 }
+          - { name: "Build and test", seconds: 4 }
+          - { name: "Code security scans", seconds: 10 }
+          - { name: "Build and scan image", seconds: 24 }
+          - { name: "Push candidate", seconds: 20 }
+          - { name: "Deploy to JKAPPSVC-DEV", seconds: 137 }
+          - { name: "Promote, sign and release", seconds: 33 }
+          - { name: "Release to deploy", seconds: 152 }
+          - { name: "Deploy to JKAPPSVC-INT", seconds: 226 }
+          - { name: "Deploy to JKAPPSVC-PROD", seconds: 174 }
+    signature:
+      kind: image
+      digest: "sha256:515bd83c611e7813259a9d21a2c7ef494e23cc8120f8dbf986434e99f4474c42"
+      signed_with: "Azure Key Vault key"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: JKAPPSVC-DEV, answer: 200 }
+      - { env: JKAPPSVC-INT, answer: 200 }
+      - { env: JKAPPSVC-PROD, answer: 200 }
+    shots:
+      - file: jenkins-app-service.webp
+        caption: "The pipeline run: every stage passed"
+      - file: jenkins-app-service-app.webp
+        caption: "The app deployed to PROD"
+  - id: jenkins-app-service-zip
+    template_set: 0.41.16
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#2"
+        started: "2026-12-23T14:08:50Z"
+        seconds: 630
+        jobs:
+          - { name: "Prepare", seconds: 1 }
+          - { name: "Build and test", seconds: 5 }
+          - { name: "Code security scans", seconds: 11 }
+          - { name: "Build package", seconds: 10 }
+          - { name: "Zip and scan package", seconds: 6 }
           - { name: "Upload candidate", seconds: 9 }
-          - { name: "Deploy to JKFN-DEV", seconds: 110 }
-          - { name: "Promote, sign and release", seconds: 20 }
-          - { name: "Release to deploy", seconds: 2 }
-          - { name: "Deploy to JKFN-INT", seconds: 181 }
+          - { name: "Deploy to JKZIP-DEV", seconds: 139 }
+          - { name: "Promote, sign and release", seconds: 18 }
+          - { name: "Release to deploy", seconds: 4 }
+          - { name: "Deploy to JKZIP-INT", seconds: 174 }
+          - { name: "Deploy to JKZIP-PROD", seconds: 249 }
     signature:
       kind: package
-      digest: "sha256:c6b3d0a661ba69f654d700a806853d4abfcb8a8210664948a12a8c3432747f8a"
+      digest: "sha256:add7e23f8bb4f4fd04b169de0ba141648d75be3e061235788a9b5ebe7d52a63d"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: JKZIP-DEV, answer: 200 }
+      - { env: JKZIP-INT, answer: 200 }
+      - { env: JKZIP-PROD, answer: 200 }
+    shots:
+      - file: jenkins-app-service-zip.webp
+        caption: "The pipeline run: every stage passed"
+      - file: jenkins-app-service-zip-app.webp
+        caption: "The app deployed to PROD"
+  - id: jenkins-aks-argocd
+    template_set: 0.41.16
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#2"
+        started: "2026-12-23T14:08:55Z"
+        seconds: 803
+        jobs:
+          - { name: "Prepare", seconds: 2 }
+          - { name: "Build and test", seconds: 3 }
+          - { name: "Code security scans", seconds: 8 }
+          - { name: "Build and scan image", seconds: 9 }
+          - { name: "Push candidate", seconds: 20 }
+          - { name: "Deploy to JKAKS-DEV", seconds: 214 }
+          - { name: "Promote, sign and release", seconds: 35 }
+          - { name: "Release to deploy", seconds: 132 }
+          - { name: "Deploy to JKAKS-INT", seconds: 107 }
+          - { name: "Deploy to JKAKS-PROD", seconds: 103 }
+    signature:
+      kind: image
+      digest: "sha256:5ca3288e0c9a99d0f7b108cf9b23611de37722fd20af0043f7bb766ec63832e3"
+      signed_with: "Azure Key Vault key"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: JKAKS-DEV, answer: 200 }
+      - { env: JKAKS-INT, answer: 200 }
+      - { env: JKAKS-PROD, answer: 200 }
+    shots:
+      - file: jenkins-aks-argocd.webp
+        caption: "The pipeline run: every stage passed"
+      - file: jenkins-aks-argocd-app.webp
+        caption: "The app deployed to PROD"
+  - id: jenkins-vmss
+    template_set: 0.41.16
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#2"
+        started: "2026-12-23T14:08:55Z"
+        seconds: 1212
+        jobs:
+          - { name: "Prepare", seconds: 1 }
+          - { name: "Build and test", seconds: 3 }
+          - { name: "Code security scans", seconds: 7 }
+          - { name: "Build package", seconds: 4 }
+          - { name: "Zip and scan package", seconds: 4 }
+          - { name: "Upload candidate", seconds: 8 }
+          - { name: "Bake image", seconds: 630 }
+          - { name: "Deploy to JKVMSS-DEV", seconds: 104 }
+          - { name: "Promote, sign and release", seconds: 27 }
+          - { name: "Release to deploy", seconds: 2 }
+          - { name: "Deploy to JKVMSS-INT", seconds: 93 }
+          - { name: "Deploy to JKVMSS-PROD", seconds: 192 }
+    signature:
+      kind: package
+      digest: "sha256:be99daec366936ca1fdfb270f999592fdd81a5fdc6b95e24d45fac700f2bc1f1"
+      signed_with: "Azure Key Vault key"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: JKVMSS-DEV, answer: 200 }
+      - { env: JKVMSS-INT, answer: 200 }
+      - { env: JKVMSS-PROD, answer: 200 }
+    shots:
+      - file: jenkins-vmss.webp
+        caption: "The pipeline run: every stage passed"
+      - file: jenkins-vmss-app.webp
+        caption: "The app deployed to PROD"
+  - id: jenkins-container-apps
+    template_set: 0.41.16
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#2"
+        started: "2026-12-23T14:08:55Z"
+        seconds: 591
+        jobs:
+          - { name: "Prepare", seconds: 1 }
+          - { name: "Build and test", seconds: 4 }
+          - { name: "Code security scans", seconds: 13 }
+          - { name: "Build and scan image", seconds: 13 }
+          - { name: "Push candidate", seconds: 19 }
+          - { name: "Deploy to JKACA-DEV", seconds: 52 }
+          - { name: "Promote, sign and release", seconds: 30 }
+          - { name: "Release to deploy", seconds: 63 }
+          - { name: "Deploy to JKACA-INT", seconds: 220 }
+          - { name: "Deploy to JKACA-PROD", seconds: 174 }
+    signature:
+      kind: image
+      digest: "sha256:00fc06c5453a3f7f9283260e21d89f63682a33131b6c6b0395ffe4c9de6814d5"
+      signed_with: "Azure Key Vault key"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: JKACA-DEV, answer: 200 }
+      - { env: JKACA-INT, answer: 200 }
+      - { env: JKACA-PROD, answer: 200 }
+    shots:
+      - file: jenkins-container-apps.webp
+        caption: "The pipeline run: every stage passed"
+      - file: jenkins-container-apps-app.webp
+        caption: "The app deployed to PROD"
+  - id: jenkins-functions
+    template_set: 0.41.16
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#2"
+        started: "2026-12-23T14:08:55Z"
+        seconds: 516
+        jobs:
+          - { name: "Prepare", seconds: 1 }
+          - { name: "Build and test", seconds: 4 }
+          - { name: "Code security scans", seconds: 12 }
+          - { name: "Build package", seconds: 6 }
+          - { name: "Zip and scan package", seconds: 5 }
+          - { name: "Upload candidate", seconds: 9 }
+          - { name: "Deploy to JKFN-DEV", seconds: 110 }
+          - { name: "Promote, sign and release", seconds: 18 }
+          - { name: "Release to deploy", seconds: 30 }
+          - { name: "Deploy to JKFN-INT", seconds: 144 }
+          - { name: "Deploy to JKFN-PROD", seconds: 173 }
+    signature:
+      kind: package
+      digest: "sha256:3e39807328f1b2b5a7aaacfc20d16cbf5944d7f4d4abee4f5b14ed4e28282228"
+      signed_with: "Azure Key Vault key"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: JKFN-DEV, answer: 200 }
       - { env: JKFN-INT, answer: 200 }
+      - { env: JKFN-PROD, answer: 200 }
     shots:
       - file: jenkins-functions.webp
         caption: "The pipeline run: every stage passed"
       - file: jenkins-functions-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
   - id: github-actions-vmss
-    template_set: 0.41.15
+    template_set: 0.41.16
     date: "2026-12-23"
     runs:
       - title: CI
-        number: "#98"
-        started: "2026-12-23T09:21:03Z"
-        seconds: 973
+        number: "#114"
+        started: "2026-12-23T14:00:49Z"
+        seconds: 908
         jobs:
-          - { name: "Code security scans", seconds: 55 }
-          - { name: "Build and test", seconds: 6 }
-          - { name: "Build package", seconds: 15 }
-          - { name: "Zip and scan package", seconds: 34 }
-          - { name: "Upload candidate", seconds: 23 }
-          - { name: "Bake image", seconds: 694 }
-          - { name: "Deploy to GHVMSS-DEV", seconds: 96 }
-          - { name: "Promote, sign and release", seconds: 49 }
+          - { name: "Code security scans", seconds: 56 }
+          - { name: "Build and test", seconds: 12 }
+          - { name: "Build package", seconds: 9 }
+          - { name: "Zip and scan package", seconds: 36 }
+          - { name: "Upload candidate", seconds: 21 }
+          - { name: "Bake image", seconds: 609 }
+          - { name: "Deploy to GHVMSS-DEV", seconds: 118 }
+          - { name: "Promote, sign and release", seconds: 48 }
       - title: CD
-        number: "#51"
-        started: "2026-12-23T09:39:14Z"
-        seconds: 252
+        number: "#63"
+        started: "2026-12-23T14:18:16Z"
+        seconds: 356
         jobs:
-          - { name: "Release to deploy", seconds: 4 }
-          - { name: "Deploy to GHVMSS-INT", seconds: 149 }
+          - { name: "Release to deploy", seconds: 2 }
+          - { name: "Deploy to GHVMSS-INT", seconds: 132 }
+          - { name: "Deploy to GHVMSS-PROD", seconds: 176 }
     signature:
       kind: package
-      digest: "sha256:0584fcbca60b1ba6a358ae5a13e96f9b722a4a0e646f38e3416d8e2684e8fc02"
+      digest: "sha256:703177943f264010418406a41ea05a89f21cc4b0d0c59cd0a79ac81617d460a3"
       signed_with: "Azure Key Vault key"
-      verified: "Signature and SBOM attestation verified before the INT deploy"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
     deploys:
       - { env: GHVMSS-DEV, answer: 200 }
       - { env: GHVMSS-INT, answer: 200 }
+      - { env: GHVMSS-PROD, answer: 200 }
     shots:
       - file: github-actions-vmss-ci.webp
         caption: "The CI run: every job passed"
       - file: github-actions-vmss-cd.webp
-        caption: "The deployment run after the approval: INT passed"
+        caption: "The deployment run: INT and PROD passed, each after an approval"
       - file: github-actions-vmss-app.webp
-        caption: "The app deployed to INT"
+        caption: "The app deployed to PROD"
       - file: github-actions-vmss-rollback.webp
-        caption: "A separate deployment run with a release broken on purpose: the INT upgrade failed, the previous image was put back and the job failed"
+        caption: "An earlier deployment run on the same day, with a release broken on purpose: the INT upgrade failed, the previous image was put back and the job failed"
   - id: azure-devops-vmss
     template_set: 0.41.15
     date: "2026-12-23"

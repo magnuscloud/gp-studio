@@ -146,7 +146,7 @@ export interface AssessOptions { profile?: string; exceptions?: string }
 export interface ControlsInfo { categories: { id: string; title: string }[]; controls: Control[]; weights: Record<string, number>; levels: Record<number, string> }
 /** A "Coming next" item; section is one of the Available sections (ci, language, cloud, registry, deploy). */
 export interface RoadmapItem { text: string; section: string }
-export interface Info { name: string; tagline?: string; version: string; commit?: string; updates?: boolean; template_set: string; detection: Detection; per_project?: boolean; privacy: string; available?: AvailableSection[]; features?: FeatureCard[]; tips?: Tip[]; steps?: Tip[]; coming_next?: RoadmapItem[]; samples?: Sample[]; controls?: ControlsInfo }
+export interface Info { name: string; tagline?: string; version: string; commit?: string; updates?: boolean; template_set: string; detection: Detection; per_project?: boolean; privacy: string; available?: AvailableSection[]; features?: FeatureCard[]; tips?: Tip[]; steps?: Tip[]; coming_next?: RoadmapItem[]; samples?: Sample[]; runs?: VerificationRun[]; controls?: ControlsInfo }
 
 /** What a check for a newer GP Studio found (POST /api/update/check). */
 export interface UpdateStatus { latest: string; available: boolean; can_apply: boolean; reason?: string; url?: string; changes?: { id: string; date: string; text: string }[]; more?: number }
@@ -159,9 +159,9 @@ export interface AssessSummary { level: number; level_title: string; score: numb
 export interface Repo { id: string; name: string; dir: string; added: boolean; kept?: boolean; demo?: boolean; title?: string; about?: string; badges?: DemoBadges; facets?: Facets; last_assess?: AssessSummary; project?: boolean; ci?: string; language?: string; repository?: string; pipelines: string[]; has_dockerfile: boolean; suggested: Config }
 
 /** One end-to-end run on a real CI system and cloud, from templates/verification.yaml. */
-export interface VerificationRun { id: string; module?: string; sample?: string; ci: string; cloud?: string; target?: string; registry?: string; level: "ci" | "ci-cd"; template_set: string; date: string; runs?: string[]; where?: string; tested: string; notes?: string[]; gaps?: string[]; current: boolean }
+export interface VerificationRun { id: string; module?: string; sample?: string; ci: string; cloud?: string; target?: string; registry?: string; level: "ci" | "ci-cd"; template_set: string; date: string; runs?: string[]; where?: string; tested: string; notes?: string[]; gaps?: string[]; current: boolean; language?: string; stack?: string }
 /** A sample's badge: level "" is "Not yet run"; current false means verified on an older version whose files have changed. */
-export interface Badge { level: "" | "ci" | "ci-cd"; current: boolean; run?: VerificationRun }
+export interface Badge { level: "" | "ci" | "ci-cd"; current: boolean; run?: VerificationRun; /** The language the run used, when it is not this pipeline's own. */ other_stack?: string }
 
 /** A sample's labels for the sample table: CI system, app stack, cloud (empty when nothing deploys) and deploy targets. */
 export interface Facets { ci: string; stack: string; cloud: string; targets: string[] }

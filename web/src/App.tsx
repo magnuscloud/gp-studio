@@ -6,6 +6,7 @@ import Architecture from "./Architecture";
 import ReviewApply from "./ReviewApply";
 import Home from "./Home";
 import About from "./About";
+import { RouteBadge } from "./VerifyBadge";
 import Supported from "./Supported";
 import Settings, { type SettingsSection } from "./SettingsPage";
 import AssessView from "./AssessView";
@@ -545,7 +546,7 @@ export default function App() {
         )}
 
         {view === "supported" && (
-          <Supported name={info?.name ?? "GP Studio"} templateSet={info?.template_set ?? ""} available={info?.available ?? []} comingNext={info?.coming_next ?? []} />
+          <Supported name={info?.name ?? "GP Studio"} templateSet={info?.template_set ?? ""} available={info?.available ?? []} runs={info?.runs ?? []} comingNext={info?.coming_next ?? []} />
         )}
 
         {view === "assess" && (
@@ -619,7 +620,10 @@ export default function App() {
               onPage={(p) => { setView(p === "home" ? "home" : `list-${p}`); window.scrollTo(0, 0); }}
               templateSet={info?.template_set ?? ""}
               name={info?.name ?? "GP Studio"}
+              ready={routed}
               samples={info?.samples ?? []}
+              runs={info?.runs ?? []}
+              controls={info?.controls?.controls.length ?? 0}
               available={info?.available ?? []}
               repos={repos}
               perProject={!!info?.per_project}
@@ -701,6 +705,7 @@ export default function App() {
                       </button>
                     )}
                   </div>
+                  <RouteBadge config={full} runs={info?.runs} />
                   {notice && <div className="ok small-ok" role="status">{notice}</div>}
                   <Review schema={schema} config={full} pages={pages} problems={problems} onEdit={(i) => goPage(i)} />
                 </>
@@ -722,6 +727,7 @@ export default function App() {
 
         {module === "generate" && view === "architecture" && preview?.pipeline && (
           <>
+            <RouteBadge config={full} runs={info?.runs} />
             <Architecture pipeline={preview.pipeline} text={preview.architecture ?? ""} drawio={preview.drawio} />
             <div className="actions">
               <button onClick={() => setView("settings")}>Back to settings</button>

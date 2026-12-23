@@ -1,9 +1,11 @@
-import type { AvailableSection, RoadmapItem } from "./api";
+import type { AvailableSection, RoadmapItem, VerificationRun } from "./api";
+import VerifyBadge, { appName } from "./VerifyBadge";
 
 interface Props {
   name: string;
   templateSet: string;
   available: AvailableSection[]; // from the template catalog: what this version can generate
+  runs: VerificationRun[]; // generated pipelines run end to end
   comingNext: RoadmapItem[]; // from the catalog roadmap: shipped items drop out on their own
 }
 
@@ -16,14 +18,50 @@ const rich = (text: string) =>
  * same types (CI systems, languages, clouds, registries, deploy targets).
  * Both tables come from the template catalog, so they never go stale.
  */
-export default function Supported({ name, templateSet, available, comingNext }: Props) {
+export default function Supported({ name, templateSet, available, runs, comingNext }: Props) {
   const types = available.map((s) => ({ section: s.section, title: s.title }));
   const next = (section: string) => comingNext.filter((c) => c.section === section);
   const other = comingNext.filter((c) => !types.some((t) => t.section === c.section));
 
+  const cis = available.find((s) => s.section === "ci")?.modules ?? [];
+  const cloudTitle = (id?: string) => available.find((s) => s.section === "cloud")?.modules.find((m) => m.id === id)?.title;
+  const of = (target: string, ci?: string) => runs.filter((r) => r.target === target && (!ci || r.ci === ci));
+  // Targets that have run come first; the rest keep the catalog's order.
+  const targets = [{ id: "none", title: "No deploy (CI only)" }, ...(available.find((s) => s.section === "deploy")?.modules ?? []).filter((m) => m.id !== "none").sort((a, b) => of(b.id).length - of(a.id).length)];
+  const apps = [...new Set(runs.map((r) => r.stack).filter(Boolean))].map((s) => appName(s!));
+
   return (
     <section className="supported" aria-label="Supported">
-      <h2>Supported now</h2>
+      <h2>Verified on real CI and clouds</h2>
+      <p className="muted intro">
+        Every deploy target {name} offers on each CI system, and whether a generated pipeline has run there end to end.
+        {apps.length > 0 && <> The runs used {apps.length === 1 ? `a ${apps[0]} app` : `${apps.join(", ")} apps`}.</>} Hover a badge for its date, what ran and what the run did not cover.
+      </p>
+      <table className="support-table verified-table">
+        <thead><tr><th>Deploy target</th>{cis.map((c) => <th key={c.id}>{c.title}</th>)}</tr></thead>
+        <tbody>
+          {targets.map((t) => (
+            <tr key={t.id}>
+              <th scope="row">{t.title}</th>
+              {cis.map((c) => {
+                const cell = of(t.id, c.id);
+                return (
+                  <td key={c.id}>
+                    {cell.length === 0 ? <span className="muted small">Not yet run</span> : cell.map((r) => (
+                      <div key={r.id}>
+                        <VerifyBadge badge={{ level: r.level, current: r.current, run: r }} />
+                        {cell.length > 1 && r.cloud && <span className="muted small"> {cloudTitle(r.cloud) ?? r.cloud}</span>}
+                      </div>
+                    ))}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2 className="next-head">Supported now</h2>
       <p className="muted intro">
         What {name} can generate today (template set {templateSet}). Pick any combination in a project's settings; the form only offers
         what fits together.

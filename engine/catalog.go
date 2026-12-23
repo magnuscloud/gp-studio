@@ -377,6 +377,16 @@ func (c *Catalog) FeatureCards() ([]FeatureCard, error) {
 		}
 	}
 	for ci := range cards {
+		// Modules that share a feature each name it: list it once per card.
+		seen := map[string]bool{}
+		items := cards[ci].Items[:0]
+		for _, it := range cards[ci].Items {
+			if !seen[it.Text] {
+				seen[it.Text] = true
+				items = append(items, it)
+			}
+		}
+		cards[ci].Items = items
 		for ii := range cards[ci].Items {
 			it := &cards[ci].Items[ii]
 			it.Card = ""

@@ -196,7 +196,9 @@ images and generated files, with an Assess summary of the project folder
 
 `gpstudio verification` lists which CI systems and deploy targets were run end
 to end on a real CI system and cloud, and the badge each starter sample gets:
-**CI + CD verified**, **CI verified** or **Not yet run**. The runs live in
+**CI + CD verified**, **CI verified** or **Not yet run**; the UI says
+**Verified with a Node.js app** when the run used another language than the
+starter. The runs live in
 `templates/verification.yaml` with fake-name settings and a fingerprint of the
 files they generated (version numbers left out). When a template change alters
 those files, the badge shows "older version" until the run is repeated. After
@@ -273,11 +275,12 @@ one (press Enter) or lets you type another; `--port 8080` picks one up front,
 
 - **Layout:** four equally important modules. The start page shows a card
   for each, grouped as **New pipeline** (Generate) and **Existing pipelines**
-  (Assess, Modernize, Migrate); each opens the module's own
+  (Assess, Modernize, Migrate), with one line of proof from the catalog and
+  the recorded runs, and a link to its starters or samples; each opens the module's own
   page (`#/generate`, `#/assess`, `#/modernize`, `#/migrate`). **Generate**
   lists your pipelines with CI system, language, cloud, deploy target,
   template set (and whether an update is available) and files edited by hand,
-  with **+ New pipeline**. **Assess**, **Modernize** and **Migrate** list your
+  with **+ Blank pipeline** and the starter templates below. **Assess**, **Modernize** and **Migrate** list your
   repositories and pipelines with level, score and coverage; fixes Modernize
   can make; or the current CI system and where it can move; each with
   **+ Add repository**, and four **sample pipelines** (GitHub Actions,
@@ -334,7 +337,7 @@ one (press Enter) or lets you type another; `--port 8080` picks one up front,
   the page); empty that folder yourself when you no longer need it. Projects
   generated before settings were saved are listed too: opening one recovers
   its CI system, language, cloud and registry from `.gpstudio/lock`.
-- **Starter samples:** **+ New pipeline** asks "Start blank or from a sample?" and lists them in the sample table: one row each with CI system, app stack, cloud, target and end-to-end verification, a search box, a filter per column and sortable headers (verified first). The sample pipelines on Assess, Modernize and Migrate use the same table (Migrate adds Target CI, one row per CI system a sample can move to; Assess shows level and score, Modernize the fixes). Filters stay in the address, so a filtered view can be shared or reloaded; a row click opens the sample. Ready-made projects with example values (Java
+- **Starter templates:** the Generate page lists them in the sample table: one row each with CI system, app stack, cloud, target and end-to-end verification, a search box, a filter per column and sortable headers (verified first). The sample pipelines on Assess, Modernize and Migrate use the same table (Migrate adds Target CI, one row per CI system a sample can move to; Assess shows level and score, Modernize the fixes). Filters stay in the address, so a filtered view can be shared or reloaded; a row click opens the sample. Ready-made projects with example values (Java
   service on AWS and on each CI system, Python service to ECS, Go service to
   EKS with Argo CD, .NET service to ECS, Python function on Lambda, Java service on EC2, GitLab CI to EKS with Argo CD, Gradle on GitLab CI, Node.js web app, Harbor without internet on runners,
   Artifactory without cloud access, onboarding an existing app). **Open
@@ -558,8 +561,8 @@ Start the UI (`node gpstudio.cjs ui`, or `go build -o gpstudio ./cmd/gpstudio &&
 and open the link it prints. Nothing below touches this repository: samples are
 copied to your user cache folder, and generated projects go to `output/`.
 
-1. **Generate.** Home, **Generate**, **+ New pipeline**, pick a sample such as the
-   Java service on AWS, **Open sample**. Go through Settings, Architecture
+1. **Generate.** Home, **Generate**, open a starter template such as the
+   Java service on AWS. Go through Settings, Architecture
    and Review and apply (preview the files and diffs, tick "I reviewed",
    apply). Then check the files in `output/<name>/`. Open the project again,
    change a setting (for example add a fourth environment) and confirm the

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { api, type AssessReport, type AssessSummary, type AvailableSection, type ChangeSet, type Config, type Repo, type Sample, type SavedProject } from "./api";
+import { api, type AssessReport, type AssessSummary, type AvailableSection, type ChangeSet, type Config, type Repo, type Sample, type SavedProject, type VerificationRun } from "./api";
 import { AddRepo } from "./Repos";
-import NewPipeline from "./NewPipeline";
-import SampleTable, { facetCols, hasTableQuery, verifyCol, type Col } from "./SampleTable";
+import Starters from "./Starters";
+import SampleTable, { facetCols, verifyCol, type Col } from "./SampleTable";
 import History from "./History";
 import { MODULES, type Module } from "./Modules";
 
@@ -12,7 +12,10 @@ interface Props {
   page: "home" | Module; // the start page, or one module's page (#/generate, #/assess, ...)
   onPage: (p: "home" | Module) => void;
   name: string; // product name, from the server (kept in one place)
-  samples: Sample[]; // starter samples, from the template catalog
+  ready: boolean; // false until the first load: counts would read as zeros
+  samples: Sample[]; // starter templates, from the template catalog
+  runs: VerificationRun[]; // generated pipelines run end to end
+  controls: number; // how many controls Assess checks
   available: AvailableSection[]; // catalog modules: titles for CI systems, languages, filters
   templateSet: string;
   repos: Repo[]; // repositories with pipelines GP Studio did not generate
@@ -82,23 +85,54 @@ export default function Home(props: Props) {
   return <RepoModulePage {...props} module={page} />;
 }
 
-function Start({ name, repos: all, projects, samples, onPage, onGuide, where }: Props) {
-  const repos = all.filter((r) => !r.demo);
-  const demos = all.length - repos.length;
-  const existing = `${repos.length} repositor${repos.length === 1 ? "y" : "ies"} · ${projects.length} pipeline${projects.length === 1 ? "" : "s"}${demos ? ` · ${demos} samples` : ""}`;
-  const count: Record<Module, string> = {
-    generate: `${projects.length} pipeline${projects.length === 1 ? "" : "s"} · ${samples.length} starter samples`,
-    assess: existing,
-    modernize: existing,
-    migrate: existing,
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** Set by a card's second link: the module page then opens at its samples. */
+let toSamples = false;
+function useSamplesAnchor(shown: boolean) {
+  useEffect(() => {
+    if (!toSamples || !shown) return;
+    toSamples = false;
+    document.getElementById("samples")?.scrollIntoView();
+  }, [shown]);
+}
+
+function Start({ name, ready, repos: all, projects, samples, runs, controls, available, onPage, onGuide, where }: Props) {
+  const demos = all.filter((r) => r.demo);
+  const repos = all.length - demos.length;
+  // Every number below comes from the catalog and the recorded runs, and only
+  // runs that still hold for this template set count.
+  const routes = runs.filter((r) => r.level === "ci-cd" && r.current).length;
+  const cis = available.find((a) => a.section === "ci")?.modules.length ?? 0;
+  const holds = (b?: { level: string; current: boolean }) => !!b?.level && b.current;
+  const fixed = demos.filter((r) => holds(r.badges?.modernize)).length;
+  const moves = demos.flatMap((r) => Object.values(r.badges?.migrate ?? {}));
+  const moved = moves.filter(holds).length;
+  const proof: Record<Module, React.ReactNode> = {
+    generate: samples.length > 0 && <><b>{samples.length}</b> starter templates · <b>{routes}</b> CI + CD routes verified on real clouds</>,
+    assess: controls > 0 && <><b>{controls}</b> controls, read from all <b>{cis}</b> CI systems, offline</>,
+    modernize: demos.length > 0 && <><b>{fixed} of {demos.length}</b> sample pipelines ran green on real CI after the fixes</>,
+    migrate: moves.length > 0 && <><b>{moved} of {moves.length}</b> sample moves ran green on the new CI system</>,
   };
+  // The person's own work, once there is some: zeros say nothing.
+  const own = [repos > 0 && plural(repos, "repository", "repositories"), projects.length > 0 && plural(projects.length, "pipeline")].filter(Boolean).join(" · ");
+  const count = (m: Module) => (m === "generate" ? (projects.length > 0 ? plural(projects.length, "pipeline") : "") : own);
+  const hasSamples = (m: Module) => (m === "generate" ? samples.length : demos.length) > 0;
   const card = (m: (typeof MODULES)[number]) => (
-    <button key={m.id} className={`module-card mc-${m.id}`} role="listitem" onClick={() => onPage(m.id)} aria-label={`Open ${m.title}`}>
+    <div key={m.id} className={`module-card mc-${m.id}`} role="listitem" onClick={() => onPage(m.id)}>
       <span className="mc-title">{m.title}</span>
       <span className="mc-purpose">{m.purpose}</span>
-      <span className="mc-count muted small">{count[m.id]}</span>
-      <span className="mc-open">Open {m.title} →</span>
-    </button>
+      <span className="mc-proof">{ready ? proof[m.id] : <span className="muted">Loading…</span>}</span>
+      {ready && count(m.id) && <span className="mc-count muted small">Yours: {count(m.id)}</span>}
+      <span className="mc-links">
+        <button className="mc-open" onClick={(e) => { e.stopPropagation(); onPage(m.id); }}>Open {m.title} →</button>
+        {ready && hasSamples(m.id) && (
+          <button className="link" aria-label={m.id === "generate" ? "Browse starter templates" : `Try a sample in ${m.title}`} onClick={(e) => { e.stopPropagation(); toSamples = true; onPage(m.id); }}>
+            {m.id === "generate" ? "Browse starters" : "Try a sample"}
+          </button>
+        )}
+      </span>
+    </div>
   );
   return (
     <section className="home" aria-label="Start">
@@ -118,7 +152,7 @@ function Start({ name, repos: all, projects, samples, onPage, onGuide, where }: 
         <div className="mg-cards mg-new" role="list" aria-label="New pipeline">{MODULES.filter((m) => m.id === "generate").map(card)}</div>
         <div className="mg-cards mg-existing" role="list" aria-label="Existing pipelines">{MODULES.filter((m) => m.id !== "generate").map(card)}</div>
       </div>
-      <p className="muted small mc-flow">Assess finds the gaps · Modernize fixes them in place · Migrate moves to another CI system · Generate starts new pipelines on the golden path. Settings are saved in {where}.</p>
+      <p className="muted small mc-flow">Assess finds the gaps · Modernize fixes them in place · Migrate moves to another CI system · Generate starts new pipelines on the golden path.{ready && <> Settings are saved in {where}.</>}</p>
     </section>
   );
 }
@@ -137,10 +171,8 @@ function PageHead({ module, onPage, children }: { module: Module; onPage: Props[
   );
 }
 
-function GeneratePage({ samples, available, templateSet, repos, projects, defaults, defaultsSummary, canUseDefaults, folder, busy, onNew, onSample, onOpen, onCopy, onDelete, deleted, onUndo, onClearDefaults, onFromRepo, onPage }: Props) {
-  // "+ New pipeline" asks: start blank or from a sample (with filters).
-  const [choosing, setChoosing] = useState(sessionStorage.getItem("gpstudio-choose") === "1" || hasTableQuery());
-  useEffect(() => sessionStorage.removeItem("gpstudio-choose"), []);
+function GeneratePage({ ready, samples, available, templateSet, repos, projects, defaults, defaultsSummary, canUseDefaults, folder, busy, onNew, onSample, onOpen, onCopy, onDelete, deleted, onUndo, onClearDefaults, onFromRepo, onPage }: Props) {
+  useSamplesAnchor(samples.length > 0);
   const status = (p: SavedProject) => {
     if (p.no_settings) return <span className="res r-partial" title="Generated by an older version without a settings file. Opening it recovers the main choices.">settings not saved</span>;
     if (!p.template_set) return <span className="res r-unknown" title="Settings saved, files not written yet">not applied</span>;
@@ -152,10 +184,8 @@ function GeneratePage({ samples, available, templateSet, repos, projects, defaul
   return (
     <section className="home module-page" aria-label="Generate">
       <PageHead module="generate" onPage={onPage}>
-        <button className="primary big" onClick={() => setChoosing(true)} disabled={busy || choosing}>+ New pipeline</button>
+        <button className="primary big" onClick={onNew} disabled={busy || !ready} title="Your starting settings, or the built-in secure defaults">+ Blank pipeline</button>
       </PageHead>
-      {choosing && <NewPipeline samples={samples} available={available} busy={busy} onBlank={onNew} onSample={onSample} onClose={() => setChoosing(false)} />}
-
       {canUseDefaults && (
         <div className="defaults-note">
           {defaults ? (
@@ -181,7 +211,7 @@ function GeneratePage({ samples, available, templateSet, repos, projects, defaul
         </div>
       )}
       {projects.length === 0 ? (
-        <p className="muted">No pipelines yet. Press <b>+ New pipeline</b> to start one, blank or from a starter sample, or start from a repository below.</p>
+        <p className="muted">{ready ? <>No pipelines yet. Open a starter template below, or press <b>+ Blank pipeline</b> to answer each section yourself.</> : "Loading…"}</p>
       ) : (
         <table className="projects mp-table">
           <thead><tr><th>Pipeline</th><th>CI system</th><th>Language</th><th>Cloud · registry</th><th>Deploy</th><th>Templates</th><th>Files</th><th>Last changed</th><th /></tr></thead>
@@ -228,6 +258,8 @@ function GeneratePage({ samples, available, templateSet, repos, projects, defaul
           </table>
         </>
       )}
+
+      {samples.length > 0 && <Starters samples={samples} busy={busy} onSample={onSample} />}
     </section>
   );
 }
@@ -249,9 +281,7 @@ function RepoModulePage({ module, available, repos, projects, busy, onRepoModule
   ];
   const mine = rows.filter((r) => r.kind !== "demo");
   const samples = rows.filter((r) => r.kind === "demo");
-  // Samples are folded by default (owner); opening them is remembered for this browser tab.
-  const [showSamples, setShowSamples] = useState(sessionStorage.getItem("gpstudio-show-samples") === "1" || hasTableQuery());
-  const toggleSamples = (open: boolean) => { setShowSamples(open); sessionStorage.setItem("gpstudio-show-samples", open ? "1" : "0"); };
+  useSamplesAnchor(samples.length > 0);
   const [sums, setSums] = useState<Record<string, Summary>>(loadCache);
   const [running, setRunning] = useState<Set<string>>(new Set());
   const [adding, setAdding] = useState(false);
@@ -270,9 +300,9 @@ function RepoModulePage({ module, available, repos, projects, busy, onRepoModule
     } catch (e: any) {
       sum = { at: Date.now(), error: String(e?.message ?? e) };
     }
-    const next = { ...loadCache(), [key(module, r)]: sum };
-    saveCache(next);
-    setSums(next);
+    // An error is shown but not remembered: a reload mid-check would stick as "could not read".
+    if (!sum.error) saveCache({ ...loadCache(), [key(module, r)]: sum });
+    setSums((s) => ({ ...s, ...loadCache(), [key(module, r)]: sum }));
     setRunning((s) => { const n = new Set(s); n.delete(r.id); return n; });
   };
   // Fill in rows never checked in this browser tab. Assess and Modernize only read.
@@ -280,8 +310,8 @@ function RepoModulePage({ module, available, repos, projects, busy, onRepoModule
   // What the tool remembers from earlier runs (Assess numbers only), used when this tab has not checked a row yet.
   const remembered = (r: Row): Summary | undefined =>
     module !== "modernize" && r.last ? { at: Date.parse(r.last.at), level: r.last.level, level_title: r.last.level_title, score: r.last.score, coverage: r.last.coverage } : undefined;
-  // Check rows nothing is known about yet; samples only once they are shown.
-  useEffect(() => { rows.filter((r) => (r.kind !== "demo" || (showSamples && module !== "migrate")) && !loadCache()[key(module, r)] && !remembered(r)).forEach(run); }, [module, ids, showSamples]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Check rows nothing is known about yet (Migrate shows no numbers for samples).
+  useEffect(() => { rows.filter((r) => (r.kind !== "demo" || module !== "migrate") && !loadCache()[key(module, r)] && !remembered(r)).forEach(run); }, [module, ids]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const open = (r: Row, to?: string) => (r.kind !== "project" && r.repo ? onRepoModule(module, r.repo, to) : onProjectModule(module, r.name));
   const reset = async (r: Row) => {
@@ -383,7 +413,7 @@ function RepoModulePage({ module, available, repos, projects, busy, onRepoModule
     <section className="home module-page" aria-label={MODULES.find((m) => m.id === module)!.title}>
       <PageHead module={module} onPage={onPage}>
         {onReposChanged && <button className="primary big" onClick={() => setAdding(true)} disabled={adding}>+ Add repository</button>}
-        {rows.length > 0 && <button onClick={() => rows.filter((r) => showSamples || r.kind !== "demo").forEach(run)} disabled={running.size > 0}>{running.size ? "Checking…" : "Check all again"}</button>}
+        {rows.length > 0 && <button onClick={() => rows.forEach(run)} disabled={running.size > 0}>{running.size ? "Checking…" : "Check all again"}</button>}
       </PageHead>
       {adding && onReposChanged && (
         <div className="mp-add">
@@ -397,15 +427,11 @@ function RepoModulePage({ module, available, repos, projects, busy, onRepoModule
       ) : table(mine)}
       {samples.length > 0 && (
         <>
-          <div className="projects-head">
-            <h3>
-              <button className="link fold" aria-expanded={showSamples} onClick={() => toggleSamples(!showSamples)}>
-                {showSamples ? "▾" : "▸"} Sample pipelines to try <span className="muted">({samples.length})</span>
-              </button>
-            </h3>
+          <div className="projects-head" id="samples">
+            <h3>Sample pipelines to try <span className="muted">({samples.length})</span></h3>
             <span className="muted small">Typical hand-written pipelines on each CI system (fake names), shipped with the tool. {COPY[module].sample} You work on a copy, so nothing of yours changes; Reset puts a sample back.</span>
           </div>
-          {showSamples && sampleTable}
+          {sampleTable}
         </>
       )}
       <History module={module} available={available} refresh={running.size} canOpen={(id) => rows.some((r) => r.id === id)} onOpen={(id) => { const r = rows.find((x) => x.id === id); if (r) open(r); }} />

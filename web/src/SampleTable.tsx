@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import type { Badge, Facets } from "./api";
-import VerifyBadge, { badgeLabel } from "./VerifyBadge";
+import VerifyBadge, { badgeState } from "./VerifyBadge";
 
 /** One column: its label, the values it filters and sorts on, and how a cell looks. */
 export interface Col<T> {
@@ -34,8 +34,6 @@ const writeQuery = (q: URLSearchParams) => {
   const s = q.toString();
   history.replaceState(history.state, "", s ? `${base}?${s}` : base);
 };
-/** Whether the address names filters or a search (a module page opens its samples then). */
-export const hasTableQuery = () => readQuery().toString() !== "";
 
 /** Columns every sample table shares. */
 export function facetCols<T>(facets: (r: T) => Facets | undefined, ciLabel = "CI system"): Col<T>[] {
@@ -47,9 +45,9 @@ export function facetCols<T>(facets: (r: T) => Facets | undefined, ciLabel = "CI
   ];
 }
 
-/** Verified on the current templates first, CI + CD above CI, then older runs, then not run. */
-const verifyRank = (b?: Badge) => (!b?.level ? 0 : !b.current ? 1 : b.level === "ci" ? 2 : 3);
-const verifyValue = (b?: Badge) => (!b?.level ? "Not yet run" : !b.current ? "Older version" : badgeLabel(b));
+/** Verified on the current templates first (CI + CD, CI, then runs with another language), then older runs, then not run. */
+const verifyRank = (b?: Badge) => (!b?.level ? 0 : !b.current ? 1 : b.other_stack ? 2 : b.level === "ci" ? 3 : 4);
+const verifyValue = (b?: Badge) => (!b?.level ? "Not yet run" : !b.current ? "Older version" : badgeState(b));
 
 /** The Verification column: the badge with its hover details, filtered by its state. */
 export function verifyCol<T>(badge: (r: T) => Badge | undefined, sample?: "modernize" | "migrate"): Col<T> {

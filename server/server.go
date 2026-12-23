@@ -266,8 +266,10 @@ type infoResponse struct {
 	Steps       []engine.Tip              `json:"steps"`       // "How it works", for the start page
 	ComingNext  []engine.RoadmapItem      `json:"coming_next"` // roadmap still to come, for the start page
 	Samples     []engine.Sample           `json:"samples"`     // starter samples, for the start page
-	Controls    *assess.ControlsInfo      `json:"controls"`    // assess control catalogue, for Settings
-	Privacy     string                    `json:"privacy"`
+	// Runs are the generated pipelines run end to end, for the Supported page.
+	Runs     []engine.VerificationStatus `json:"runs"`
+	Controls *assess.ControlsInfo        `json:"controls"` // assess control catalogue, for Settings
+	Privacy  string                      `json:"privacy"`
 }
 
 func (s *Server) info(w http.ResponseWriter, _ *http.Request) {
@@ -305,7 +307,12 @@ func (s *Server) info(w http.ResponseWriter, _ *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	samples, err := s.cat.Samples()
+	runs, err := s.cat.GenerateRuns()
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	samples, err := s.cat.SamplesWith(runs)
 	if err != nil {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
@@ -316,7 +323,7 @@ func (s *Server) info(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, infoResponse{
-		Name: brand.Name, Tagline: brand.Tagline, Version: brand.Version, Commit: brand.Commit, Updates: s.updater != nil, TemplateSet: s.cat.TemplateSet, Detection: d, PerProject: s.perProject, Available: available, Features: features, Tips: tips, Steps: steps, ComingNext: next, Samples: samples, Controls: controls,
+		Name: brand.Name, Tagline: brand.Tagline, Version: brand.Version, Commit: brand.Commit, Updates: s.updater != nil, TemplateSet: s.cat.TemplateSet, Detection: d, PerProject: s.perProject, Available: available, Features: features, Tips: tips, Steps: steps, ComingNext: next, Samples: samples, Runs: runs, Controls: controls,
 		Privacy: "Runs only on this computer. No telemetry; no repository content or credentials leave this machine.",
 	})
 }

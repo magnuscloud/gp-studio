@@ -408,7 +408,8 @@ only when you press it, and lists them. **Update now** moves your clone to
 them (fast-forward only), rebuilds and restarts; the tab reloads itself. Your
 projects in `output\` are not touched. If the new version does not build, the
 clone goes back to the version you had; if you have commits of your own, it
-tells you and changes nothing. In the installed binary, Update looks for a
+tells you and changes nothing. If the clone was already pulled some other way
+while an older copy kept running, Update rebuilds and restarts it. In the installed binary, Update looks for a
 newer release and links to it. The version under the name is
 `major.minor.<number of commits>`, so it goes up with every update.
 

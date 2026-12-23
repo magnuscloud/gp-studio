@@ -57,6 +57,28 @@ test("applies exactly the commit that was checked, and rebuilds", async (t) => {
   assert.equal((await versionAt(clone)).version, "0.1.3");
 });
 
+test("the clone was pulled while an older build kept running", async (t) => {
+  const { origin, clone, head } = setup(t);
+  const running = head();
+  commit(origin, "a.txt", "two\n", "Third");
+  git(clone, "pull", "-q", "--ff-only");
+  let builds = 0;
+  const u = createUpdater({ root: clone, running, build: async () => { builds++; } });
+  const s = await u.check();
+  assert.deepEqual([s.available, s.can_apply, s.latest], [true, true, "0.1.3"]);
+  assert.deepEqual(s.changes.map((c) => c.text), ["Third"]);
+  await u.apply();
+  assert.equal(builds, 1);
+  // Restarted on the new build: nothing more to do.
+  assert.equal((await createUpdater({ root: clone, running: head(), build: async () => {} }).check()).available, false);
+  // A pull that is itself behind again: everything since the running build is listed.
+  commit(origin, "a.txt", "three\n", "Fourth");
+  const s2 = await createUpdater({ root: clone, running, build: async () => {} }).check();
+  assert.deepEqual([s2.latest, s2.changes.map((c) => c.text)], ["0.1.4", ["Fourth", "Third"]]);
+  // A commit this clone does not have is ignored.
+  assert.equal((await createUpdater({ root: clone, running: "0".repeat(40), build: async () => {} }).check()).available, true);
+});
+
 test("a failed build goes back and keeps local edits", async (t) => {
   const { origin, clone, head } = setup(t);
   commit(origin, "b.txt", "new\n", "Third");

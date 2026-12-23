@@ -33,6 +33,7 @@ const ROOT = __dirname;
 const OUT = path.join(ROOT, "dist-node");
 const WASM = path.join(OUT, "gpstudio.wasm");
 const EXEC_JS = path.join(OUT, "wasm_exec.js");
+const BUILT = path.join(OUT, "commit.txt"); // the commit gpstudio.wasm was built from
 const LOG = path.join(OUT, "ui.log"); // the background UI's messages (holds its private link: owner-only)
 // Set for the background process itself, which inherits it across updates.
 const IN_BACKGROUND = process.env.GPSTUDIO_IN_BACKGROUND === "1";
@@ -76,6 +77,7 @@ async function build() {
   if (!src) throw new Error("wasm_exec.js not found in " + goroot);
   // The version shown in the UI: major.minor and the number of commits.
   const v = await versionAt(ROOT);
+  const commit = await runProgram("git", ["rev-parse", "HEAD"], { cwd: ROOT }).catch(() => "");
   const brand = "github.com/magnuscloud/assets-gp-studio/internal/brand";
   const stamp = v ? ["-ldflags", `-X ${brand}.Version=${v.version} -X ${brand}.Commit=${v.commit}`] : [];
   try {
@@ -84,6 +86,7 @@ async function build() {
     throw new Error("Building dist-node/gpstudio.wasm failed; the terminal shows why.");
   }
   fs.copyFileSync(src, EXEC_JS);
+  fs.writeFileSync(BUILT, commit);
 }
 
 // Go's js/wasm port uses POSIX paths. On Windows, present C:\x as /C:/x to
@@ -360,7 +363,8 @@ async function main() {
   require(EXEC_JS);
 
   // The UI's Update button (server/update.go), answered in JSON.
-  const updater = createUpdater({ root: ROOT, build });
+  const running = fs.existsSync(BUILT) ? fs.readFileSync(BUILT, "utf8").trim() : "";
+  const updater = createUpdater({ root: ROOT, build, running });
   globalThis.gpstudioUpdate = {
     check: async () => JSON.stringify(await updater.check()),
     apply: async () => { await updater.apply(); updated = true; return "{}"; },

@@ -53,8 +53,13 @@ async function versionAt(root, ref = "HEAD") {
   }
 }
 
-/** build: rebuilds GP Studio from the files in root; rejects when that fails. */
-function createUpdater({ root, build }) {
+/**
+ * build: rebuilds GP Studio from the files in root; rejects when that fails.
+ * running: the commit the running GP Studio was built from. The clone can be
+ * ahead of it (someone ran git pull); that is an update too, even though
+ * there is nothing left to download. Unknown: taken to be the clone's HEAD.
+ */
+function createUpdater({ root, build, running }) {
   const git = gitIn(root);
   let checked = null; // the commit check() last reported as new
   let busy = false;
@@ -85,17 +90,22 @@ function createUpdater({ root, build }) {
     } catch (e) {
       throw new Error(`Could not reach the repository. ${e.message}`);
     }
-    const target = await git("rev-parse", "@{upstream}");
-    const [ahead, behind] = (await git("rev-list", "--left-right", "--count", `HEAD...${target}`)).split(/\s+/).map(Number);
-    const status = { available: behind > 0, can_apply: behind > 0 && ahead === 0, latest: (await versionAt(root, target))?.version ?? "", changes: [], more: 0 };
-    if (behind === 0) return status;
-    const log = await git("log", "--no-merges", `--max-count=${MAX_CHANGES}`, "--format=%h%x09%cs%x09%s", `HEAD..${target}`);
+    const tip = await git("rev-parse", "@{upstream}");
+    const [ahead, behind] = (await git("rev-list", "--left-right", "--count", `HEAD...${tip}`)).split(/\s+/).map(Number);
+    const head = await git("rev-parse", "HEAD");
+    const target = behind > 0 ? tip : head;
+    const from = running && await git("cat-file", "-e", `${running}^{commit}`).then(() => true, () => false) ? running : head;
+    const available = behind > 0 || Number(await git("rev-list", "--count", `${from}..${target}`)) > 0;
+    const can_apply = available && (behind === 0 || ahead === 0);
+    const status = { available, can_apply, latest: (await versionAt(root, target))?.version ?? "", changes: [], more: 0 };
+    if (!available) return status;
+    const log = await git("log", "--no-merges", `--max-count=${MAX_CHANGES}`, "--format=%h%x09%cs%x09%s", `${from}..${target}`);
     status.changes = log.split("\n").filter(Boolean).map((l) => {
       const [id, date, ...text] = l.split("\t");
       return { id, date, text: text.join("\t") };
     });
-    status.more = Math.max(0, Number(await git("rev-list", "--no-merges", "--count", `HEAD..${target}`)) - status.changes.length);
-    if (ahead > 0) status.reason = `This copy has ${ahead} commit(s) of its own that are not in ${upstream}. Merge or push them with Git first.`;
+    status.more = Math.max(0, Number(await git("rev-list", "--no-merges", "--count", `${from}..${target}`)) - status.changes.length);
+    if (!can_apply) status.reason = `This copy has ${ahead} commit(s) of its own that are not in ${upstream}. Merge or push them with Git first.`;
     else checked = target;
     return status;
   });

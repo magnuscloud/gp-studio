@@ -37,6 +37,11 @@ func TestVerificationFile(t *testing.T) {
 			t.Errorf("run id %s used twice", r.ID)
 		}
 		ids[r.ID] = true
+		for _, u := range r.Runs {
+			if strings.Contains(u, "gitlab.com/") || strings.Contains(u, "dev.azure.com/") {
+				t.Errorf("%s: %s publishes the account name of a private test project: use --where", r.ID, u)
+			}
+		}
 		if len(r.Fingerprint) != 64 {
 			t.Errorf("%s: fingerprint missing", r.ID)
 		}

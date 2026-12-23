@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent } from "react";
 import type { Badge, Config, VerificationRun } from "./api";
 import { proofRoute } from "./routes";
 
@@ -30,7 +30,7 @@ export const fmtDate = (d: string) => {
  * End-to-end verification badge: whether this kind of pipeline ran green on
  * a real CI system (and cloud), on which template set and when. Hover or
  * focus shows what the run covered, its notes, what it could not cover and
- * links to the passing runs; a click opens the run's proof page (onProof
+ * where it ran; a click opens the run's proof page (onProof
  * replaces that link, for a page that must not lose its place). Shared by every module's samples: sample says
  * the badge is a Modernize or Migrate run of a sample existing pipeline.
  */
@@ -60,12 +60,6 @@ export default function VerifyBadge({ badge, sample, onProof }: { badge?: Badge;
         {run.notes?.map((n) => <span key={n} className="muted">{n}.</span>)}
         {run.gaps?.map((g) => <span key={g} className="vb-warn">Not covered: {g}.</span>)}
         {run.where && <span className="muted">Ran on {run.where}.</span>}
-        {run.runs?.length ? (
-          <span>
-            Passing run{run.runs.length > 1 ? "s" : ""}:{" "}
-            {run.runs.map((u, i) => <a key={u} href={u} target="_blank" rel="noreferrer noopener">{i === 0 ? "CI" : i === 1 && run.level === "ci-cd" ? "CD" : `run ${i + 1}`}</a>).reduce<ReactNode[]>((acc, el, i) => (i ? [...acc, " · ", el] : [el]), [])}
-          </span>
-        ) : null}
         <a href={proofRoute(run.id)} onClick={open}>See the proof: screenshots, steps and signature</a>
         <span className="muted small">{sample
           ? `Verified for this sample after ${sample === "modernize" ? "Modernize" : "Migrate"}; your own pipeline may need other changes.`

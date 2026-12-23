@@ -1830,21 +1830,18 @@ pipelines:
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.12
+    template_set: 0.41.14
     date: "2026-12-23"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51225148473
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51225930968
-    tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
-    gaps:
-      - Approvals (both environments deployed without reviewers)
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51302252436
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51303082523
+    tested: "Node.js image to Google Cloud Run, DEV and INT: INT after a required review, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
     fingerprint: d695995749686308bae899e4d357c00dd7fa02beab1e7ea11795ceedd08a4099
     config:
       ci:
         default_branch: main
         dependabot: true
         repository: example-org/e2e-app
-        repository_ids: 100001/200002
         runner: ubuntu-24.04
         system: github-actions
       cloud:
@@ -1863,7 +1860,7 @@ pipelines:
         environments:
           - approval: false
             name: gcp-dev
-          - approval: false
+          - approval: true
             name: gcp-int
         function_signature: http
         function_target: ""
@@ -2192,14 +2189,15 @@ pipelines:
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.13
+    template_set: 0.41.14
     date: "2026-12-23"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51232642611
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51233441034
-    tested: "Python (uv) HTTP function as an image to Google Cloud Run, DEV and INT: Functions Framework, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51303616357
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51304386136
+    tested: "Python (uv) HTTP function as an image to Google Cloud Run, DEV and INT: INT after a required review, Functions Framework, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    notes:
+      - An event function was tested from Jenkins
     gaps:
-      - Approvals (both environments deployed without reviewers)
       - CloudEvent functions and Eventarc triggers
     fingerprint: 2607903d36cd1fd9b341367b28ffb48a8f8a5bebd18d3e4e748859e0507dcce9
     config:
@@ -2225,7 +2223,7 @@ pipelines:
         environments:
           - approval: false
             name: gcp-dev
-          - approval: false
+          - approval: true
             name: gcp-int
         function_signature: http
         function_target: quote_price
@@ -2269,12 +2267,9 @@ pipelines:
     template_set: 0.41.14
     date: "2026-12-23"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51268567186
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51271183701
-    tested: "Java zip package baked into a Compute Engine image, rolled out to zonal managed instance groups, DEV and INT: Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
-    gaps:
-      - Approvals (both environments deployed without reviewers)
-      - Regional groups
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51313431684
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51315186825
+    tested: "Java zip package baked into a Compute Engine image, rolled out to regional managed instance groups, DEV and INT: INT after a required review, Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
     fingerprint: 2ad8ef9ce302bdda71cc16708635149590518193ccf3afe4711dd2eff333ad6f
     config:
       ci:
@@ -2300,7 +2295,7 @@ pipelines:
         environments:
           - approval: false
             name: mig-dev
-          - approval: false
+          - approval: true
             name: mig-int
         install_dir: ""
         machine_type: e2-standard-2
@@ -2339,17 +2334,15 @@ pipelines:
     cloud: gcp
     target: kubernetes
     level: ci-cd
-    template_set: 0.41.13
+    template_set: 0.41.14
     date: "2026-12-23"
     where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project
-    tested: "Java image to GKE with Flux, DEV and INT: deploy branches pushed with the job token, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    tested: "Java image to a separate GKE cluster per environment with Flux, DEV and INT: deploy branches pushed with the job token, Artifact Registry, Cloud KMS signature verified before INT and by the INT cluster, smoke tests"
     notes:
-      - "The first DEV deploy timed out waiting for Flux and was retried: the setup page now says to create the deploy branches first"
+      - The INT cluster refused an unsigned image, also when it was pushed to the deploy branch past the pipeline (the Kyverno policy of the setup page, in the form it has since 0.41.15)
     gaps:
-      - Approvals (both environments deployed without reviewers)
-      - Separate clusters per environment (one cluster, two namespaces)
-      - Signature enforcement in the cluster (Kyverno)
-    fingerprint: 93928d1292f6db0d8edb37e4d8e0c2ba325fd5307b0228b5b479c9b1126924df
+      - "Required approvals for INT (they need GitLab Premium): INT was started by hand"
+    fingerprint: bb8dc5625d99c1c4dbe9833c988efc35b3a8f08b9fb472a581f806fe29572548
     config:
       ci:
         default_branch: main
@@ -2373,7 +2366,7 @@ pipelines:
         environments:
           - approval: false
             name: gke-dev
-          - approval: false
+          - approval: true
             name: gke-int
         gitops: flux
         image_name: ""
@@ -2580,13 +2573,10 @@ pipelines:
     template_set: 0.41.14
     date: "2026-12-23"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project
-    tested: "Java image to GKE with Flux, DEV and INT: deploy branches, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
-    gaps:
-      - Approvals (both environments deployed without reviewers)
-      - Branch control checks on the service connections
-      - Flux reading the Azure DevOps repository directly (it read a copy of the deploy branches from a test git server)
-      - Separate clusters per environment (one cluster, two namespaces)
-      - Signature enforcement in the cluster (Kyverno)
+    tested: "Java image to a separate GKE cluster per environment with Flux reading Azure DevOps directly, DEV and INT: INT after an approval, deploy branches, Artifact Registry, Cloud KMS signature verified before INT and by the INT cluster, smoke tests"
+    notes:
+      - INT kept the old version until the approval; branch control was checked on the environments and the service connections
+      - The INT cluster checked signatures with the Kyverno policy of the setup page, in the form it has since 0.41.15, and refused an unsigned image
     fingerprint: 525f2ff036e5237e82488fbedba053297598ea492026f81ba4a23a6f3aba566f
     config:
       ci:
@@ -2612,7 +2602,7 @@ pipelines:
         environments:
           - approval: false
             name: gke-dev
-          - approval: false
+          - approval: true
             name: gke-int
         gitops: flux
         image_name: ""
@@ -2660,11 +2650,9 @@ pipelines:
     template_set: 0.41.14
     date: "2026-12-23"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project
-    tested: "Node.js zip package baked into a Compute Engine image, rolled out to zonal managed instance groups, DEV and INT: Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
-    gaps:
-      - Approvals (both environments deployed without reviewers)
-      - Branch control checks on the service connections
-      - Regional groups
+    tested: "Node.js zip package baked into a Compute Engine image, rolled out to regional managed instance groups, DEV and INT: INT after an approval, Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
+    notes:
+      - INT kept the old version until the approval; branch control was checked on the environments and the service connections
     fingerprint: ad356e9f902430a0590cd3c479283efdc1aaa620aff3761ad45fd72810fffadd
     config:
       ci:
@@ -2692,7 +2680,7 @@ pipelines:
         environments:
           - approval: false
             name: mig-dev
-          - approval: false
+          - approval: true
             name: mig-int
         install_dir: ""
         machine_type: e2-standard-2
@@ -2734,14 +2722,12 @@ pipelines:
     template_set: 0.41.14
     date: "2026-12-23"
     where: Jenkins LTS in Docker (multibranch job), throwaway Google Cloud project
-    tested: "Go zip package baked into a Compute Engine image, rolled out to zonal managed instance groups, DEV and INT: Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests, rollback of a broken release"
+    tested: "Go zip package baked into a Compute Engine image, rolled out to regional managed instance groups, DEV and INT: INT after an approval, Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests, rollback of a broken release"
     notes:
       - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
-      - A release that failed its health check was rolled back to the previous one in a separate run
-    gaps:
-      - Approvals (both environments deployed without reviewers)
-      - Regional groups
-    fingerprint: 78417f6f09bce86dd1bd8c96bde6ba52b3c8cc473fe8208763475a9f69733de0
+      - A user without the approval right could not start INT; INT kept the old version until an approver did
+      - A release that failed its health check was rolled back to the previous one in a separate run, on zonal groups
+    fingerprint: c17be09fe9bc21b2ff9f01d7092e6e182804ff8ccd1a9bdcbd8640ff29dc8b7b
     config:
       ci:
         agent_label: docker
@@ -2767,7 +2753,7 @@ pipelines:
         environments:
           - approval: false
             name: mig-dev
-          - approval: false
+          - approval: true
             name: mig-int
         install_dir: ""
         machine_type: e2-standard-2
@@ -3988,6 +3974,222 @@ pipelines:
       registry:
         repository: ""
         type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: gitlab-ci-mig
+    ci: gitlab-ci
+    cloud: gcp
+    target: mig
+    level: ci-cd
+    template_set: 0.41.14
+    date: "2026-12-23"
+    where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project
+    tested: "Java (Gradle) zip package baked into a Compute Engine image, rolled out to regional managed instance groups, DEV and INT: Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
+    gaps:
+      - "Required approvals for INT (they need GitLab Premium): INT was started by hand"
+    fingerprint: 497cf85aa65e051469f8a8b1fc360fff4f7906a38983401bc2170eb0f2712f29
+    config:
+      ci:
+        default_branch: main
+        gitlab_url: https://gitlab.com
+        renovate: true
+        repository: example-org/e2e-app
+        runner_tags: []
+        system: gitlab-ci
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: gitlab
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        base_image: projects/example-delivery/global/images/family/e2e-base
+        candidate_bucket: example-delivery-candidate
+        environments:
+          - approval: false
+            name: mig-dev
+          - approval: true
+            name: mig-int
+        install_dir: ""
+        machine_type: e2-standard-2
+        release_bucket: example-delivery-release
+        service: ""
+        smoke_command: ""
+        smoke_path: /health
+        target: mig
+      language:
+        id: java-gradle
+        jar_path: build/libs/app.jar
+        java_version: 21
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        repository: ""
+        type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: jenkins-cloud-run-function
+    ci: jenkins
+    cloud: gcp
+    target: cloud-run
+    level: ci-cd
+    template_set: 0.41.14
+    date: "2026-12-23"
+    where: Jenkins LTS in Docker (multibranch job), throwaway Google Cloud project
+    tested: "Python (Poetry) event function as an image to Google Cloud Run, DEV and INT: INT after an approval, a Pub/Sub event sent through Eventarc to the new private revision and its answer awaited, Artifact Registry, Cloud KMS signature verified before INT"
+    notes:
+      - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
+      - A user without the approval right could not start INT; INT kept the old version until an approver did
+    fingerprint: 1eadd61189433733c9b33e30378f8cd507a65eccbe354eeb3ff357a36c4251b5
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: e2e/app
+        system: jenkins
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: jenkins
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        container: ""
+        environments:
+          - approval: false
+            name: evt-dev
+          - approval: true
+            name: evt-int
+        function_signature: cloudevent
+        function_target: on_order
+        smoke_command: sh scripts/send-test-event.sh
+        smoke_path: ""
+        target: cloud-run
+      language:
+        id: python-poetry
+        poetry_version: 2.5.2
+        python_version: "3.13"
+        start: app.py
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: ""
+        location: us-central1
+        project: ""
+        repository: ""
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: azure-devops-cloud-run-function
+    ci: azure-devops
+    cloud: gcp
+    target: cloud-run
+    level: ci-cd
+    template_set: 0.41.14
+    date: "2026-12-23"
+    where: Azure DevOps Microsoft-hosted agents, private throwaway project
+    tested: "Python (pip) HTTP function as an image to Google Cloud Run, DEV and INT: INT after an approval, Functions Framework, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    notes:
+      - INT kept the old version until the approval; branch control was checked on the environments and the service connections
+    fingerprint: 4b274e9a12a69e8de43cc73b3774484e57447d9e180e317f883b0a0e4df8d741
+    config:
+      ci:
+        default_branch: main
+        organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
+        pool: ""
+        renovate: true
+        repository: example-org/e2e-app
+        system: azure-devops
+        vm_image: ubuntu-24.04
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: azure-devops
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        container: ""
+        environments:
+          - approval: false
+            name: gfn-dev
+          - approval: true
+            name: gfn-int
+        function_signature: http
+        function_target: parcel_price
+        smoke_command: ""
+        smoke_path: /health
+        target: cloud-run
+      language:
+        id: python-pip
+        python_version: "3.13"
+        start: app.py
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: ""
+        location: us-central1
+        project: ""
+        repository: ""
+        type: artifact-registry
       security:
         fail_on: high
         iac_mode: warn

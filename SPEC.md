@@ -600,6 +600,16 @@ F. CLI wizard + dry-run, validate/upgrade, local UI. Then tier-2 languages. (`va
 - Deploy accounts need Compute Instance Admin (v1) in the group's project (no narrower predefined role covers templates and group updates; custom role documented). Golden cases `gha-python-uv-mig`, `gl-java-gradle-mig`, `jk-go-mig`, `az-node-mig`. **To verify on a real project:** the startup-script bake and guest attribute, `gcloud storage cp` with the external_account credentials, template copy for regional templates, and the rollback path.
 - Also fixed: NEXT_STEPS step 1 named `aws-permissions.md` for Google Cloud pipelines.
 
+### 2026-12-23: Google Cloud with approvals, regional groups, separate clusters and event functions (template set 0.41.15)
+
+- No template changes: these runs close the gaps that the entries for 0.41.13 and 0.41.14 list. The pipelines were generated with 0.41.14.
+- Verified with an approval before INT, where INT kept the old version until it was given: Cloud Run and a Python function (GitHub Actions, required reviewer), an event function (Jenkins), a Python function (Azure DevOps), and managed instance groups (GitHub Actions, Jenkins and Azure DevOps). On Jenkins, a user without the approval right was refused. On Azure DevOps, branch control was checked on the environments and the service connections. GitLab's required approvals need Premium, so INT was started by hand there.
+- Verified: regional managed instance groups in three zones from all four CI systems; GKE with one cluster per environment (GitLab CI and Azure DevOps, Flux); Flux reading an Azure DevOps repository directly, with a read-only token over HTTPS; a private CloudEvent function that received a Pub/Sub event through Eventarc in each environment.
+- Verified on GKE with Kyverno 1.20: the `ImageValidatingPolicy` of `kubernetes-setup.md` accepted signed releases and refused unsigned, foreign and tagged images, also in init containers and Deployments. An unsigned image pushed to the INT deploy branch past the pipeline was refused, Flux reported why, and the running version stayed. For Amazon ECR, only the registry pattern was tested, not reading signatures.
+- Fixed: Assess recognises the `ImageValidatingPolicy` as signature verification in the cluster (`TestKyvernoPolicies`). It knew only the older `ClusterPolicy`.
+- The base images refreshed in 0.41.15 make every badge from an earlier template set whose pipeline uses them read "older version, run again", these included.
+- Not covered: PROD (the runs had DEV and INT), separate clusters and Kyverno with Argo CD on GKE, event functions from the other CI systems.
+
 ### 2026-12-23: Azure App Service, AKS and scale sets from every CI system; signature policy for current Kyverno (template set 0.41.15)
 
 - Verified, DEV from CI and INT after an approval, with the Azure Key Vault signature checked before INT: App Service (container and zip) and AKS (Argo CD from GitHub Actions and Jenkins, Flux from GitLab CI and Azure DevOps) on separate DEV and INT clusters, VM Scale Sets with two instances in INT (GitHub Actions, GitLab CI and Jenkins), and Container Apps and Functions from Jenkins. Each has a proof page.

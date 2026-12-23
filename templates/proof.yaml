@@ -926,30 +926,30 @@ proofs:
     missing:
       - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
   - id: github-actions-cloud-run
-    template_set: 0.41.12
+    template_set: 0.41.14
     date: "2026-12-23"
     runs:
       - title: CI
-        number: "#70"
-        started: "2026-12-23T02:08:45Z"
-        seconds: 288
+        number: "#99"
+        started: "2026-12-23T09:50:35Z"
+        seconds: 259
         jobs:
           - { name: "Build and test", seconds: 8 }
-          - { name: "Code security scans", seconds: 64 }
-          - { name: "Build and scan image", seconds: 50 }
-          - { name: "Push candidate", seconds: 52 }
-          - { name: "Deploy to GCP-DEV", seconds: 52 }
-          - { name: "Promote, sign and release", seconds: 52 }
+          - { name: "Code security scans", seconds: 63 }
+          - { name: "Build and scan image", seconds: 43 }
+          - { name: "Push candidate", seconds: 36 }
+          - { name: "Deploy to GCP-DEV", seconds: 44 }
+          - { name: "Promote, sign and release", seconds: 55 }
       - title: CD
-        number: "#38"
-        started: "2026-12-23T02:13:35Z"
-        seconds: 88
+        number: "#52"
+        started: "2026-12-23T09:54:56Z"
+        seconds: 128
         jobs:
-          - { name: "Release to deploy", seconds: 6 }
-          - { name: "Deploy to GCP-INT", seconds: 73 }
+          - { name: "Release to deploy", seconds: 4 }
+          - { name: "Deploy to GCP-INT", seconds: 64 }
     signature:
       kind: image
-      digest: "sha256:ac0de9045da4ecdc830773bc28e97b2b3627b1d15215c9600e36d7b76e6ca722"
+      digest: "sha256:f82a58e16b8d40587514c86784a40ac8708141b070f1f17beb4bb77f70f9e792"
       signed_with: "Google Cloud KMS key"
       verified: "Signature and SBOM attestation verified before the INT deploy"
     deploys:
@@ -959,9 +959,9 @@ proofs:
       - file: github-actions-cloud-run-ci.webp
         caption: "The CI run: every job passed"
       - file: github-actions-cloud-run-cd.webp
-        caption: "The deployment run: every environment passed"
+        caption: "The deployment run: INT deployed after a review, shown at the bottom"
     missing:
-      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+      - "No screenshot of the running app was taken before the next test replaced it. Each environment's answer to the smoke test is listed instead."
   - id: gitlab-ci-cloud-run
     template_set: 0.41.12
     date: "2026-12-23"
@@ -1084,30 +1084,30 @@ proofs:
       - file: gitlab-ci-cloud-run-function-app.webp
         caption: "The function deployed to INT, answering a request"
   - id: github-actions-cloud-run-function
-    template_set: 0.41.13
+    template_set: 0.41.14
     date: "2026-12-23"
     runs:
       - title: CI
-        number: "#73"
-        started: "2026-12-23T02:55:14Z"
-        seconds: 310
+        number: "#101"
+        started: "2026-12-23T09:57:48Z"
+        seconds: 237
         jobs:
-          - { name: "Build and test", seconds: 9 }
-          - { name: "Code security scans", seconds: 83 }
-          - { name: "Build and scan image", seconds: 57 }
-          - { name: "Push candidate", seconds: 44 }
-          - { name: "Deploy to GCP-DEV", seconds: 50 }
-          - { name: "Promote, sign and release", seconds: 57 }
+          - { name: "Build and test", seconds: 7 }
+          - { name: "Code security scans", seconds: 49 }
+          - { name: "Build and scan image", seconds: 37 }
+          - { name: "Push candidate", seconds: 39 }
+          - { name: "Deploy to GCP-DEV", seconds: 47 }
+          - { name: "Promote, sign and release", seconds: 47 }
       - title: CD
-        number: "#39"
-        started: "2026-12-23T03:00:25Z"
-        seconds: 81
+        number: "#53"
+        started: "2026-12-23T10:01:47Z"
+        seconds: 115
         jobs:
-          - { name: "Release to deploy", seconds: 5 }
-          - { name: "Deploy to GCP-INT", seconds: 68 }
+          - { name: "Release to deploy", seconds: 4 }
+          - { name: "Deploy to GCP-INT", seconds: 65 }
     signature:
       kind: image
-      digest: "sha256:5192b0a25eb4fcbe802f5ff94fec4ff0fd75ccd3954a3a521efda563f0ac1221"
+      digest: "sha256:e4f0a8ce7e20e78f33f325312d94b5b1b2f73322e90112c883857eb30da369c2"
       signed_with: "Google Cloud KMS key"
       verified: "Signature and SBOM attestation verified before the INT deploy"
     deploys:
@@ -1117,7 +1117,7 @@ proofs:
       - file: github-actions-cloud-run-function-ci.webp
         caption: "The CI run: every job passed"
       - file: github-actions-cloud-run-function-cd.webp
-        caption: "The deployment run: every environment passed"
+        caption: "The deployment run: INT deployed after a review, shown at the bottom"
       - file: github-actions-cloud-run-function-app.webp
         caption: "The function deployed to INT, answering a request"
   - id: github-actions-mig
@@ -1125,26 +1125,25 @@ proofs:
     date: "2026-12-23"
     runs:
       - title: CI
-        number: "#92"
-        started: "2026-12-23T06:49:40Z"
-        seconds: 556
-        attempt: 2
+        number: "#105"
+        started: "2026-12-23T10:48:44Z"
+        seconds: 561
         jobs:
-          - { name: "Build and test", seconds: 13 }
-          - { name: "Code security scans", seconds: 48 }
-          - { name: "Build package", seconds: 11 }
-          - { name: "Zip and scan package", seconds: 50 }
-          - { name: "Upload candidate", seconds: 36 }
-          - { name: "Bake image", seconds: 239 }
-          - { name: "Deploy to MIG-DEV", seconds: 116 }
-          - { name: "Promote, sign and release", seconds: 45 }
+          - { name: "Build and test", seconds: 10 }
+          - { name: "Code security scans", seconds: 47 }
+          - { name: "Build package", seconds: 15 }
+          - { name: "Zip and scan package", seconds: 39 }
+          - { name: "Upload candidate", seconds: 32 }
+          - { name: "Bake image", seconds: 257 }
+          - { name: "Deploy to MIG-DEV", seconds: 118 }
+          - { name: "Promote, sign and release", seconds: 48 }
       - title: CD
-        number: "#47"
-        started: "2026-12-23T06:58:58Z"
-        seconds: 137
+        number: "#56"
+        started: "2026-12-23T10:58:07Z"
+        seconds: 234
         jobs:
-          - { name: "Release to deploy", seconds: 8 }
-          - { name: "Deploy to MIG-INT", seconds: 121 }
+          - { name: "Release to deploy", seconds: 5 }
+          - { name: "Deploy to MIG-INT", seconds: 179 }
     signature:
       kind: package
       digest: "sha256:7fb0561b55d56b8976c46b4ff579c2fb0a1c580955899fb74f3a2e55eee0bee6"
@@ -1155,32 +1154,31 @@ proofs:
       - { env: MIG-INT, answer: 200 }
     shots:
       - file: github-actions-mig-ci.webp
-        caption: "The CI run: every job passed. The first attempt was cancelled because another test was using the same servers"
+        caption: "The CI run: every job passed"
       - file: github-actions-mig-cd.webp
-        caption: "The deployment run: every environment passed"
+        caption: "The deployment run: INT deployed after a review, shown at the bottom"
       - file: github-actions-mig-app.webp
         caption: "The app deployed to INT, answering its health check"
   - id: gitlab-ci-gke-flux
-    template_set: 0.41.13
+    template_set: 0.41.14
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#3236916183"
-        started: "2026-12-23T03:14:21Z"
-        seconds: 500
-        attempt: 2
+        number: "#3238225478"
+        started: "2026-12-23T10:15:29Z"
+        seconds: 564
         jobs:
-          - { name: "build", seconds: 29 }
-          - { name: "code-scan", seconds: 77 }
-          - { name: "build-image", seconds: 126 }
-          - { name: "push-candidate", seconds: 57 }
-          - { name: "deploy-gke-dev", seconds: 27 }
-          - { name: "promote", seconds: 67 }
-          - { name: "release", seconds: 23 }
-          - { name: "deploy-gke-int", seconds: 123 }
+          - { name: "build", seconds: 22 }
+          - { name: "code-scan", seconds: 78 }
+          - { name: "build-image", seconds: 125 }
+          - { name: "push-candidate", seconds: 63 }
+          - { name: "deploy-gke-dev", seconds: 62 }
+          - { name: "promote", seconds: 68 }
+          - { name: "release", seconds: 28 }
+          - { name: "deploy-gke-int", seconds: 139 }
     signature:
       kind: image
-      digest: "sha256:83e01575fb1500bfa95a8e82979c2de96000faba0de951bc7ceb143d03ca5739"
+      digest: "sha256:5174f9ffb3b24c45bada1a3ed95c07b43dd70cf491ba548609066f6efeeb32a2"
       signed_with: "Google Cloud KMS key"
       verified: "Signature and SBOM attestation verified before the INT deploy"
     deploys:
@@ -1188,7 +1186,7 @@ proofs:
       - { env: GKE-INT, answer: 200 }
     shots:
       - file: gitlab-ci-gke-flux.webp
-        caption: "The pipeline: every job passed, the DEV deploy on its second attempt"
+        caption: "The pipeline: every job passed"
       - file: gitlab-ci-gke-flux-app.webp
         caption: "The app deployed to INT, answering its health check"
   - id: github-actions-gke-argocd
@@ -1266,24 +1264,24 @@ proofs:
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#10"
-        started: "2026-12-23T06:56:58Z"
-        seconds: 905
+        number: "#3"
+        started: "2026-12-23T10:32:01Z"
+        seconds: 1030
         jobs:
-          - { name: "Prepare", seconds: 3 }
-          - { name: "Build and test", seconds: 5 }
-          - { name: "Code security scans", seconds: 15 }
-          - { name: "Build package", seconds: 6 }
-          - { name: "Zip and scan package", seconds: 5 }
-          - { name: "Upload candidate", seconds: 20 }
-          - { name: "Bake image", seconds: 521 }
-          - { name: "Deploy to MIG-DEV", seconds: 120 }
-          - { name: "Promote, sign and release", seconds: 65 }
-          - { name: "Release to deploy", seconds: 2 }
-          - { name: "Deploy to MIG-INT", seconds: 136 }
+          - { name: "Prepare", seconds: 2 }
+          - { name: "Build and test", seconds: 16 }
+          - { name: "Code security scans", seconds: 85 }
+          - { name: "Build package", seconds: 19 }
+          - { name: "Zip and scan package", seconds: 13 }
+          - { name: "Upload candidate", seconds: 28 }
+          - { name: "Bake image", seconds: 12 }
+          - { name: "Deploy to MIG-DEV", seconds: 221 }
+          - { name: "Promote, sign and release", seconds: 145 }
+          - { name: "Release to deploy", seconds: 17 }
+          - { name: "Deploy to MIG-INT", seconds: 454 }
     signature:
       kind: package
-      digest: "sha256:ac85ca10d808476a50cd2e782303316f981c6eaf20f276b01e8bc17507c551b2"
+      digest: "sha256:6a47763d61f13f33d2facc95e0fdb2cd063383df41355aaa1699a993e2f18a24"
       signed_with: "Google Cloud KMS key"
       verified: "Signature and SBOM attestation verified before the INT deploy"
     deploys:
@@ -1295,27 +1293,27 @@ proofs:
       - file: jenkins-mig-app.webp
         caption: "The app deployed to INT, answering its health check"
       - file: jenkins-mig-rollback.webp
-        caption: "A separate run (#9) with a release broken on purpose: the DEV deploy failed, the previous release was put back, and nothing went on to INT"
+        caption: "An earlier, separate run with a release broken on purpose: the DEV deploy failed, the previous release was put back, and nothing went on to INT"
   - id: azure-devops-gke-flux
     template_set: 0.41.14
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#20261223.1"
-        started: "2026-12-23T05:24:46Z"
-        seconds: 1265
+        number: "#20261223.2"
+        started: "2026-12-23T09:13:10Z"
+        seconds: 4840
         jobs:
-          - { name: "Build and test", seconds: 43 }
-          - { name: "Code security scans", seconds: 81 }
-          - { name: "Build and scan image", seconds: 123 }
-          - { name: "Push candidate", seconds: 161 }
-          - { name: "Deploy to GKE-DEV", seconds: 99 }
-          - { name: "Promote, sign and release", seconds: 191 }
-          - { name: "Release to deploy", seconds: 8 }
-          - { name: "Deploy to GKE-INT", seconds: 222 }
+          - { name: "Build and test", seconds: 35 }
+          - { name: "Code security scans", seconds: 70 }
+          - { name: "Build and scan image", seconds: 126 }
+          - { name: "Push candidate", seconds: 151 }
+          - { name: "Deploy to GKE-DEV", seconds: 27 }
+          - { name: "Promote, sign and release", seconds: 205 }
+          - { name: "Release to deploy", seconds: 15 }
+          - { name: "Deploy to GKE-INT", seconds: 188 }
     signature:
       kind: image
-      digest: "sha256:9bc7e47470856ec80c772f158457dc72c3146815085f3c28f39e0e07e4392d6f"
+      digest: "sha256:44f9d3ce357d24dcb88f02237c748b1286c1bdcb566f8a3bab790bcd28633cdf"
       signed_with: "Google Cloud KMS key"
       verified: "Signature and SBOM attestation verified before the INT deploy"
     deploys:
@@ -1323,7 +1321,7 @@ proofs:
       - { env: GKE-INT, answer: 200 }
     shots:
       - file: azure-devops-gke-flux.webp
-        caption: "The pipeline run: every stage passed"
+        caption: "The pipeline run: every stage passed, INT after its checks and approval"
       - file: azure-devops-gke-flux-app.webp
         caption: "The app deployed to INT, answering its health check"
   - id: azure-devops-mig
@@ -1331,23 +1329,23 @@ proofs:
     date: "2026-12-23"
     runs:
       - title: Pipeline
-        number: "#20261223.3"
-        started: "2026-12-23T06:02:15Z"
-        seconds: 1507
+        number: "#20261223.1"
+        started: "2026-12-23T10:11:04Z"
+        seconds: 4679
         jobs:
-          - { name: "Build and test", seconds: 28 }
-          - { name: "Code security scans", seconds: 81 }
-          - { name: "Build package", seconds: 31 }
-          - { name: "Zip and scan package", seconds: 48 }
-          - { name: "Upload candidate", seconds: 98 }
-          - { name: "Bake image", seconds: 321 }
-          - { name: "Deploy to MIG-DEV", seconds: 291 }
-          - { name: "Promote, sign and release", seconds: 191 }
-          - { name: "Release to deploy", seconds: 8 }
-          - { name: "Deploy to MIG-INT", seconds: 309 }
+          - { name: "Build and test", seconds: 24 }
+          - { name: "Code security scans", seconds: 71 }
+          - { name: "Build package", seconds: 21 }
+          - { name: "Zip and scan package", seconds: 47 }
+          - { name: "Upload candidate", seconds: 82 }
+          - { name: "Bake image", seconds: 322 }
+          - { name: "Deploy to MIG-DEV", seconds: 235 }
+          - { name: "Promote, sign and release", seconds: 181 }
+          - { name: "Release to deploy", seconds: 4 }
+          - { name: "Deploy to MIG-INT", seconds: 296 }
     signature:
       kind: package
-      digest: "sha256:0b4b7727f97d4c88290567d94ee13195488990b4a2d3db88e100efe1217f910f"
+      digest: "sha256:2df569c5397a95404e471ddb64599fcd1010a22485b98d3b7c7f0b465f00e165"
       signed_with: "Google Cloud KMS key"
       verified: "Signature and SBOM attestation verified before the INT deploy"
     deploys:
@@ -1355,7 +1353,7 @@ proofs:
       - { env: MIG-INT, answer: 200 }
     shots:
       - file: azure-devops-mig.webp
-        caption: "The pipeline run: every stage passed"
+        caption: "The pipeline run: every stage passed, INT after its checks and approval"
       - file: azure-devops-mig-app.webp
         caption: "The app deployed to INT, answering its health check"
   - id: github-actions-app-service
@@ -1917,3 +1915,98 @@ proofs:
         caption: "The app deployed to INT"
       - file: github-actions-vmss-rollback.webp
         caption: "A separate deployment run with a release broken on purpose: the INT upgrade failed, the previous image was put back and the job failed"
+  - id: gitlab-ci-mig
+    template_set: 0.41.14
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#3237827760"
+        started: "2026-12-23T08:40:17Z"
+        seconds: 991
+        jobs:
+          - { name: "build", seconds: 42 }
+          - { name: "code-scan", seconds: 88 }
+          - { name: "package", seconds: 34 }
+          - { name: "package-scan", seconds: 77 }
+          - { name: "upload-candidate", seconds: 51 }
+          - { name: "bake", seconds: 272 }
+          - { name: "deploy-mig-dev", seconds: 195 }
+          - { name: "promote", seconds: 76 }
+          - { name: "release", seconds: 19 }
+          - { name: "deploy-mig-int", seconds: 212 }
+    signature:
+      kind: package
+      digest: "sha256:917e04cd0d1e3c390b96fcd0fa4f1dc79af4b64aacf66bbe6e776c8e20a1f00c"
+      signed_with: "Google Cloud KMS key"
+      verified: "Signature and SBOM attestation verified before the INT deploy"
+    deploys:
+      - { env: MIG-DEV, answer: 200 }
+      - { env: MIG-INT, answer: 200 }
+    shots:
+      - file: gitlab-ci-mig.webp
+        caption: "The pipeline: every job passed"
+      - file: gitlab-ci-mig-app.webp
+        caption: "The app deployed to INT, answering its health check"
+  - id: jenkins-cloud-run-function
+    template_set: 0.41.14
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#1"
+        started: "2026-12-23T09:16:57Z"
+        seconds: 3170
+        jobs:
+          - { name: "Prepare", seconds: 6 }
+          - { name: "Build and test", seconds: 233 }
+          - { name: "Code security scans", seconds: 1527 }
+          - { name: "Build and scan image", seconds: 279 }
+          - { name: "Push candidate", seconds: 345 }
+          - { name: "Deploy to EVT-DEV", seconds: 134 }
+          - { name: "Promote, sign and release", seconds: 185 }
+          - { name: "Release to deploy", seconds: 7 }
+          - { name: "Deploy to EVT-INT", seconds: 368 }
+    signature:
+      kind: image
+      digest: "sha256:80dbd843ca8a8e4c4a4e92bdd0cb8f70e9fa6d3262a5522c976975f15dd558ca"
+      signed_with: "Google Cloud KMS key"
+      verified: "Signature and SBOM attestation verified before the INT deploy"
+    deploys:
+      - { env: EVT-DEV }
+      - { env: EVT-INT }
+    shots:
+      - file: jenkins-cloud-run-function.webp
+        caption: "The pipeline run: every stage passed"
+      - file: jenkins-cloud-run-function-event.webp
+        caption: "The INT smoke test: the new revision handled the test event"
+    missing:
+      - "The function is private and has no web page. Its deploys passed when the new revision answered a test event, so there is no HTTP status to show."
+  - id: azure-devops-cloud-run-function
+    template_set: 0.41.14
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#20261223.1"
+        started: "2026-12-23T09:49:30Z"
+        seconds: 4827
+        jobs:
+          - { name: "Build and test", seconds: 27 }
+          - { name: "Code security scans", seconds: 70 }
+          - { name: "Build and scan image", seconds: 78 }
+          - { name: "Push candidate", seconds: 149 }
+          - { name: "Deploy to GFN-DEV", seconds: 118 }
+          - { name: "Promote, sign and release", seconds: 174 }
+          - { name: "Release to deploy", seconds: 4 }
+          - { name: "Deploy to GFN-INT", seconds: 190 }
+    signature:
+      kind: image
+      digest: "sha256:1ce6460cfc7bf385c24408cc55df5168ee880b92cf83bbc6a8e90362b6ff09a2"
+      signed_with: "Google Cloud KMS key"
+      verified: "Signature and SBOM attestation verified before the INT deploy"
+    deploys:
+      - { env: GFN-DEV, answer: 200 }
+      - { env: GFN-INT, answer: 200 }
+    shots:
+      - file: azure-devops-cloud-run-function.webp
+        caption: "The pipeline run: every stage passed, INT after its checks and approval"
+      - file: azure-devops-cloud-run-function-app.webp
+        caption: "The function deployed to INT, answering a request"

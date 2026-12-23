@@ -1,15 +1,15 @@
 {
   "config_sha256": "bc38aa4789059b3547d14472f54ab3484444e5dd549b0f1fb64d224f2f334b49",
   "files": {
-    ".azure-pipelines/gpstudio-ci.yml": "0b0f21e475d45f64b0278d9a3adb7184ec7effe4e49f7cd05c41c6a7c60d4af7",
-    ".gpstudio/NEXT_STEPS.md": "dc88b0c95ffcbb206c67eb8e3f65d20bf6dbfe6698d755f6a0b033962a38d943",
-    ".gpstudio/architecture.md": "6ae699518874e4a3c39c5555a6f2a59c22bc85e018c951e1cb2c311f85d0b89e",
-    ".gpstudio/aws-permissions.md": "b271c64ef59cddc8d6b20d69f03d1e35f026b65893e0059b6de14233bd575940",
+    ".azure-pipelines/gpstudio-ci.yml": "d72d324b8d70a47e46b468fd87acca6c11c8a38774a31ce320bef8d64b07fb9e",
+    ".gpstudio/NEXT_STEPS.md": "de97ebd62dcbd115b597d9340d9a1745196ada2fe6da61bfd71ba3e58987725b",
+    ".gpstudio/architecture.md": "8d9651d97418847a27bf4b0ce9929dfd85c2e56d791596ca4d0b501696d1ebb9",
+    ".gpstudio/aws-permissions.md": "ba54c3427769ceb6beecf1b5a511e37e9c9f45780ae7e790f9e50ae50de74210",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/ecs-deploy.sh": "1186e6e580aee9dc8d60d992012cde4f8ed5366056559f3dfc8a7688a3645811",
-    ".gpstudio/deploy/smoke-test.sh": "867ef83a2252b7438ffe1a5d0ed1a4ebcd440f1431f83b8dadeb04c2e80d1b9c",
-    ".gpstudio/policy.yaml": "9e420484bd999556056b6f9fafa579cfb35ac1dfe2cc8659f3df56bdd995e5d3",
-    "Dockerfile": "77b6d0458c50fc1406b72095dd7e667245475999871b6fe3afd473f53f6a5e2d"
+    ".gpstudio/deploy/ecs-deploy.sh": "7878385ef2b5d40e8f59117828d46d853cb7e3dfd42b36d8a3d57237a15db5e6",
+    ".gpstudio/deploy/smoke-test.sh": "2692d82c96d305bb671d7a9a46fc9e6b59e1a3a732c5f559ecf43662f4866c0d",
+    ".gpstudio/policy.yaml": "019def40b7b7e1daefd7c19a56d57a8c75e22d0019cc4b4d8068bce51a864a3e",
+    "Dockerfile": "0add166c288fbb8ee581f699221a5d82e585a2ac515f1a63bd718e83f65291fe"
   },
   "generator": "GP Studio",
   "modules": {
@@ -19,5 +19,5 @@
     "language": "python-pip@0.3.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.15"
+  "template_set": "0.41.16"
 }

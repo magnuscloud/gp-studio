@@ -247,6 +247,27 @@ func TestLinksAreNotFollowed(t *testing.T) {
 	}
 }
 
+// A Kyverno policy in the repository counts as signature verification in the
+// cluster: the ClusterPolicy of older Kyverno versions and the
+// ImageValidatingPolicy that replaces it.
+func TestKyvernoPolicies(t *testing.T) {
+	for name, policy := range map[string]string{
+		"ClusterPolicy":         "apiVersion: kyverno.io/v1\nkind: ClusterPolicy\nspec:\n  rules:\n    - verifyImages: []\n",
+		"ImageValidatingPolicy": "apiVersion: policies.kyverno.io/v1\nkind: ImageValidatingPolicy\nspec:\n  validations:\n    - expression: images.containers.map(i, verifyImageSignatures(i, [attestors.release])).all(e, e > 0)\n",
+	} {
+		repo := t.TempDir()
+		write(t, repo, ".github/workflows/ci.yml", minimal+"      - run: aws ecs update-service --cluster x --service y\n")
+		write(t, repo, "k8s/policy.yaml", policy)
+		found := false
+		for _, f := range run(t, repo, assess.Options{}).Findings {
+			found = found || strings.Contains(f.Message, "a Kyverno policy in the repository verifies image signatures")
+		}
+		if !found {
+			t.Errorf("%s: the policy was not recognised", name)
+		}
+	}
+}
+
 func TestNoPipelines(t *testing.T) {
 	cat, ts := load(t)
 	if _, err := assess.Assess(t.TempDir(), cat, ts, assess.Options{}); err == nil || !strings.Contains(err.Error(), "no pipeline files") {

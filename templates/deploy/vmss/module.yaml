@@ -1,6 +1,6 @@
 id: vmss
 kind: deploy
-version: 0.1.3
+version: 0.1.4
 title: Azure Virtual Machine Scale Sets (gallery image)
 short: "VM Scale Sets"
 # Bakes each candidate zip package into an Azure Compute Gallery image

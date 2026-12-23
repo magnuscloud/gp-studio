@@ -1,16 +1,16 @@
 {
   "config_sha256": "829ca64c89489521198211db5241975af7aa2411538e64425d9d8d93006cfdc4",
   "files": {
-    ".github/workflows/gpstudio-cd.yml": "641609b0be61b2ec4ee0d38cc3813b9361645cb84aefddeb683afef73dfd0915",
-    ".github/workflows/gpstudio-ci.yml": "95fb59f43e5639004354b501802697c1a769a7d1f5f65c6c8563256673cae6fa",
-    ".gpstudio/NEXT_STEPS.md": "decca519889d50d8539bc98de3fbee8e8767f894ceaaa63129342c4c18c6f92a",
-    ".gpstudio/architecture.md": "3212bf3c1fcaa2fb561dff67816985ecad8b6bbfeaeffe05171b9abd8eeb6a84",
-    ".gpstudio/aws-permissions.md": "3ff445b4ded50842ee747356c5a2ae83665ecd2ba0e90f447ecbb31f143589df",
+    ".github/workflows/gpstudio-cd.yml": "f1a265c0592146a8fb0a05a775a1caad3c45883ebf8d5733c5c310ff718ba937",
+    ".github/workflows/gpstudio-ci.yml": "206bc3311a0855df7db9d53e64dc56c5721e1b4cb66e40d85b93bc8dc607f9e7",
+    ".gpstudio/NEXT_STEPS.md": "b03f694e6fd28c87e15455fb7e7560a69864df0c9f11ae8e6951a5d9db19cf94",
+    ".gpstudio/architecture.md": "27ca901f345467e3570b767d28e0de9b1aa4be463a65e6ead259276e788a8e56",
+    ".gpstudio/aws-permissions.md": "b1be7aa2a061336a20ca84798cf02d5c0973880781717ed082f657cf3f3709b5",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/ecs-deploy.sh": "6a45a35f948d255ca22cf5228c0d5d309f01835532e2de0339ba5e26e36d3f79",
-    ".gpstudio/deploy/smoke-test.sh": "a7c818f4601a1281388c85f3930d9f3d30ac7e1c18e519cbaa3a54525b03cc66",
-    ".gpstudio/policy.yaml": "b9ca987f35f60d9829c024e9b0c21130021dc714733af36cadcd59a0e5a0758c",
-    "Dockerfile": "8e63ed116b38eeff1fb859907e2f093d7adf7ba47d41d20000586aa3c1bfb608"
+    ".gpstudio/deploy/ecs-deploy.sh": "b36da8f766df416ce3b22081cd414ba5d9f96653edd09c0caadd68890bdb69f2",
+    ".gpstudio/deploy/smoke-test.sh": "23b240e53b9b66d88b5bdc67fee94087cec200e9f19a294a7332d954c8f7cf58",
+    ".gpstudio/policy.yaml": "a351e561ed59ae4abbbf37dab27e29bbfa8e97ec55f40d025b99301c159dca60",
+    "Dockerfile": "df099482362d14ca49ccc500a753c26dda6e373df7dcd0a17a8c3ca91bd94fa5"
   },
   "generator": "GP Studio",
   "modules": {
@@ -20,5 +20,5 @@
     "language": "java-maven@0.3.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.15"
+  "template_set": "0.41.16"
 }

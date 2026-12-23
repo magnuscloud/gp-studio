@@ -1,24 +1,24 @@
 {
   "config_sha256": "af21f599c234575c1aa7b72a83d66c0b0b28fe642aeadbb3d16dc188c029d3b7",
   "files": {
-    ".azure-pipelines/gpstudio-ci.yml": "d9f06c131bc1de9e717de2b3845a149c9a474734b22a40402868b115a42e2afd",
-    ".gpstudio/NEXT_STEPS.md": "3e101a444da17146d5a693544620263ea65010a83930ee3a96bdc0a217d1719c",
-    ".gpstudio/architecture.md": "d9313ee994403204ac39070e062cb8868a1b432cb712943f7365ccb28a0f327d",
-    ".gpstudio/azure-permissions.md": "5789a94e32f4c99da482491999d7e3776e88f253c56a6b4963b0bb056fd93428",
+    ".azure-pipelines/gpstudio-ci.yml": "4554132b0586dd84e037e00fb089ac1431ccdc5aef012f63c28e441fc1f9a03b",
+    ".gpstudio/NEXT_STEPS.md": "b9ac6db4eba69ef90dd4568945b717fbc2b194a89315cc7f2d9b1a5d64d410ff",
+    ".gpstudio/architecture.md": "35254523a7d0b6bc1c7518e79ac91cae6bd18c19472e29549b64b6c2c17276f8",
+    ".gpstudio/azure-permissions.md": "c58d266307b67a98d05a5decdb049dbb76e7f49438c1234dae95fed3119c9cff",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/image-bake.sh": "c28ece50e793b9419f5ecbba6ae43dbbff8733ded3df16d70f839afbd2b5de07",
-    ".gpstudio/deploy/smoke-test.sh": "e2a7a93bfbdec231346bc0a4765da91c6a36e9aeccfea8fc50c7518b18832448",
-    ".gpstudio/deploy/vm-install.sh": "556e0b2a2de8ad34da69e137f1556be02b33e71b03c2c258a49e31b3401db28b",
-    ".gpstudio/deploy/vmss-deploy.sh": "cb45aa8fab9318307a32a4e51a5cd620d460949f52cb383a8298fb6c04966478",
-    ".gpstudio/policy.yaml": "aad5eb5440f2fa365a3275d691d6414df6b1b162a1f14f87f66ec9e1f83226a8"
+    ".gpstudio/deploy/image-bake.sh": "7e68d46ba3e80390552ed157a548bc3c200a2c724464f7c01171cbd8cf07668c",
+    ".gpstudio/deploy/smoke-test.sh": "9346483860cc057a13b5ec777aa8d7326e3fed9b087ecdd2fef3b73ebd41e056",
+    ".gpstudio/deploy/vm-install.sh": "2d1a2047e9c6eda82d0f4a3f058b46d98ea10a75dd034ae19804dbda0a30b0a8",
+    ".gpstudio/deploy/vmss-deploy.sh": "df12daca5af55342cf5c7e502afbefd21dfe90cfe41fbbc875dfb39bdeb9d501",
+    ".gpstudio/policy.yaml": "ad68eb2476cee34965553a56ec98e7bdd4dfec1a066108bc2e2fed8a85cbc1cc"
   },
   "generator": "GP Studio",
   "modules": {
     "ci": "azure-devops@0.9.1",
     "cloud": "azure@0.1.5",
-    "deploy": "vmss@0.1.3",
+    "deploy": "vmss@0.1.4",
     "language": "dotnet@0.3.2",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.15"
+  "template_set": "0.41.16"
 }

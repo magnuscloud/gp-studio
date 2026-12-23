@@ -406,7 +406,7 @@ func repoFacts(repo *Repository, o *Observed) Repo {
 				s := string(b)
 				if strings.Contains(s, "apiVersion:") && strings.Contains(s, "kind:") {
 					r.IaC = append(r.IaC, "kubernetes")
-					if strings.Contains(s, "kyverno.io") && strings.Contains(s, "verifyImages") {
+					if strings.Contains(s, "kyverno.io") && (strings.Contains(s, "verifyImages") || strings.Contains(s, "verifyImageSignatures")) {
 						r.Kyverno = true
 					}
 				}

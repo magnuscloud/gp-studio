@@ -1,16 +1,16 @@
 {
   "config_sha256": "1f9272cec90ecf7c26ae17c2f952c5b979aea20731eb012949072e4e09dc00b3",
   "files": {
-    ".gitlab/gpstudio-ci.yml": "60e58155dd0545718fa4682b541121419a32b782db9362cac6a90f769fb880a6",
-    ".gpstudio/NEXT_STEPS.md": "032e2b93939c90489e1e870363363a327a7f6faaa525d4480fe18f7f8dd0b123",
-    ".gpstudio/architecture.md": "96c768a9fb49adc43baecb86d6155d35cd44f38ca233119acb5f1e0b44ce63d3",
+    ".gitlab/gpstudio-ci.yml": "d46be392153f226335b89dafa3fb1c50164283b6a8cfada5e348f2de369f5cd8",
+    ".gpstudio/NEXT_STEPS.md": "0efce91c8d93906aa0f898245753c1c9de4cb0d2bed979cf4b6b1ac3c2037a41",
+    ".gpstudio/architecture.md": "04373d9ff78a1968240bef26418eb96d220a95047f7a3f2ced8f996af84373f7",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/image-bake.sh": "a6f2a76c183f84955b0a733ba2c2e8770e2ebd470142754fdcc33100fa17cc3d",
-    ".gpstudio/deploy/mig-deploy.sh": "e548f2cfa4d29f865d56a3e5701b98b4f8b52206c51e1d5b1b46ee3217d40b7d",
-    ".gpstudio/deploy/smoke-test.sh": "66061f24c7a1967e99cfa2f5d6b71eb96430a6bb1b9735497f4294223c6c5684",
-    ".gpstudio/deploy/vm-install.sh": "cb264c53ed1fc68fb8809823019cfe58b5472a81a52c0cc7fafb5fbb010ac956",
-    ".gpstudio/gcp-permissions.md": "a6c365f6ab7247befc79b17b3c02f8f59cfefe2f2c8ffd9ed5c10fad01d673ce",
-    ".gpstudio/policy.yaml": "94fbf1d2bdd8e4eb1da60deaa5bfb9c5a0eac28cde3de9755df8847c82ea021b"
+    ".gpstudio/deploy/image-bake.sh": "27d0648f9cbddd17ffac5c1f29dcab862d2ccc7c6bc12bd204334bb24953e42d",
+    ".gpstudio/deploy/mig-deploy.sh": "0517b4fb76014f69c9c57e4c16cdc484e2e3aae1d23bb49cd296ef0cfe5f6a77",
+    ".gpstudio/deploy/smoke-test.sh": "981e889a0e55307213941c312c5890a675b5748cf6f834b52c85d06e81118cf3",
+    ".gpstudio/deploy/vm-install.sh": "b93f78eae70dcb3fa424d505abddf3b5a21ddd625246942c9e467eee257d1b53",
+    ".gpstudio/gcp-permissions.md": "c9fb6dd7ade129bdd981fedbf5af37728696af611bd254d67f39e9b118ab4bd0",
+    ".gpstudio/policy.yaml": "89cba759def3f8e5eb552ceb282a2838e4d7079c3121d740e808d2fb3f47d022"
   },
   "generator": "GP Studio",
   "modules": {
@@ -20,5 +20,5 @@
     "language": "java-gradle@0.3.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.15"
+  "template_set": "0.41.16"
 }

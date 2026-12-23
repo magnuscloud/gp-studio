@@ -1,15 +1,15 @@
 {
   "config_sha256": "b2d530437093155278b55e803c7110dce645ac0154a2ea73d065f9c6153723f4",
   "files": {
-    ".gitlab/gpstudio-ci.yml": "67a7c27c05cba11ea19a2b308d2d11cbc79f1b4682a32d610e79eea3f9f6cc1f",
-    ".gpstudio/NEXT_STEPS.md": "4a30ec8356c28aa972716f4a7536dd111a7f8dd2481bdce8554dd9542f2efd12",
-    ".gpstudio/architecture.md": "fa401dbc107c306c6b64b4c18ed9795fe64b1065af9e8d17694091ef262fcb4c",
-    ".gpstudio/azure-permissions.md": "e92d47c63899ad39b0d883a173ea2fac01a320d04646312ae8001dc73ddb7728",
+    ".gitlab/gpstudio-ci.yml": "3c62ff739231321c7abf859005e13b8656baf07d872ac7b96fb7f3ec945e5c97",
+    ".gpstudio/NEXT_STEPS.md": "31e0c8e0c942dbbe47b5b1fb3570c44753a7cae98be2f9a314f16852f97afd6c",
+    ".gpstudio/architecture.md": "d13069789793f59810e6a7e6f890ff7fbc99772e415a634a72db944f32a8a91c",
+    ".gpstudio/azure-permissions.md": "984abf3e59c2fec44861f5f696e03d0065890fc777a701e04208bd7a2aa1fa94",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/smoke-test.sh": "2b5f54f95adc8148269bf34b40f7eacd6bcbebbd136352b090c2bed8351105e5",
-    ".gpstudio/deploy/webapp-deploy.sh": "1ed84c20d03767271ebef03379833b863da18d194f292c5b44b2784953ce2bb1",
-    ".gpstudio/policy.yaml": "86bb6948b4ba06098e6d7cb78122aecb5b0ba58ab05c4955a7dd3ca83b3ec14d",
-    "Dockerfile": "5553cbe611336a857c6e178bccc8762d7e0e3f844447385b3685dfdfc6c766e7"
+    ".gpstudio/deploy/smoke-test.sh": "40d13471bf629d57eddb1be5215eafbc8df5acc9ed94d0dcfb0d1f363435ef53",
+    ".gpstudio/deploy/webapp-deploy.sh": "25c73ca3b39e1a3b3d000809db9c0e21de8c8ddf405c562538a857fac7e54bed",
+    ".gpstudio/policy.yaml": "a544d3fe644229e30400a7b862fb9fd48a3f3c32ce6a4782f35c49fb17fb5b03",
+    "Dockerfile": "12440db42b8f6028961e8d3f858c881e0699236df23c1dfa9e25a75a0405e90b"
   },
   "generator": "GP Studio",
   "modules": {
@@ -19,5 +19,5 @@
     "language": "java-maven@0.3.1",
     "registry": "acr@0.1.0"
   },
-  "template_set": "0.41.15"
+  "template_set": "0.41.16"
 }

@@ -2,6 +2,24 @@
 
 Handoff from a design discussion. Read this fully before writing code. Items marked **DECIDED** are settled; items marked **OPEN** need confirmation from the owner before you build on them.
 
+## Current scope (2026-12-23)
+
+This section is the current summary. The sections below it keep the original 2026-12-04 design. Where they differ, this section and the decisions log (section 12) win.
+
+- **Modules:** four equal modules, as the owner decided on 2026-12-06: **Generate** (new secure pipelines), **Assess** (read-only gap analysis of existing pipelines, offline, `docs/design/assess.md`), **Modernize** (pin and update actions and Dockerfiles, `docs/design/assess.md` section 8.1), and **Migrate** (move a pipeline to the golden path, `docs/design/migrate.md`). Each has a CLI command and a UI screen.
+- **CI systems (all four, for Generate, Assess, Modernize and Migrate):** GitHub Actions, GitLab CI, Azure DevOps Pipelines, Jenkins.
+- **Languages:** Java (Maven and Gradle), Node.js (npm, pnpm, Yarn), Python (pip, uv, Poetry), Go, .NET.
+- **Deploy targets (app CI/CD only):**
+  - AWS: ECS, EKS (Argo CD or Flux), EC2 (SSM), EC2 Auto Scaling from baked AMIs, Lambda (zip and image), S3 and CloudFront static sites.
+  - Azure: AKS (GitOps), Container Apps, Functions (zip or image), App Service (container or zip), VM Scale Sets from baked images.
+  - Google Cloud: GKE (GitOps), Cloud Run, Cloud Functions as images, managed instance groups.
+  - Each cloud target is offered on all four CI systems. The Kubernetes GitOps targets (EKS, AKS, GKE) use Argo CD or Flux, as the decisions log records for each CI system.
+- **Infrastructure:** GP Studio never provisions infrastructure. No clusters, networks, IAM roles, registries, KMS keys or Terraform are created. The client's own IaC creates them. The pipeline uses an existing OIDC role, registry and signing key. Settings that used to create them (`cloud.create_oidc_provider`, `registry.create_repository`) are retired and ignored (section 12, 2026-12-05).
+- **Signing and identity:** Cosign signing with a cloud key vault (AWS KMS, Azure Key Vault, Google Cloud KMS) or keyless. Every CI system uses OIDC or federated identity. No long-lived cloud credentials are stored.
+- **Verification:** each generated cell is either verified on a real CI and cloud run or marked as generated only. The UI's Verification column shows which. Real runs are recorded in the decisions log. Google Cloud has no real-project run yet.
+- **Distribution:** GitHub Releases of this repository, with an opt-in `gpstudio version --check`.
+- **Not yet built:** a competitor comparison (backlog, owner's pick), and the regulatory policy packs in section 10.
+
 ## 1. What this is
 
 GP Studio (Golden Path Studio) is a reusable DevSecOps asset for client engagements (owner works at Deloitte India). It **generates secure CI/CD pipeline templates** into an engineer's repo: pipeline files, policy config, and supporting setup (OIDC role, signing, SBOM).
@@ -23,7 +41,7 @@ Non-goals (for now)
 - No cross-account AWS access, no storing credentials or keys.
 - No catalog/marketplace integration yet (planned later as a plugin that runs this same engine).
 
-## 3. What gets generated (scope of v1 templates)
+## 3. What gets generated (original v1 scope, 2026-12-04; see Current scope above)
 
 | Area | Capability |
 |---|---|
@@ -136,8 +154,11 @@ Do step 1 and 2 first and show the owner generated output before building the UI
 
 ## 10. Future (do not build yet)
 
-- A catalog plugin that runs this engine and opens a pull request in the user's repo (part of a larger self-service platform with Terraform + GitHub Actions executors, multi-account assume-role with ExternalId, and policy-as-code guardrails).
-- Additional templates: more languages, GitLab CI, Azure DevOps, Kubernetes manifest policy packs, India regulatory policy packs (RBI, DPDP, SEBI).
+Built since this list was written (no longer future): GitLab CI, Azure DevOps and Jenkins; Go, Python, Gradle and .NET; Lambda, EC2, EC2 Auto Scaling, static sites; Azure and Google Cloud targets; Assess, Modernize and Migrate. See the Current scope section above.
+
+Still future:
+- A catalog plugin that runs this engine and opens a pull request in the user's repo (part of a larger self-service platform with Terraform + GitHub Actions executors, multi-account assume-role with ExternalId, and policy-as-code guardrails). The Terraform executor is part of that platform, not of GP Studio.
+- Kubernetes manifest policy packs, and India regulatory policy packs (RBI, DPDP, SEBI).
 
 ## 11. Open questions for the owner
 

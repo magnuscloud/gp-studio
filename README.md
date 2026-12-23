@@ -31,6 +31,10 @@ From an existing clone:
 git pull; node gpstudio.cjs ui
 ```
 
+The UI runs in the background, so you can close the terminal. At the top right
+of the page, **Update** gets the latest version and **Quit** stops GP Studio.
+The version number is under the name at the top left.
+
 First time, clone first:
 
 ```bash
@@ -50,24 +54,28 @@ one with `gpstudio.cjs`) and paste this once:
 ```powershell
 $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\GP Studio.lnk")
 $shortcut.TargetPath = $env:ComSpec
-$shortcut.Arguments = '/k node gpstudio.cjs ui'
+$shortcut.Arguments = '/c node gpstudio.cjs ui || pause'
+$shortcut.WindowStyle = 7
 $shortcut.WorkingDirectory = $PWD.Path
 $shortcut.IconLocation = "$((Get-Command node).Source),0"
 $shortcut.Description = 'Start the GP Studio local UI'
 $shortcut.Save()
 ```
 
-The **GP Studio** shortcut opens a console window that starts the UI and then
-your browser. Keep that window open while you work; close it to stop GP
-Studio. No administrator rights are needed.
+The **GP Studio** shortcut starts the UI in the background and opens your
+browser. A minimized window shows in the taskbar while it starts (about a
+minute the first time) and then closes by itself; if it stays, open it to see
+what went wrong. No administrator rights are needed.
 
-- The shortcut runs the code in that folder and does not update it: run
-  `git pull` there for new versions. If you move the folder, paste the
-  commands again from the new place.
+- To stop GP Studio, press **Quit** at the top right of the page. If you closed
+  the tab, double-click the shortcut again to get it back.
+- To get a new version, press **Update** at the top right of the page.
+- If you made the shortcut before Quit existed, paste the commands again: they
+  replace it. Do the same if you move the folder.
 - If company policy blocks the commands (PowerShell constrained language mode),
   right-click the desktop, choose **New > Shortcut**, enter
-  `cmd /k node gpstudio.cjs ui`, then set **Start in** to the cloned folder in
-  the shortcut's **Properties**.
+  `cmd /c node gpstudio.cjs ui || pause`, then in the shortcut's **Properties**
+  set **Start in** to the cloned folder and **Run** to *Minimized*.
 - To remove it, delete the shortcut from the desktop.
 
 ## Four modules
@@ -109,9 +117,9 @@ shows the same list, read from the catalog.
 
 Each `v*` tag publishes binaries for Windows, Linux and macOS (amd64 and arm64)
 on the repository's Releases page, with `SHA256SUMS` (`sha256sum -c SHA256SUMS`).
-`gpstudio version --check` says whether a newer release exists. It is the only
-command that contacts anything, and only when you run it. It sends nothing about
-you or your projects. While the repository is private it needs a token in
+`gpstudio version --check`, and **Update** in the UI, say whether a newer release
+exists. Nothing is contacted until you ask, and nothing about you or your
+projects is sent. While the repository is private it needs a token in
 `GH_TOKEN` or `GITHUB_TOKEN`. To release, push a tag such as `v0.23.0`.
 
 ## Get the code
@@ -372,6 +380,20 @@ Same UI, same security checks (127.0.0.1 only, one-time key, writes only
 inside `output\`). Options: `--port 8080` (default 8000), `--no-open`, `--new-tab`, `--dir <folder>`, and
 `--no-build` to reuse the last build in `dist-node\`.
 
+The launcher runs the UI in the background: the command prints the link and
+returns, and messages go to `dist-node\ui.log`. `--foreground` keeps it in the
+terminal instead (Ctrl+C stops it). If the port is taken by another program,
+the background UI uses the next free one.
+
+**Update** (top right) looks for new commits on the branch your clone follows,
+only when you press it, and lists them. **Update now** moves your clone to
+them (fast-forward only), rebuilds and restarts; the tab reloads itself. Your
+projects in `output\` are not touched. If the new version does not build, the
+clone goes back to the version you had; if you have commits of your own, it
+tells you and changes nothing. In the installed binary, Update looks for a
+newer release and links to it. The version under the name is
+`major.minor.<number of commits>`, so it goes up with every update.
+
 Running `ui` again (either edition) reuses the tab that is already open: the
 tab reloads itself on the new run instead of a new tab opening, and an older
 run still holding the port is stopped first. A new tab opens only when no tab
@@ -486,7 +508,7 @@ See `testdata/cases/gha-java-harbor-mirror` for the full generated output.
 | `engine/` | Schema validation, pipeline model, rendering, diff, guarded writes |
 | `cli/` | Thin command-line front end (`init`, `upgrade`, `validate`, `assess`, `modernize`, `migrate`, `report`, `ui`) |
 | `engine/assess/` | Assess: observed pipeline model, control checks, scoring; one reader package per CI platform |
-| `cmd/gpstudio-node/`, `gpstudio.cjs` | Same code as WebAssembly under Node.js, for machines that block unsigned programs |
+| `cmd/gpstudio-node/`, `gpstudio.cjs`, `launcher/` | Same code as WebAssembly under Node.js, for machines that block unsigned programs |
 | `cmd/gpstudio-wasm/`, `scripts/build-browser.sh` | Browser edition: the engine as WebAssembly in the browser tab, settings in local storage |
 | `server/` | Local HTTP server for the UI: 127.0.0.1 only, token, same-origin, guarded writes |
 | `web/` | React UI source; built output in `web/dist` is embedded in the binary |

@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -12,6 +14,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/magnuscloud/assets-gp-studio/internal/brand"
+	"github.com/magnuscloud/assets-gp-studio/server"
 )
 
 // releasesURL is the GitHub API address of the latest release; tests point
@@ -25,8 +28,8 @@ func newVersion() *cobra.Command {
 		Short: "Print the version; --check looks for a newer release",
 		Long: "Print the version of " + brand.Name + ".\n" +
 			"With --check, ask GitHub for the latest release of " + brand.Repository + " and say whether it is newer.\n" +
-			"That is the only time " + brand.Name + " contacts anything: it sends no data about you or your projects,\n" +
-			"downloads nothing and never checks by itself. A private repository needs a token in GH_TOKEN or GITHUB_TOKEN.",
+			"It sends no data about you or your projects, downloads nothing and never checks by itself\n" +
+			"(the UI's Update button does the same check when pressed). A private repository needs a token in GH_TOKEN or GITHUB_TOKEN.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out := cmd.OutOrStdout()
@@ -86,6 +89,27 @@ func latestRelease() (tag, url string, err error) {
 		return "", "", fmt.Errorf("the latest release has no tag")
 	}
 	return rel.Tag, rel.URL, nil
+}
+
+// releaseUpdater backs the UI's Update button in the installed binary: it
+// looks for a newer release and links to it. It never replaces the binary.
+type releaseUpdater struct{}
+
+func (releaseUpdater) Check(context.Context) (*server.UpdateStatus, error) {
+	tag, url, err := latestRelease()
+	if err != nil {
+		return nil, err
+	}
+	st := &server.UpdateStatus{Latest: strings.TrimPrefix(tag, "v"), Available: newer(tag, brand.Version)}
+	if st.Available {
+		st.URL = url
+		st.Reason = "Download the new release, replace the " + brand.Command + " program with it and start the UI again."
+	}
+	return st, nil
+}
+
+func (releaseUpdater) Apply(context.Context) error {
+	return errors.New("the installed program cannot replace itself: download the new release")
 }
 
 // newer reports whether release tag a (v1.2.3) is newer than version b. A

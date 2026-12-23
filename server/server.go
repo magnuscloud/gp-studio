@@ -61,6 +61,8 @@ type Server struct {
 	applyMu sync.Mutex
 	// live lets an open tab find a restarted run (live.go).
 	live *live
+	// updater looks for and applies a newer GP Studio, only when asked (update.go).
+	updater Updater
 }
 
 // WritePerProject makes the server write each project into its own
@@ -150,6 +152,8 @@ func (s *Server) Handler() http.Handler {
 	api.HandleFunc("POST /api/migrate", s.migrate)
 	api.HandleFunc("POST /api/migrate/apply", s.migrateApply)
 	api.HandleFunc("GET /api/history", s.historyList)
+	api.HandleFunc("POST /api/update/check", s.updateCheck)
+	api.HandleFunc("POST /api/update/apply", s.updateApply)
 	api.HandleFunc("GET /api/live", s.liveWait)
 	api.HandleFunc("POST /api/renew", s.renew)
 	api.HandleFunc("POST /api/quit", s.quit)
@@ -251,6 +255,8 @@ type infoResponse struct {
 	Name        string                    `json:"name"`
 	Tagline     string                    `json:"tagline"`
 	Version     string                    `json:"version"`
+	Commit      string                    `json:"commit,omitempty"`
+	Updates     bool                      `json:"updates"` // the Update button can be used
 	TemplateSet string                    `json:"template_set"`
 	Detection   *engine.Detection         `json:"detection"`
 	PerProject  bool                      `json:"per_project"` // files go to <detection.dir>/<project name>
@@ -310,7 +316,7 @@ func (s *Server) info(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, infoResponse{
-		Name: brand.Name, Tagline: brand.Tagline, Version: brand.Version, TemplateSet: s.cat.TemplateSet, Detection: d, PerProject: s.perProject, Available: available, Features: features, Tips: tips, Steps: steps, ComingNext: next, Samples: samples, Controls: controls,
+		Name: brand.Name, Tagline: brand.Tagline, Version: brand.Version, Commit: brand.Commit, Updates: s.updater != nil, TemplateSet: s.cat.TemplateSet, Detection: d, PerProject: s.perProject, Available: available, Features: features, Tips: tips, Steps: steps, ComingNext: next, Samples: samples, Controls: controls,
 		Privacy: "Runs only on this computer. No telemetry; no repository content or credentials leave this machine.",
 	})
 }

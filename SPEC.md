@@ -175,6 +175,14 @@ Still future:
 
 Entries use the current names (`gpstudio`, `.gpstudio/`, `GPSTUDIO_*`), including those written before the 2026-12-06 rename; that entry lists the SecureFlow names that are still read.
 
+### 2026-12-23: version, Update, Quit and background start
+
+- **Owner asks (2026-12-23):** the version under the name at the top left; Update and Quit at the top right; opening the tool leaves nothing in the foreground.
+- **Version:** the Node.js launcher stamps `major.minor.<number of commits>` (major.minor from `brand.Version`), so each update has a higher number without anyone editing it. Releases keep their tag. A shallow clone shows the version in `brand.go`.
+- **Update:** `POST /api/update/check` and `/api/update/apply`, behind the same token and Origin checks. Checked only when pressed, never by itself. The browser sends no version, address or command. In a clone (`launcher/updater.cjs`) it fetches the branch's upstream, lists the commits, and applies exactly the commit it listed: fast-forward only, rebuild, restart, and back to the old commit if the build fails. The installed binary only links to the newer release; it does not replace itself (releases are not signed yet).
+- **Quit:** `POST /api/quit`, as used by a rerun; refused while files are being written or an update runs.
+- **Background:** `node gpstudio.cjs ui` returns once the UI answers and leaves it running without a console window; messages go to `dist-node/ui.log` (readable by the owner only, as it holds the link). `--foreground` keeps the old behaviour. `gpstudio ui` (the binary) still runs in its terminal.
+
 2026-12-04 (owner)
 - Go confirmed; React + rjsf frontend embedded in the binary.
 - Purpose: Deloitte asset distributed to engineers for different client engagements and used in RFPs. The binary stays generic; client-specific settings live in a config/profile file or a local policy pack, never in the tool.

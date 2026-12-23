@@ -512,7 +512,7 @@ export default function App() {
   const title = current || config.project?.name || "New project";
   return (
     <div className="app">
-      <TopBar info={info} view={view} routed={routed} inProject={inProject} title={title} dir={d?.dir} goHome={goHome} setView={setView} leaveTo={leaveTo} goGuide={goGuide} />
+      <TopBar info={info} view={view} routed={routed} inProject={inProject} title={title} dir={d?.dir} unsaved={dirty} onError={setError} goHome={goHome} setView={setView} leaveTo={leaveTo} goGuide={goGuide} />
 
       {inProject && <ModuleTabs current={module} onSelect={setModule} onHome={goHome} disabled={busy} />}
       {inProject && module === "generate" && (

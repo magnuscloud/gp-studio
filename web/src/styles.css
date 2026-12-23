@@ -18,11 +18,23 @@ h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing
 
 /* Top bar: one line at any width. Name, version and the privacy badge never
    wrap or shrink; the output path shortens with "…" first (a long project title too), and the
-   tagline, then the version, are dropped on narrow windows. */
-.top { display: flex; gap: 12px; align-items: center; background: var(--navy); color: #fff; padding: 10px 20px; white-space: nowrap; }
+   tagline, then the privacy badge, are dropped on narrow windows. The version
+   sits under the name. */
+.top { display: flex; gap: 12px; align-items: center; background: var(--navy); color: #fff; padding: 8px 20px; white-space: nowrap; }
 .top code { background: rgba(255,255,255,.12); color: #fff; }
 .brand { flex: none; font-weight: 700; font-size: 16px; background: none; border: 0; color: #fff; padding: 0; cursor: pointer; }
-.ver { flex: none; font-weight: 400; font-size: 12px; opacity: .7; }
+.brand-block { flex: none; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+.ver { font-weight: 400; font-size: 11px; color: #c9d1de; }
+.topbtn { flex: none; padding: 4px 12px; font-size: 13px; color: #fff; background: none; border-color: rgba(255,255,255,.45); }
+.topbtn:hover:not(:disabled), .topbtn[aria-expanded=true] { background: rgba(255,255,255,.14); }
+.update { flex: none; position: relative; }
+.update-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 50; width: 420px; max-width: calc(100vw - 40px); padding: 16px; white-space: normal; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 28px rgba(20,33,61,.25); }
+.update-panel p { margin: 0 0 8px; }
+.update-panel .bad { overflow-wrap: anywhere; }
+.update-panel .actions { margin-top: 12px; }
+.update-list { margin: 0 0 8px; padding-left: 18px; max-height: 240px; overflow-y: auto; font-size: 13px; }
+.update-list li { margin-bottom: 4px; }
+.stopped { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; padding: 20px; text-align: center; background: var(--bg); }
 .crumb { flex: none; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .grow { flex: 1; }
 .repo { flex: 0 1 auto; min-width: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
@@ -268,7 +280,7 @@ button.danger:hover:not(:disabled) { background: var(--fail-bg); }
 .wordmark-2 { color: #e0b43a; }
 .tagline { flex: none; font-size: 13px; color: #c9d1de; }
 @media (max-width: 1100px) { .tagline { display: none; } }
-@media (max-width: 760px) { .ver { display: none; } }
+@media (max-width: 900px) { .local { display: none; } }
 
 /* Start page: starter samples */
 .samples { margin-top: 22px; }

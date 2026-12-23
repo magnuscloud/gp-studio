@@ -198,6 +198,8 @@ those files, the badge shows "older version" until the run is repeated. After
 a passing run, record it from a checkout at the tested template set:
 `gpstudio verification record --id <id> --config <fake-name settings> --level ci|ci-cd --tested "<what ran>" --run <link>`
 (`--note`, `--gap` and `--where` add detail; the same id is replaced).
+For a private GitLab or Azure DevOps project, use `--where` instead of `--run`:
+its link would publish the account name. The UI does not show run links.
 
 #### Add a proof page
 

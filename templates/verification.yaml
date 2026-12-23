@@ -837,8 +837,7 @@ pipelines:
     level: ci-cd
     template_set: 0.41.8
     date: "2026-12-08"
-    runs:
-      - https://gitlab.com/magnus.cloud.world/gpstudio-e2e-ci/-/pipelines/3167631273
+    where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project; Azure sandbox subscription
     tested: Node.js image built, scanned, pushed to Azure Container Registry and deployed to Azure Container Apps in DEV, then signed and released to INT and PROD, smoke-tested
     notes:
       - Signed with keyless cosign (GitLab OIDC), not a Key Vault key
@@ -908,8 +907,7 @@ pipelines:
     level: ci-cd
     template_set: 0.41.8
     date: "2026-12-08"
-    runs:
-      - https://gitlab.com/magnus.cloud.world/gpstudio-e2e-ci/-/pipelines/3168158215
+    where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project; Azure sandbox subscription
     tested: Node.js zip package built, scanned and uploaded to Blob Storage, zip-deployed to an Azure Function App staging slot and swapped in DEV, then signed and released to INT and PROD, smoke-tested
     notes:
       - Signed with keyless cosign (GitLab OIDC), not a Key Vault key
@@ -982,8 +980,7 @@ pipelines:
     level: ci-cd
     template_set: 0.41.8
     date: "2026-12-13"
-    runs:
-      - https://dev.azure.com/magnuscloudworld/gpstudio-e2e-ci/_build/results?buildId=3084
+    where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
     tested: Node.js image built, tested, scanned, pushed to Azure Container Registry, deployed to Azure Container Apps in DEV, signed with Azure Key Vault and released to INT and PROD, signature and SBOM verified, smoke-tested
     notes:
       - Standard Azure Key Vault EC P-256 key (no Managed HSM)
@@ -1051,8 +1048,7 @@ pipelines:
     level: ci-cd
     template_set: 0.41.8
     date: "2026-12-13"
-    runs:
-      - https://dev.azure.com/magnuscloudworld/gpstudio-e2e-ci/_build/results?buildId=3086
+    where: Azure DevOps Microsoft-hosted agents, private throwaway project; Azure sandbox subscription
     tested: Node.js zip package built, tested, scanned and uploaded to Blob Storage, signed with Azure Key Vault, zip-deployed to Azure Function App staging slots and swapped in DEV, INT and PROD, signature and SBOM verified, smoke-tested
     notes:
       - Standard Azure Key Vault EC P-256 key (no Managed HSM)

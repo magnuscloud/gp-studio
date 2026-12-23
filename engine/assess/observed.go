@@ -284,3 +284,10 @@ func (o *Observed) Steps(fn func(j *Job, s *Step)) {
 		}
 	}
 }
+
+// RunsOnPR reports whether the job runs for pull or merge requests: its
+// pipeline does, and neither it nor a job it needs is kept off them.
+func (o *Observed) RunsOnPR(j *Job) bool { return newAnalysis(o, "high").runsOnPR(j) }
+
+// Restricted reports whether a condition keeps a job or step off pull requests.
+func Restricted(cond string) bool { return restricted(cond) }

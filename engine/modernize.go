@@ -136,6 +136,10 @@ type modernizer struct {
 	oidcJobs    map[*assess.Job]bool // jobs moved to an OIDC login
 	idTokenJobs map[*assess.Job]bool // jobs permissions() gave id-token: write
 	jenkinsOIDC map[string]bool
+	// a cloud login only in release jobs (modernize_split.go)
+	splits  []*jobSplit
+	offPR   map[*assess.Step]bool // steps that move to a job without pull requests
+	limited map[*assess.Job]bool  // jobs already kept off pull requests
 }
 
 type withSet struct{ key, value, control, why string }
@@ -673,7 +677,6 @@ func toolOnLine(l string, u assess.ToolUse) bool {
 // a cloud for pull requests get a condition that keeps them off pull
 // requests. The step, not the job, so the build and scans still run.
 func (m *modernizer) prSteps() {
-	const cond = "github.event_name != 'pull_request' && github.event_name != 'pull_request_target'"
 	done := map[string]bool{}
 	for _, id := range []string{"GP-PI-08", "GP-CR-02"} {
 		if !m.open(id) {
@@ -686,6 +689,12 @@ func (m *modernizer) prSteps() {
 				continue
 			}
 			var step *assess.Step
+			if j, s := m.stepAt(e.Pos); j != nil && (m.limited[j] || m.offPR[s]) && j.Pipeline.Platform == "github-actions" {
+				done[key] = true
+				m.file(e.Pos.File).fix(id, e.Pos.Line, "%s: now in a job that never runs for pull requests", strings.TrimPrefix(e.Text, "job "))
+				m.handled[id] = true
+				continue
+			}
 			for _, p := range m.gitHub() {
 				for _, j := range p.Jobs {
 					for _, st := range j.Steps {
@@ -714,11 +723,11 @@ func (m *modernizer) prSteps() {
 				i := strings.Index(l, "if:")
 				old := strings.TrimSpace(l[i+3:])
 				old = strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(old, "${{"), "}}"))
-				f.lines[n-1] = l[:i] + "if: (" + old + ") && " + cond
+				f.lines[n-1] = l[:i] + "if: (" + old + ") && " + notPR
 			} else {
 				// "- run: |" cannot take a key after it: start the item with if:.
 				dash := strings.Index(first, "- ")
-				f.lines[step.Pos.Line-1] = first[:dash] + "- if: " + cond
+				f.lines[step.Pos.Line-1] = first[:dash] + "- if: " + notPR
 				f.insertA[step.Pos.Line] = append([]string{spaces(in) + strings.TrimSpace(first[dash+2:])}, f.insertA[step.Pos.Line]...)
 			}
 			f.fix(id, step.Pos.Line, "%s: run this step only outside pull requests", strings.TrimPrefix(e.Text, "job "))
@@ -900,6 +909,19 @@ func (m *modernizer) result() (*ChangeSet, error) {
 			continue
 		}
 		after := f.render()
+		var err error
+		for _, sp := range m.splits {
+			if sp.job.Pos.File == p && err == nil {
+				after, err = sp.apply(after, m.c.Tools)
+			}
+		}
+		if err != nil {
+			for _, x := range f.fixes {
+				delete(m.handled, x.Control)
+			}
+			m.note("%s: a job could not be split, so no edits were made to it (%v)", p, err)
+			continue
+		}
 		if strings.HasSuffix(p, ".yml") || strings.HasSuffix(p, ".yaml") {
 			if _, err := assess.ParseYAML(after); err != nil {
 				for _, x := range f.fixes {

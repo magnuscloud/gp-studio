@@ -540,3 +540,24 @@ button.flow-box:hover { border-color: currentColor; }
   .flow-track.ordered .flow-box:not(:last-child)::after, .flow-track.ordered .flow-zone:not(:last-child)::after { content: "↓"; top: auto; bottom: -15px; right: auto; left: 50%; transform: none; }
   .flow-facts { grid-template-columns: 1fr; }
 }
+
+/* Proof page: the evidence behind a verified badge (Proof.tsx) */
+.vbadge.vb-open { cursor: pointer; }
+.vbadge .vb-link { color: inherit; font: inherit; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+.vbadge.vb-open:hover .vb-link { text-decoration: underline; }
+.vbadge .vb-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.proof h3 { margin: 24px 0 8px; }
+.proof-sub { margin: 0; }
+.proof-tested { margin: 10px 0 12px; line-height: 1.5; max-width: 900px; } .proof-tested .vbadge { margin-right: 6px; }
+.proof-facts { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 0; padding: 10px 0; border: solid var(--line); border-width: 1px 0; }
+.proof-facts dt, .proof-sig dt { font-size: 12px; color: var(--muted); } .proof-facts dd { margin: 2px 0 0; font-weight: 600; }
+.proof-shot { margin: 0 0 14px; } .proof-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+.proof-shot figcaption { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.proof-missing { padding: 8px 12px; border-radius: 6px; background: #f3f4f6; max-width: 900px; line-height: 1.45; }
+.proof-runs { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-start; } .proof-runs table { flex: 1 1 380px; width: auto; }
+.proof-runs caption { text-align: left; padding: 0 0 6px; }
+.proof .support-table td, .proof .support-table th { padding: 5px 10px; }
+.proof .ok-text { color: #0a4f39; }
+.proof-sig { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; align-items: baseline; } .proof-sig dd { margin: 0; } .proof-sig code { overflow-wrap: anywhere; }
+.proof-envs { max-width: 520px; }
+.proof .vb-warn { color: var(--warn); }

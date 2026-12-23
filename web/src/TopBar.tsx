@@ -25,7 +25,7 @@ export default function TopBar(props: {
         </div>
         {info?.tagline && <span className="tagline">{info.tagline}</span>}
         <nav className="gnav" aria-label="Main">
-          <button disabled={!routed} className={view === "home" || isList(view) || view === "assess" || view === "modernize" || view === "migrate" || inProject ? "cur" : ""} onClick={() => (inProject ? goHome() : setView("home"))} aria-current={view === "home" || isList(view) || view === "assess" || view === "modernize" || view === "migrate" || inProject ? "page" : undefined}>Home</button>
+          <button disabled={!routed} className={view === "home" || isList(view) || view === "assess" || view === "modernize" || view === "migrate" || view === "proof" || inProject ? "cur" : ""} onClick={() => (inProject ? goHome() : setView("home"))} aria-current={view === "home" || isList(view) || view === "assess" || view === "modernize" || view === "migrate" || view === "proof" || inProject ? "page" : undefined}>Home</button>
           <button disabled={!routed} className={view === "supported" ? "cur" : ""} onClick={() => (inProject ? leaveTo("supported") : setView("supported"))} aria-current={view === "supported" ? "page" : undefined}>Supported</button>
           <button disabled={!routed} className={view === "prefs" ? "cur" : ""} onClick={() => (inProject ? leaveTo("prefs") : setView("prefs"))} aria-current={view === "prefs" ? "page" : undefined}>Settings</button>
           <button disabled={!routed} className={view === "guide" ? "cur" : ""} onClick={() => (inProject ? goGuide() : setView("guide"))} aria-current={view === "guide" ? "page" : undefined}>Guide</button>

@@ -35,7 +35,7 @@ export default function Supported({ name, templateSet, available, runs, comingNe
       <h2>Verified on real CI and clouds</h2>
       <p className="muted intro">
         Every deploy target {name} offers on each CI system, and whether a generated pipeline has run there end to end.
-        {apps.length > 0 && <> The runs used {apps.length === 1 ? `a ${apps[0]} app` : `${apps.join(", ")} apps`}.</>} Hover a badge for its date, what ran and what the run did not cover.
+        {apps.length > 0 && <> The runs used {apps.length === 1 ? `a ${apps[0]} app` : `${apps.join(", ")} apps`}.</>} Hover a badge for its date, what ran and what the run did not cover; click it for the proof: screenshots, steps and signature.
       </p>
       <table className="support-table verified-table">
         <thead><tr><th>Deploy target</th>{cis.map((c) => <th key={c.id}>{c.title}</th>)}</tr></thead>

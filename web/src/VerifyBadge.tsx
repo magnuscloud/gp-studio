@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import type { Badge, Config, VerificationRun } from "./api";
+import { proofRoute } from "./routes";
 
 /** Badge label for a verification level. */
 export const badgeLabel = (b?: Badge): string => (b?.level === "ci-cd" ? "CI + CD verified" : b?.level === "ci" ? "CI verified" : "Not yet run");
@@ -20,7 +21,7 @@ export function badgeFor(cfg: Config, runs: VerificationRun[]): Badge {
   return { level: best.level, current: best.current, run: best, other_stack: best.language && cfg.language?.id && best.language !== cfg.language.id ? best.stack : undefined };
 }
 
-const fmtDate = (d: string) => {
+export const fmtDate = (d: string) => {
   const t = new Date(`${d}T00:00:00`);
   return isNaN(t.getTime()) ? d : t.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 };
@@ -29,10 +30,11 @@ const fmtDate = (d: string) => {
  * End-to-end verification badge: whether this kind of pipeline ran green on
  * a real CI system (and cloud), on which template set and when. Hover or
  * focus shows what the run covered, its notes, what it could not cover and
- * links to the passing runs. Shared by every module's samples: sample says
+ * links to the passing runs; a click opens the run's proof page (onProof
+ * replaces that link, for a page that must not lose its place). Shared by every module's samples: sample says
  * the badge is a Modernize or Migrate run of a sample existing pipeline.
  */
-export default function VerifyBadge({ badge, sample }: { badge?: Badge; sample?: "modernize" | "migrate" }) {
+export default function VerifyBadge({ badge, sample, onProof }: { badge?: Badge; sample?: "modernize" | "migrate"; onProof?: (id: string) => void }) {
   const run = badge?.run;
   if (!badge?.level || !run) {
     const what = sample === "modernize" ? "This sample's modernized pipeline has not been run on its CI system yet"
@@ -43,10 +45,13 @@ export default function VerifyBadge({ badge, sample }: { badge?: Badge; sample?:
   const stale = !badge.current;
   const cls = stale ? "vb-stale" : badge.level === "ci-cd" && !badge.other_stack ? "vb-cicd" : "vb-ci";
   const gap = run.gaps?.length ? ` · ${run.gaps.length === 1 ? "1 part untested" : `${run.gaps.length} parts untested`}` : "";
+  const open = onProof && ((e: MouseEvent) => { e.preventDefault(); onProof(run.id); });
   return (
-    <span className={`vbadge ${cls}`} tabIndex={0} aria-label={`${badgeState(badge)}${stale ? ", on an older version" : ""}. Details follow.`}>
-      <span aria-hidden="true">{stale ? "◔" : "✓"}</span> {badgeState(badge)}
-      {stale ? <span className="vb-sub"> · older version</span> : gap && <span className="vb-sub">{gap}</span>}
+    <span className={`vbadge vb-open ${cls}`}>
+      <a className="vb-link" href={proofRoute(run.id)} onClick={open} aria-label={`${badgeState(badge)}${stale ? ", on an older version" : ""}. Open the proof.`}>
+        <span aria-hidden="true">{stale ? "◔" : "✓"}</span> {badgeState(badge)}
+        {stale ? <span className="vb-sub"> · older version</span> : gap && <span className="vb-sub">{gap}</span>}
+      </a>
       <span className="vb-pop" role="tooltip">
         <b>{badgeLabel(badge)}</b> on template set {run.template_set}, {fmtDate(run.date)}
         {stale && <span className="vb-warn">The templates changed this pipeline's files since that run. Run it again to renew the badge.</span>}
@@ -61,6 +66,7 @@ export default function VerifyBadge({ badge, sample }: { badge?: Badge; sample?:
             {run.runs.map((u, i) => <a key={u} href={u} target="_blank" rel="noreferrer noopener">{i === 0 ? "CI" : i === 1 && run.level === "ci-cd" ? "CD" : `run ${i + 1}`}</a>).reduce<ReactNode[]>((acc, el, i) => (i ? [...acc, " · ", el] : [el]), [])}
           </span>
         ) : null}
+        <a href={proofRoute(run.id)} onClick={open}>See the proof: screenshots, steps and signature</a>
         <span className="muted small">{sample
           ? `Verified for this sample after ${sample === "modernize" ? "Modernize" : "Migrate"}; your own pipeline may need other changes.`
           : "Verified for this CI system and target; your language and settings may differ from the run's."}</span>
@@ -70,7 +76,7 @@ export default function VerifyBadge({ badge, sample }: { badge?: Badge; sample?:
 }
 
 /** Whether this pipeline's CI system and deploy target have run end to end; shown while the person decides. */
-export function RouteBadge({ config, runs }: { config: Config; runs?: VerificationRun[] }) {
+export function RouteBadge({ config, runs, onProof }: { config: Config; runs?: VerificationRun[]; onProof: (id: string) => void }) {
   if (!runs?.length || !config.ci?.system) return null;
-  return <p className="route-badge"><span className="muted">This CI system and target on real CI:</span> <VerifyBadge badge={badgeFor(config, runs)} /></p>;
+  return <p className="route-badge"><span className="muted">This CI system and target on real CI:</span> <VerifyBadge badge={badgeFor(config, runs)} onProof={onProof} /></p>;
 }

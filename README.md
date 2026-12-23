@@ -199,6 +199,26 @@ a passing run, record it from a checkout at the tested template set:
 `gpstudio verification record --id <id> --config <fake-name settings> --level ci|ci-cd --tested "<what ran>" --run <link>`
 (`--note`, `--gap` and `--where` add detail; the same id is replaced).
 
+#### Add a proof page
+
+Clicking a verified badge opens its proof page: screenshots of the passing run,
+its date, template set, jobs, signature and what each environment answered. The
+page reads `templates/proof.yaml` (one entry per run, same `id`) and the images
+in `web/public/proof`. A run without an entry still has a page, with only the
+facts in `verification.yaml`. After recording a run:
+
+1. While the run and the app are still up, take a screenshot of the run page
+   and, when it deployed one, of the app.
+2. Hide account and project IDs, host names, emails and people's names under
+   solid boxes. This repository is public and its history keeps every image, so
+   look at each one before you commit it.
+3. Save it as `web/public/proof/<id>-<what>.webp`, at most 40 KB (about 1500
+   pixels wide at WebP quality 70).
+4. Add the entry to `templates/proof.yaml` with the same `template_set` and
+   `date` as the recorded run; they must match or the page leaves it out. If a
+   screenshot cannot be made, say why under `missing`. Never use a mock-up.
+5. `cd web && npm run build`, then `go test ./engine -run Proof`.
+
 ### Assess a pipeline GP Studio did not generate
 
 ```bash

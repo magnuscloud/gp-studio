@@ -1,0 +1,1024 @@
+# Proof pages: what the UI shows when someone opens a verified badge. One entry
+# per run in verification.yaml (same id), with the facts read from the CI
+# system: runs, jobs, signature, smoke test answers and screenshots.
+# template_set and date must match that run's: after a new run is recorded the
+# old proof no longer shows until this entry is updated too.
+#
+# This repository is public. Hide account IDs, project IDs, host names, emails
+# and people's names in every screenshot, and look at each image before you
+# commit it. Never recreate a run as a mock-up: when a screenshot cannot be
+# made, say why under missing. Images are WebP files in web/public/proof, at
+# most 40 KB each. README.md, "Add a proof page", has the steps.
+proofs:
+  - id: github-actions-ci
+    template_set: 0.40.1
+    date: "2026-12-07"
+    runs:
+      - title: CI
+        number: "#4"
+        started: "2026-12-07T18:20:26Z"
+        seconds: 208
+        jobs:
+          - { name: "Build and test", seconds: 7 }
+          - { name: "Code security scans", seconds: 63 }
+          - { name: "Build and scan image", seconds: 70 }
+          - { name: "Publish and sign", seconds: 56 }
+      - title: Verify and smoke test
+        number: "#2"
+        started: "2026-12-07T18:24:01Z"
+        seconds: 28
+        jobs:
+          - { name: "verify", seconds: 25 }
+    signature:
+      kind: image
+      digest: "sha256:d52ae99e564cd95087dbf4cc0a4dd247f4a9e4e930dd9fc7a3c5128ad56af9ac"
+      signed_with: "Keyless Cosign (GitHub OIDC identity)"
+      verified: "Signature and SBOM attestation verified in the follow-up run"
+    shots:
+      - file: github-actions-ci.webp
+        caption: "The CI run: every job passed"
+      - file: github-actions-ci-verify.webp
+        caption: "The follow-up run that verified the signature and started the image"
+  - id: jenkins-ci
+    template_set: 0.40.1
+    date: "2026-12-07"
+    signature:
+      kind: image
+      signed_with: "Local Cosign key"
+      verified: "Signature and SBOM attestation verified in the run"
+    missing:
+      - "This ran in a temporary Jenkins server that was removed after the test, so there is no screenshot or run number. What is known about the run is what was recorded at the time."
+      - "The image digest was not kept."
+  - id: github-actions-lambda
+    template_set: 0.41.1
+    date: "2026-12-07"
+    runs:
+      - title: CI
+        number: "#12"
+        started: "2026-12-07T20:36:36Z"
+        seconds: 224
+        jobs:
+          - { name: "Build and test", seconds: 8 }
+          - { name: "Code security scans", seconds: 78 }
+          - { name: "Build package", seconds: 10 }
+          - { name: "Zip and scan package", seconds: 30 }
+          - { name: "Upload candidate", seconds: 23 }
+          - { name: "Deploy to DEV", seconds: 28 }
+          - { name: "Promote, sign and release", seconds: 43 }
+      - title: CD
+        number: "#3"
+        started: "2026-12-07T20:40:23Z"
+        seconds: 98
+        jobs:
+          - { name: "Release to deploy", seconds: 6 }
+          - { name: "Deploy to INT", seconds: 41 }
+          - { name: "Deploy to PROD", seconds: 39 }
+    signature:
+      kind: package
+      digest: "sha256:ff747ecff9291989723fdf48d6557d299babeb24b43adf346a682f4d1dd060e4"
+      signed_with: "Keyless Cosign (GitHub OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: github-actions-lambda-ci.webp
+        caption: "The CI run: every job passed"
+      - file: github-actions-lambda-cd.webp
+        caption: "The deployment run: every environment passed"
+      - file: github-actions-lambda-prod.webp
+        caption: "The PROD deploy job, step by step: signature and SBOM verified, deployed, smoke-tested"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: github-actions-lambda-image
+    template_set: 0.41.2
+    date: "2026-12-07"
+    runs:
+      - title: CI
+        number: "#20"
+        started: "2026-12-07T20:58:15Z"
+        seconds: 85
+        attempt: 2
+        jobs:
+          - { name: "Build and test", seconds: 7 }
+          - { name: "Code security scans", seconds: 65 }
+          - { name: "Build and scan image", seconds: 71 }
+          - { name: "Push candidate", seconds: 39 }
+          - { name: "Deploy to DEV", seconds: 35 }
+          - { name: "Promote, sign and release", seconds: 37 }
+      - title: CD
+        number: "#8"
+        started: "2026-12-07T20:59:42Z"
+        seconds: 121
+        jobs:
+          - { name: "Release to deploy", seconds: 11 }
+          - { name: "Deploy to INT", seconds: 46 }
+          - { name: "Deploy to PROD", seconds: 51 }
+    signature:
+      kind: image
+      digest: "sha256:e73fa922cebe4862636c24ccdc04a4c52df3788e141608d79321cfffb7336485"
+      signed_with: "Keyless Cosign (GitHub OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: github-actions-lambda-image-ci.webp
+        caption: "The CI run: every job passed"
+      - file: github-actions-lambda-image-cd.webp
+        caption: "The deployment run: every environment passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: github-actions-static-site
+    template_set: 0.41.1
+    date: "2026-12-07"
+    runs:
+      - title: CI
+        number: "#21"
+        started: "2026-12-07T21:03:20Z"
+        seconds: 209
+        jobs:
+          - { name: "Build and test", seconds: 9 }
+          - { name: "Code security scans", seconds: 65 }
+          - { name: "Build package", seconds: 19 }
+          - { name: "Zip and scan package", seconds: 46 }
+          - { name: "Upload candidate", seconds: 18 }
+          - { name: "Deploy to DEV", seconds: 24 }
+          - { name: "Promote, sign and release", seconds: 38 }
+      - title: CD
+        number: "#9"
+        started: "2026-12-07T21:06:53Z"
+        seconds: 88
+        jobs:
+          - { name: "Release to deploy", seconds: 5 }
+          - { name: "Deploy to INT", seconds: 34 }
+          - { name: "Deploy to PROD", seconds: 35 }
+    signature:
+      kind: package
+      digest: "sha256:04f0d67753b54179f6d5f1b10b8222ec0b467c5f2754aba95eb0b0dc88c23111"
+      signed_with: "Keyless Cosign (GitHub OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV }
+      - { env: INT }
+      - { env: PROD }
+    shots:
+      - file: github-actions-static-site-ci.webp
+        caption: "The CI run: every job passed"
+      - file: github-actions-static-site-cd.webp
+        caption: "The deployment run: every environment passed"
+    missing:
+      - "The test buckets were deleted after the run, so there is no screenshot of the site. This target has no smoke test address, so no answer was recorded either."
+  - id: github-actions-ec2
+    template_set: 0.41.3
+    date: "2026-12-08"
+    runs:
+      - title: CI
+        number: "#23"
+        started: "2026-12-08T00:03:25Z"
+        seconds: 228
+        jobs:
+          - { name: "Build and test", seconds: 21 }
+          - { name: "Code security scans", seconds: 62 }
+          - { name: "Build package", seconds: 16 }
+          - { name: "Zip and scan package", seconds: 51 }
+          - { name: "Upload candidate", seconds: 21 }
+          - { name: "Deploy to DEV", seconds: 48 }
+          - { name: "Promote, sign and release", seconds: 28 }
+      - title: CD
+        number: "#10"
+        started: "2026-12-08T00:10:31Z"
+        seconds: 113
+        attempt: 2
+        jobs:
+          - { name: "Release to deploy", seconds: 7 }
+          - { name: "Deploy to INT", seconds: 47 }
+          - { name: "Deploy to PROD", seconds: 41 }
+    signature:
+      kind: package
+      digest: "sha256:66978981193bd18590e8b99eabbafaab38c6e1c59b876b6cd6b147c876c78427"
+      signed_with: "Keyless Cosign (GitHub OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: github-actions-ec2-ci.webp
+        caption: "The CI run: every job passed"
+      - file: github-actions-ec2-cd.webp
+        caption: "The deployment run: every environment passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: github-actions-ecs
+    template_set: 0.41.3
+    date: "2026-12-08"
+    runs:
+      - title: CI
+        number: "#26"
+        started: "2026-12-08T00:29:44Z"
+        seconds: 323
+        jobs:
+          - { name: "Build and test", seconds: 18 }
+          - { name: "Code security scans", seconds: 65 }
+          - { name: "Build and scan image", seconds: 59 }
+          - { name: "Push candidate", seconds: 33 }
+          - { name: "Deploy to DEV", seconds: 118 }
+          - { name: "Promote, sign and release", seconds: 29 }
+      - title: CD
+        number: "#12"
+        started: "2026-12-08T00:35:10Z"
+        seconds: 302
+        jobs:
+          - { name: "Release to deploy", seconds: 12 }
+          - { name: "Deploy to INT", seconds: 150 }
+          - { name: "Deploy to PROD", seconds: 126 }
+    signature:
+      kind: image
+      digest: "sha256:ae4b61cf0397eb3442c6aac9d127c4ad516e2805b6c3502b41ed2aa5ff7e4a1f"
+      signed_with: "Keyless Cosign (GitHub OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: github-actions-ecs-ci.webp
+        caption: "The CI run: every job passed"
+      - file: github-actions-ecs-cd.webp
+        caption: "The deployment run: every environment passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: gitlab-ci-ci
+    template_set: 0.41.5
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#3167221030"
+        started: "2026-12-08T01:39:11Z"
+        seconds: 235
+        jobs:
+          - { name: "build", seconds: 26 }
+          - { name: "code-scan", seconds: 81 }
+          - { name: "build-image", seconds: 60 }
+          - { name: "publish", seconds: 63 }
+          - { name: "e2e-verify", seconds: 31 }
+    signature:
+      kind: image
+      digest: "sha256:c0de8d4a4d9ea97205f4652983ad16767fc90caed813602d9cb135dcbb66c8f4"
+      signed_with: "Keyless Cosign (GitLab OIDC identity)"
+      verified: "Signature and SBOM attestation verified in the e2e-verify job"
+    shots:
+      - file: gitlab-ci-ci.webp
+        caption: "The pipeline: every job passed"
+  - id: modernize-github-actions-node
+    template_set: 0.41.9
+    date: "2026-12-23"
+    runs:
+      - title: Pull request
+        number: "#6"
+        started: "2026-12-23T01:10:16Z"
+        seconds: 81
+        jobs:
+          - { name: "build", seconds: 71 }
+          - { name: "Code security scans", seconds: 28 }
+          - { name: "build-publish", skipped: true }
+          - { name: "deploy", skipped: true }
+      - title: Push
+        number: "#5"
+        started: "2026-12-23T01:10:15Z"
+        seconds: 95
+        jobs:
+          - { name: "build", seconds: 54 }
+          - { name: "Code security scans", seconds: 33 }
+          - { name: "build-publish", seconds: 24 }
+          - { name: "deploy", skipped: true }
+    shots:
+      - file: modernize-github-actions-node-pr.webp
+        caption: "The pull request run: build and scans passed, publish and deploy skipped"
+      - file: modernize-github-actions-node-push.webp
+        caption: "The push run: the image was handed to the publish job and pushed"
+  - id: modernize-jenkins-java
+    template_set: 0.41.9
+    date: "2026-12-23"
+    missing:
+      - "This ran in a temporary Jenkins server that was removed after the test, so there is no screenshot or run number. What is known about the run is what was recorded at the time."
+  - id: migrate-jenkins-java-to-github-actions
+    template_set: 0.41.10
+    date: "2026-12-23"
+    runs:
+      - title: Pull request
+        number: "#66"
+        started: "2026-12-23T01:05:11Z"
+        seconds: 190
+        jobs:
+          - { name: "Build and test", seconds: 18 }
+          - { name: "Code security scans", seconds: 77 }
+          - { name: "Build and scan image", seconds: 106 }
+          - { name: "Push candidate", skipped: true }
+          - { name: "Deploy to STAGING", skipped: true }
+          - { name: "Promote, sign and release", skipped: true }
+    shots:
+      - file: migrate-jenkins-java-to-github-actions.webp
+        caption: "The pull request run: build, scans and image passed; the jobs that only run on main were skipped"
+  - id: migrate-gitlab-ci-java-to-github-actions
+    template_set: 0.41.10
+    date: "2026-12-23"
+    runs:
+      - title: Pull request
+        number: "#67"
+        started: "2026-12-23T01:05:15Z"
+        seconds: 187
+        jobs:
+          - { name: "Build and test", seconds: 19 }
+          - { name: "Code security scans", seconds: 65 }
+          - { name: "Build and scan image", seconds: 116 }
+          - { name: "Push candidate", skipped: true }
+          - { name: "Deploy to STAGING", skipped: true }
+          - { name: "Promote, sign and release", skipped: true }
+    shots:
+      - file: migrate-gitlab-ci-java-to-github-actions.webp
+        caption: "The pull request run: build, scans and image passed; the jobs that only run on main were skipped"
+  - id: migrate-azure-devops-java-to-github-actions
+    template_set: 0.41.10
+    date: "2026-12-23"
+    runs:
+      - title: Pull request
+        number: "#68"
+        started: "2026-12-23T01:05:16Z"
+        seconds: 183
+        jobs:
+          - { name: "Build and test", seconds: 16 }
+          - { name: "Code security scans", seconds: 60 }
+          - { name: "Build and scan image", seconds: 116 }
+          - { name: "Publish and sign", skipped: true }
+    shots:
+      - file: migrate-azure-devops-java-to-github-actions.webp
+        caption: "The pull request run: build, scans and image passed; the jobs that only run on main were skipped"
+  - id: migrate-github-actions-node-to-jenkins
+    template_set: 0.41.10
+    date: "2026-12-23"
+    missing:
+      - "This ran in a temporary Jenkins server that was removed after the test, so there is no screenshot or run number. What is known about the run is what was recorded at the time."
+  - id: azure-devops-ci
+    template_set: 0.41.5
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#20261208.2"
+        started: "2026-12-08T02:58:37Z"
+        seconds: 268
+        jobs:
+          - { name: "Build and test", seconds: 21 }
+          - { name: "Code security scans", seconds: 71 }
+          - { name: "Build and scan image", seconds: 71 }
+          - { name: "Publish and sign", seconds: 38 }
+    signature:
+      kind: image
+      digest: "sha256:d0881aa86b4a4789c43d489d1e3dd3647d6d6e927ca2579d2d4106146f56410e"
+      signed_with: "Local Cosign key"
+      verified: "Signature and SBOM attestation verified in the run"
+    shots:
+      - file: azure-devops-ci.webp
+        caption: "The pipeline run: every stage passed"
+  - id: github-actions-container-apps
+    template_set: 0.41.8
+    date: "2026-12-13"
+    runs:
+      - title: CI
+        number: "#40"
+        started: "2026-12-13T02:35:12Z"
+        seconds: 298
+        jobs:
+          - { name: "Build and test", seconds: 12 }
+          - { name: "Code security scans", seconds: 82 }
+          - { name: "Build and scan image", seconds: 64 }
+          - { name: "Push candidate", seconds: 34 }
+          - { name: "Deploy to DEV", seconds: 59 }
+          - { name: "Promote, sign and release", seconds: 45 }
+      - title: CD
+        number: "#17"
+        started: "2026-12-13T02:40:12Z"
+        seconds: 179
+        jobs:
+          - { name: "Release to deploy", seconds: 7 }
+          - { name: "Deploy to INT", seconds: 73 }
+          - { name: "Deploy to PROD", seconds: 86 }
+    signature:
+      kind: image
+      digest: "sha256:050466ef064797137ea463caac1e1c0cf4a4f00aa07cb2baf7b80b0d34e2d1ef"
+      signed_with: "Azure Key Vault key"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: github-actions-container-apps-ci.webp
+        caption: "The CI run: every job passed"
+      - file: github-actions-container-apps-cd.webp
+        caption: "The deployment run: every environment passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: github-actions-functions
+    template_set: 0.41.6
+    date: "2026-12-08"
+    runs:
+      - title: CI
+        number: "#35"
+        started: "2026-12-08T03:51:29Z"
+        seconds: 165
+        attempt: 2
+        jobs:
+          - { name: "Build and test", seconds: 21 }
+          - { name: "Code security scans", seconds: 48 }
+          - { name: "Build package", seconds: 17 }
+          - { name: "Zip and scan package", seconds: 32 }
+          - { name: "Upload candidate", seconds: 24 }
+          - { name: "Deploy to AZ-DEV", seconds: 122 }
+          - { name: "Promote, sign and release", seconds: 32 }
+      - title: CD
+        number: "#16"
+        started: "2026-12-08T03:54:17Z"
+        seconds: 302
+        jobs:
+          - { name: "Release to deploy", seconds: 8 }
+          - { name: "Deploy to AZ-INT", seconds: 162 }
+          - { name: "Deploy to AZ-PROD", seconds: 121 }
+    signature:
+      kind: package
+      digest: "sha256:f8f51461d8b3d93b459f8f29db1b6ebbd158a679e0cebac8db07250168b4414f"
+      signed_with: "Keyless Cosign (GitHub OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: AZ-DEV, answer: 200 }
+      - { env: AZ-INT, answer: 200 }
+      - { env: AZ-PROD, answer: 200 }
+    shots:
+      - file: github-actions-functions-ci.webp
+        caption: "The CI run: every job passed"
+      - file: github-actions-functions-cd.webp
+        caption: "The deployment run: every environment passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: gitlab-ci-container-apps
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#3167631273"
+        started: "2026-12-08T04:23:53Z"
+        seconds: 655
+        jobs:
+          - { name: "build", seconds: 26 }
+          - { name: "code-scan", seconds: 82 }
+          - { name: "build-image", seconds: 59 }
+          - { name: "push-candidate", seconds: 49 }
+          - { name: "deploy-az-dev", seconds: 113 }
+          - { name: "promote", seconds: 56 }
+          - { name: "release", seconds: 24 }
+          - { name: "deploy-az-int", seconds: 145 }
+          - { name: "deploy-az-prod", seconds: 127 }
+    signature:
+      kind: image
+      digest: "sha256:9032853ea339a9c19474b2398f6d170cb1f81d301efe0dea53b0b5dbfcda0a48"
+      signed_with: "Keyless Cosign (GitLab OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: AZ-DEV, answer: 200 }
+      - { env: AZ-INT, answer: 200 }
+      - { env: AZ-PROD, answer: 200 }
+    shots:
+      - file: gitlab-ci-container-apps.webp
+        caption: "The pipeline: every job passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: gitlab-ci-functions
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#3168158215"
+        started: "2026-12-08T07:42:55Z"
+        seconds: 761
+        jobs:
+          - { name: "build", seconds: 13 }
+          - { name: "code-scan", seconds: 91 }
+          - { name: "package", seconds: 25 }
+          - { name: "package-scan", seconds: 61 }
+          - { name: "upload-candidate", seconds: 51 }
+          - { name: "deploy-fn-dev", seconds: 163 }
+          - { name: "promote", seconds: 59 }
+          - { name: "release", seconds: 29 }
+          - { name: "deploy-fn-int", seconds: 152 }
+          - { name: "deploy-fn-prod", seconds: 156 }
+    signature:
+      kind: package
+      digest: "sha256:3ff0a9eda9951011e3a618b85bbe57bec672de2bf330018a955ce865092efbaf"
+      signed_with: "Keyless Cosign (GitLab OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: FN-DEV, answer: 200 }
+      - { env: FN-INT, answer: 200 }
+      - { env: FN-PROD, answer: 200 }
+    shots:
+      - file: gitlab-ci-functions.webp
+        caption: "The pipeline: every job passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: azure-devops-container-apps
+    template_set: 0.41.8
+    date: "2026-12-13"
+    runs:
+      - title: Pipeline
+        number: "#20261213.9"
+        started: "2026-12-13T04:09:52Z"
+        seconds: 4328
+        jobs:
+          - { name: "Build and test", seconds: 20 }
+          - { name: "Code security scans", seconds: 71 }
+          - { name: "Build and scan image", seconds: 66 }
+          - { name: "Push candidate", seconds: 91 }
+          - { name: "Deploy to AZ-DEV", seconds: 100 }
+          - { name: "Promote, sign and release", seconds: 115 }
+          - { name: "Release to deploy", seconds: 4 }
+          - { name: "Deploy to AZ-INT", seconds: 139 }
+          - { name: "Deploy to AZ-PROD", seconds: 161 }
+    signature:
+      kind: image
+      digest: "sha256:d8acef529618d6b37cc51fc0473ed9111c7ad93740c34cf66a3644499de0b2b8"
+      signed_with: "Azure Key Vault key"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: AZ-DEV, answer: 200 }
+      - { env: AZ-INT, answer: 200 }
+      - { env: AZ-PROD, answer: 200 }
+    shots:
+      - file: azure-devops-container-apps.webp
+        caption: "The pipeline run: every stage passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: azure-devops-functions
+    template_set: 0.41.8
+    date: "2026-12-13"
+    runs:
+      - title: Pipeline
+        number: "#20261213.11"
+        started: "2026-12-13T04:15:22Z"
+        seconds: 3459
+        jobs:
+          - { name: "Build and test", seconds: 20 }
+          - { name: "Code security scans", seconds: 72 }
+          - { name: "Build package", seconds: 24 }
+          - { name: "Zip and scan package", seconds: 43 }
+          - { name: "Upload candidate", seconds: 47 }
+          - { name: "Deploy to FN-DEV", seconds: 178 }
+          - { name: "Promote, sign and release", seconds: 92 }
+          - { name: "Release to deploy", seconds: 3 }
+          - { name: "Deploy to FN-INT", seconds: 200 }
+          - { name: "Deploy to FN-PROD", seconds: 213 }
+    signature:
+      kind: package
+      digest: "sha256:2a954bee2e33f99646e16201e0b90530e2dca4e78c590bd4c7133f88ee91f514"
+      signed_with: "Azure Key Vault key"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: FN-DEV, answer: 200 }
+      - { env: FN-INT, answer: 200 }
+      - { env: FN-PROD, answer: 200 }
+    shots:
+      - file: azure-devops-functions.webp
+        caption: "The pipeline run: every stage passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: gitlab-ci-lambda
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#3167528511"
+        started: "2026-12-08T03:42:52Z"
+        seconds: 380
+        jobs:
+          - { name: "build", seconds: 26 }
+          - { name: "code-scan", seconds: 74 }
+          - { name: "package", seconds: 17 }
+          - { name: "package-scan", seconds: 49 }
+          - { name: "upload-candidate", seconds: 44 }
+          - { name: "deploy-dev", seconds: 36 }
+          - { name: "promote", seconds: 56 }
+          - { name: "release", seconds: 19 }
+          - { name: "deploy-int", seconds: 49 }
+          - { name: "deploy-prod", seconds: 54 }
+    signature:
+      kind: package
+      digest: "sha256:c95be63fc97df56a21394d9b4a0f176928c011daa86845abf7529e0e78e9f277"
+      signed_with: "Keyless Cosign (GitLab OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: gitlab-ci-lambda.webp
+        caption: "The pipeline: every job passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: gitlab-ci-lambda-image
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#3167550479"
+        started: "2026-12-08T03:53:13Z"
+        seconds: 508
+        jobs:
+          - { name: "build", seconds: 25 }
+          - { name: "code-scan", seconds: 86 }
+          - { name: "build-image", seconds: 85 }
+          - { name: "push-candidate", seconds: 60 }
+          - { name: "deploy-dev", seconds: 56 }
+          - { name: "promote", seconds: 67 }
+          - { name: "release", seconds: 25 }
+          - { name: "deploy-int", seconds: 67 }
+          - { name: "deploy-prod", seconds: 62 }
+    signature:
+      kind: image
+      digest: "sha256:7c95090fc22465853bc8119e0c62b9e49d07053c85b44aa7ca829b36cfb84ba8"
+      signed_with: "Keyless Cosign (GitLab OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: gitlab-ci-lambda-image.webp
+        caption: "The pipeline: every job passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: gitlab-ci-static-site
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#3167599028"
+        started: "2026-12-08T04:10:01Z"
+        seconds: 388
+        jobs:
+          - { name: "build", seconds: 25 }
+          - { name: "code-scan", seconds: 82 }
+          - { name: "package", seconds: 27 }
+          - { name: "package-scan", seconds: 53 }
+          - { name: "upload-candidate", seconds: 35 }
+          - { name: "deploy-dev", seconds: 45 }
+          - { name: "promote", seconds: 53 }
+          - { name: "release", seconds: 19 }
+          - { name: "deploy-int", seconds: 51 }
+          - { name: "deploy-prod", seconds: 51 }
+    signature:
+      kind: package
+      digest: "sha256:04f0d67753b54179f6d5f1b10b8222ec0b467c5f2754aba95eb0b0dc88c23111"
+      signed_with: "Keyless Cosign (GitLab OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV }
+      - { env: INT }
+      - { env: PROD }
+    shots:
+      - file: gitlab-ci-static-site.webp
+        caption: "The pipeline: every job passed"
+    missing:
+      - "The test buckets were deleted after the run, so there is no screenshot of the site. This target has no smoke test address, so no answer was recorded either."
+  - id: gitlab-ci-ec2
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#3167988858"
+        started: "2026-12-08T06:47:06Z"
+        seconds: 396
+        jobs:
+          - { name: "build", seconds: 24 }
+          - { name: "code-scan", seconds: 88 }
+          - { name: "package", seconds: 26 }
+          - { name: "package-scan", seconds: 44 }
+          - { name: "upload-candidate", seconds: 34 }
+          - { name: "deploy-dev", seconds: 61 }
+          - { name: "promote", seconds: 47 }
+          - { name: "release", seconds: 19 }
+          - { name: "deploy-int", seconds: 54 }
+          - { name: "deploy-prod", seconds: 51 }
+    signature:
+      kind: package
+      digest: "sha256:4788d1f7a33a65b2740ceed09029f7d470ea240a99f7b5d3153fe348ce904f0e"
+      signed_with: "Keyless Cosign (GitLab OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: gitlab-ci-ec2.webp
+        caption: "The pipeline: every job passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: gitlab-ci-ecs
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#3168027829"
+        started: "2026-12-08T07:02:06Z"
+        seconds: 695
+        jobs:
+          - { name: "build", seconds: 16 }
+          - { name: "code-scan", seconds: 92 }
+          - { name: "build-image", seconds: 61 }
+          - { name: "push-candidate", seconds: 54 }
+          - { name: "deploy-dev", seconds: 126 }
+          - { name: "promote", seconds: 53 }
+          - { name: "release", seconds: 28 }
+          - { name: "deploy-int", seconds: 140 }
+          - { name: "deploy-prod", seconds: 142 }
+    signature:
+      kind: image
+      digest: "sha256:9bb0f94fc7ef4f4e8b41372ddc3332551f6eb64fc5ddeecf9dfd9f9ae7535e13"
+      signed_with: "Keyless Cosign (GitLab OIDC identity)"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: gitlab-ci-ecs.webp
+        caption: "The pipeline: every job passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: azure-devops-lambda
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        jobs:
+          - { name: "Build and test", seconds: 20 }
+          - { name: "Code security scans", seconds: 71 }
+          - { name: "Build package", seconds: 21 }
+          - { name: "Zip and scan package", seconds: 43 }
+          - { name: "Upload candidate", seconds: 27 }
+          - { name: "Deploy to DEV", seconds: 35 }
+          - { name: "Promote, sign and release", seconds: 58 }
+          - { name: "Release to deploy", seconds: 4 }
+          - { name: "Deploy to INT", seconds: 56 }
+          - { name: "Deploy to PROD", seconds: 60 }
+    signature:
+      kind: package
+      digest: "sha256:d6a29b63b88b3feb89c11767f2cad14625eccc58681e89bbd8ebc5270e1efcbb"
+      signed_with: "Throwaway Cosign key made in the run"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    missing:
+      - "Azure DevOps no longer shows this run's page (its pipeline was removed after the test), so there is no screenshot of it. The facts here come from the run's record and logs, which could still be read."
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: azure-devops-lambda-image
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#20261208.2"
+        started: "2026-12-08T08:21:38Z"
+        seconds: 775
+        jobs:
+          - { name: "Build and test", seconds: 18 }
+          - { name: "Code security scans", seconds: 71 }
+          - { name: "Build and scan image", seconds: 67 }
+          - { name: "Push candidate", seconds: 71 }
+          - { name: "Deploy to DEV", seconds: 42 }
+          - { name: "Promote, sign and release", seconds: 100 }
+          - { name: "Release to deploy", seconds: 3 }
+          - { name: "Deploy to INT", seconds: 74 }
+          - { name: "Deploy to PROD", seconds: 76 }
+    signature:
+      kind: image
+      digest: "sha256:5e7884c639ab1b80db067a0862e5725e05aa040fc5a37ad94a3e24da32b1a55e"
+      signed_with: "Throwaway Cosign key made in the run"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: azure-devops-lambda-image.webp
+        caption: "The pipeline run: every stage passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: azure-devops-static-site
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#20261208.3"
+        started: "2026-12-08T08:38:25Z"
+        seconds: 881
+        jobs:
+          - { name: "Build and test", seconds: 21 }
+          - { name: "Code security scans", seconds: 72 }
+          - { name: "Build package", seconds: 31 }
+          - { name: "Zip and scan package", seconds: 42 }
+          - { name: "Upload candidate", seconds: 50 }
+          - { name: "Deploy to DEV", seconds: 35 }
+          - { name: "Promote, sign and release", seconds: 55 }
+          - { name: "Release to deploy", seconds: 5 }
+          - { name: "Deploy to INT", seconds: 62 }
+          - { name: "Deploy to PROD", seconds: 55 }
+    signature:
+      kind: package
+      digest: "sha256:04f0d67753b54179f6d5f1b10b8222ec0b467c5f2754aba95eb0b0dc88c23111"
+      signed_with: "Throwaway Cosign key made in the run"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV }
+      - { env: INT }
+      - { env: PROD }
+    shots:
+      - file: azure-devops-static-site.webp
+        caption: "The pipeline run: every stage passed"
+    missing:
+      - "The test buckets were deleted after the run, so there is no screenshot of the site. This target has no smoke test address, so no answer was recorded either."
+  - id: azure-devops-ec2
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#20261208.4"
+        started: "2026-12-08T09:05:31Z"
+        seconds: 619
+        jobs:
+          - { name: "Build and test", seconds: 19 }
+          - { name: "Code security scans", seconds: 70 }
+          - { name: "Build package", seconds: 22 }
+          - { name: "Zip and scan package", seconds: 42 }
+          - { name: "Upload candidate", seconds: 27 }
+          - { name: "Deploy to DEV", seconds: 40 }
+          - { name: "Promote, sign and release", seconds: 73 }
+          - { name: "Release to deploy", seconds: 4 }
+          - { name: "Deploy to INT", seconds: 62 }
+          - { name: "Deploy to PROD", seconds: 65 }
+    signature:
+      kind: package
+      digest: "sha256:29c4d63cb983a8f53ee596425805d76491f7b81bff5eeed2dd88e4fcc3551a40"
+      signed_with: "Throwaway Cosign key made in the run"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: azure-devops-ec2.webp
+        caption: "The pipeline run: every stage passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: azure-devops-ecs
+    template_set: 0.41.8
+    date: "2026-12-08"
+    runs:
+      - title: Pipeline
+        number: "#20261208.5"
+        started: "2026-12-08T09:22:43Z"
+        seconds: 1052
+        jobs:
+          - { name: "Build and test", seconds: 19 }
+          - { name: "Code security scans", seconds: 74 }
+          - { name: "Build and scan image", seconds: 63 }
+          - { name: "Push candidate", seconds: 67 }
+          - { name: "Deploy to DEV", seconds: 116 }
+          - { name: "Promote, sign and release", seconds: 84 }
+          - { name: "Release to deploy", seconds: 15 }
+          - { name: "Deploy to INT", seconds: 162 }
+          - { name: "Deploy to PROD", seconds: 182 }
+    signature:
+      kind: image
+      digest: "sha256:8b991dd3a4fdc75c248d6dece12c21f2776cc5be4cdc799c948773532b3c0410"
+      signed_with: "Throwaway Cosign key made in the run"
+      verified: "Signature and SBOM attestation verified before the INT and PROD deploys"
+    deploys:
+      - { env: DEV, answer: 200 }
+      - { env: INT, answer: 200 }
+      - { env: PROD, answer: 200 }
+    shots:
+      - file: azure-devops-ecs.webp
+        caption: "The pipeline run: every stage passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: github-actions-cloud-run
+    template_set: 0.41.12
+    date: "2026-12-23"
+    runs:
+      - title: CI
+        number: "#70"
+        started: "2026-12-23T02:08:45Z"
+        seconds: 288
+        jobs:
+          - { name: "Build and test", seconds: 8 }
+          - { name: "Code security scans", seconds: 64 }
+          - { name: "Build and scan image", seconds: 50 }
+          - { name: "Push candidate", seconds: 52 }
+          - { name: "Deploy to GCP-DEV", seconds: 52 }
+          - { name: "Promote, sign and release", seconds: 52 }
+      - title: CD
+        number: "#38"
+        started: "2026-12-23T02:13:35Z"
+        seconds: 88
+        jobs:
+          - { name: "Release to deploy", seconds: 6 }
+          - { name: "Deploy to GCP-INT", seconds: 73 }
+    signature:
+      kind: image
+      digest: "sha256:934bb306bc5a5e103baaf1f95d39d2ccc7e8bf0c778f6450ad7574783203df3b"
+      signed_with: "Google Cloud KMS key"
+      verified: "Signature and SBOM attestation verified before the INT deploy"
+    deploys:
+      - { env: GCP-DEV, answer: 200 }
+      - { env: GCP-INT, answer: 200 }
+    shots:
+      - file: github-actions-cloud-run-ci.webp
+        caption: "The CI run: every job passed"
+      - file: github-actions-cloud-run-cd.webp
+        caption: "The deployment run: every environment passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: gitlab-ci-cloud-run
+    template_set: 0.41.12
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#3236721526"
+        started: "2026-12-23T01:59:57Z"
+        seconds: 440
+        jobs:
+          - { name: "build", seconds: 25 }
+          - { name: "code-scan", seconds: 81 }
+          - { name: "build-image", seconds: 65 }
+          - { name: "push-candidate", seconds: 62 }
+          - { name: "deploy-gcp-dev", seconds: 71 }
+          - { name: "promote", seconds: 67 }
+          - { name: "release", seconds: 17 }
+          - { name: "deploy-gcp-int", seconds: 77 }
+    signature:
+      kind: image
+      digest: "sha256:a269e5e16ec38fff6d984a2575ca83365018b7bbffb57277c510202beec4d9ad"
+      signed_with: "Google Cloud KMS key"
+      verified: "Signature and SBOM attestation verified before the INT deploy"
+    deploys:
+      - { env: GCP-DEV, answer: 200 }
+      - { env: GCP-INT, answer: 200 }
+    shots:
+      - file: gitlab-ci-cloud-run.webp
+        caption: "The pipeline: every job passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."
+  - id: jenkins-cloud-run
+    template_set: 0.41.12
+    date: "2026-12-23"
+    signature:
+      kind: image
+      signed_with: "Google Cloud KMS key"
+      verified: "Signature verified before the INT deploy"
+    missing:
+      - "This ran in a temporary Jenkins server that was removed after the test, so there is no screenshot or run number. What is known about the run is what was recorded at the time."
+      - "The image digest was not kept."
+      - "The test environments were deleted after the run, so there is no screenshot of the running app."
+  - id: azure-devops-cloud-run
+    template_set: 0.41.12
+    date: "2026-12-23"
+    runs:
+      - title: Pipeline
+        number: "#20261223.1"
+        started: "2026-12-23T01:57:59Z"
+        seconds: 662
+        jobs:
+          - { name: "Build and test", seconds: 18 }
+          - { name: "Code security scans", seconds: 71 }
+          - { name: "Build and scan image", seconds: 65 }
+          - { name: "Push candidate", seconds: 128 }
+          - { name: "Deploy to GCP-DEV", seconds: 121 }
+          - { name: "Promote, sign and release", seconds: 167 }
+          - { name: "Release to deploy", seconds: 3 }
+          - { name: "Deploy to GCP-INT", seconds: 188 }
+    signature:
+      kind: image
+      digest: "sha256:0aef7d8f14b93d7e39ff2f1127c3b859dfa2a2e6195bd90a5c8fcd237aab772d"
+      signed_with: "Google Cloud KMS key"
+      verified: "Signature and SBOM attestation verified before the INT deploy"
+    deploys:
+      - { env: GCP-DEV, answer: 200 }
+      - { env: GCP-INT, answer: 200 }
+    shots:
+      - file: azure-devops-cloud-run.webp
+        caption: "The pipeline run: every stage passed"
+    missing:
+      - "The test environments were deleted after the run, so there is no screenshot of the running app. Each environment's answer to the smoke test is listed instead."

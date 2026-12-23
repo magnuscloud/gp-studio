@@ -8,6 +8,7 @@ import Home from "./Home";
 import About from "./About";
 import { RouteBadge } from "./VerifyBadge";
 import Supported from "./Supported";
+import Proof from "./Proof";
 import Settings, { type SettingsSection } from "./SettingsPage";
 import AssessView from "./AssessView";
 import ModernizeView from "./ModernizeView";
@@ -32,6 +33,8 @@ export default function App() {
   const [settingsSection, setSettingsSection] = useState<SettingsSection>("starting");
   const [assessId, setAssessId] = useState(""); // the repository on the Assess or Modernize page
   const [migrateTo, setMigrateTo] = useState<string>(); // Migrate: the CI system a sample table row picked
+  const [proofId, setProofId] = useState(""); // the run on the proof page
+  const [peek, setPeek] = useState(""); // a proof opened over an open project, which stays as it is under it
   // A client profile and per-repository exceptions the person loaded: kept in this page only.
   const [profileFile, setProfileFile] = useState<LoadedFile>();
   const [exceptionFiles, setExceptionFiles] = useState<Record<string, LoadedFile>>({});
@@ -103,6 +106,7 @@ export default function App() {
       const r = parseRoute(window.location.hash);
       // Only a non-start address changes the page: the user may already have moved on.
       if (r.to === "project") await openRoute.current(r.name);
+      else if (r.to === "proof") { setProofId(r.id); setView("proof"); }
       else if (r.to === "assess" || r.to === "modernize" || r.to === "migrate") { setAssessId(r.id); setView(r.to); }
       else if (r.to !== "home") setView(r.to);
       setRouted(true);
@@ -111,7 +115,7 @@ export default function App() {
 
   const pages = useMemo(() => (schema ? sectionsFor(schema) : []), [schema]);
   const reviewPage = pages.length;
-  const inProject = view !== "home" && view !== "guide" && view !== "supported" && view !== "prefs" && view !== "assess" && view !== "modernize" && view !== "migrate" && !isList(view);
+  const inProject = view !== "home" && view !== "proof" && view !== "guide" && view !== "supported" && view !== "prefs" && view !== "assess" && view !== "modernize" && view !== "migrate" && !isList(view);
   const dirty = inProject && !!schema && baseline !== "" && fingerprint(schema, config) !== baseline;
 
   // Warn before closing the tab with unsaved settings.
@@ -250,6 +254,12 @@ export default function App() {
   const repoModule = (m: "assess" | "modernize" | "migrate", r: Repo, to?: string) => { setAssessId(r.id); setMigrateTo(to); setView(m); window.scrollTo(0, 0); };
   const copyProject = (name: string) => run(async () => startProject(withoutProjectValues((await api.load(name)).config), "", false));
 
+  const scrollBack = useRef(0);
+  const openProof = (id: string) => { scrollBack.current = window.scrollY; setPeek(id); };
+  const closePeek = () => { setPeek(""); window.setTimeout(() => window.scrollTo(0, scrollBack.current)); };
+
+  useEffect(() => setPeek(""), [view, module]); // any move in the project closes the proof
+
   /** Leaves the open project for a top-level page. Leaving saves; it never discards without asking. */
   const leaveTo = (to: Page) => run(async () => {
     try {
@@ -281,7 +291,7 @@ export default function App() {
   // Keep the address in step with the page, and follow Back and Forward.
   useEffect(() => {
     if (!routed) return;
-    const want = routeFor(view, current, assessId);
+    const want = routeFor(view, current, assessId, proofId);
     const have = window.location.hash;
     if (have === want || have.split("?")[0] === want) return; // "?..." holds a sample table's filters
     // The first address, and saving a new project (#/new becomes #/p/<name>),
@@ -289,13 +299,20 @@ export default function App() {
     const samePage = have === "" || (have === "#/new" && want.startsWith("#/p/"));
     if (samePage) history.replaceState(null, "", want);
     else history.pushState(null, "", want);
-  }, [view, current, routeTick, routed, assessId]);
+  }, [view, current, routeTick, routed, assessId, proofId]);
+  const cameFromPage = useRef(false); // the proof page was opened from a badge, not from its address
   useEffect(() => {
     const onPop = () => {
       if (!routed) return;
+      if (peek) { closePeek(); setRouteTick((t) => t + 1); return; } // Back only closes the proof
       const r = parseRoute(window.location.hash);
       if (r.to === "project") {
         if (!(inProject && r.name === current)) openRoute.current(r.name);
+      } else if (r.to === "proof") {
+        if (inProject) { leaveTo("home"); return; }
+        cameFromPage.current = true;
+        setProofId(r.id);
+        setView("proof");
       } else if (r.to === "assess" || r.to === "modernize" || r.to === "migrate") {
         if (inProject) { leaveTo("home"); return; }
         setAssessId(r.id);
@@ -528,7 +545,9 @@ export default function App() {
 
       {error && <div className="error" role="alert">{error}</div>}
 
-      <main className="content">
+      {peek && <main className="content"><Proof id={peek} info={info} repos={repos} onBack={closePeek} backLabel="Back to the project" /></main>}
+      <main className="content" style={peek ? { display: "none" } : undefined}>
+        {view === "proof" && <Proof id={proofId} info={info} repos={repos} onBack={() => (cameFromPage.current ? history.back() : setView("supported"))} backLabel={cameFromPage.current ? "Back" : "Supported"} />}
         {inProject && module === "assess" && (
           current
             ? <AssessView key={current} repoId={projectRepoId} name={current} onModernize={() => setModule("modernize")} onMigrate={() => setModule("migrate")} {...assessFiles(projectRepoId)} />
@@ -706,7 +725,7 @@ export default function App() {
                       </button>
                     )}
                   </div>
-                  <RouteBadge config={full} runs={info?.runs} />
+                  <RouteBadge config={full} runs={info?.runs} onProof={openProof} />
                   {notice && <div className="ok small-ok" role="status">{notice}</div>}
                   <Review schema={schema} config={full} pages={pages} problems={problems} onEdit={(i) => goPage(i)} />
                 </>
@@ -728,7 +747,7 @@ export default function App() {
 
         {module === "generate" && view === "architecture" && preview?.pipeline && (
           <>
-            <RouteBadge config={full} runs={info?.runs} />
+            <RouteBadge config={full} runs={info?.runs} onProof={openProof} />
             <Architecture pipeline={preview.pipeline} text={preview.architecture ?? ""} drawio={preview.drawio} />
             <div className="actions">
               <button onClick={() => setView("settings")}>Back to settings</button>

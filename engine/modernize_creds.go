@@ -60,7 +60,7 @@ func (m *modernizer) credentials() {
 	if !m.open("GP-CR-01") {
 		return
 	}
-	done := map[*assess.Job]bool{}
+	done := map[*assess.Job]bool{} // job -> switched
 	left := 0
 	var platforms []string
 	for _, e := range m.findings["GP-CR-01"].Evidence {
@@ -82,19 +82,9 @@ func (m *modernizer) credentials() {
 		ok := false
 		switch p.Platform {
 		case "github-actions":
-			if j != nil && !done[j] {
-				done[j] = true
-				ok = m.ghOIDC(j)
-			} else {
-				ok = done[j]
-			}
+			ok = j != nil && once(done, j, m.ghOIDC)
 		case "gitlab-ci":
-			if j != nil && !done[j] {
-				done[j] = true
-				ok = m.glOIDC(j)
-			} else {
-				ok = j != nil && done[j]
-			}
+			ok = j != nil && once(done, j, m.glOIDC)
 		case "jenkins":
 			ok = m.jkOIDC(p)
 		case "azure-pipelines":
@@ -115,6 +105,13 @@ func (m *modernizer) credentials() {
 	m.trustNote(dedupeStrings(platforms))
 }
 
+func once(done map[*assess.Job]bool, j *assess.Job, f func(*assess.Job) bool) bool {
+	if _, seen := done[j]; !seen {
+		done[j] = f(j)
+	}
+	return done[j]
+}
+
 // trustNote tells the team what its IaC must create; GP Studio creates no
 // infrastructure.
 func (m *modernizer) trustNote(platforms []string) {
@@ -122,19 +119,68 @@ func (m *modernizer) trustNote(platforms []string) {
 	for _, p := range platforms {
 		switch p {
 		case "github-actions":
-			m.note("GP-CR-01 (GitHub Actions): set the variable %s (repository or environment) to an IAM role whose trust policy allows token.actions.githubusercontent.com, audience sts.amazonaws.com, and sub repo:<owner>/<repo>:ref:refs/heads/<default branch> (or :environment:<name> for deploy jobs). Your IaC creates the role; then delete the key secrets", RoleVar)
+			m.note("GP-CR-01 (GitHub Actions): set the variable %s (repository or environment) to an IAM role whose trust policy allows token.actions.githubusercontent.com, audience sts.amazonaws.com, and sub repo:<owner>/<repo>:ref:refs/heads/<default branch> (or :environment:<name> for deploy jobs). Keep that limit: it is what stops a pull request that edits the workflow itself. Your IaC creates the role; then delete the key secrets", RoleVar)
 		case "gitlab-ci":
 			m.note("GP-CR-01 (GitLab CI): set the CI/CD variable %s to an IAM role whose trust policy allows your GitLab's OIDC provider (gitlab.com or self-managed), audience sts.amazonaws.com, and sub project_path:<group>/<project>:ref_type:branch:ref:<default branch>. Your IaC creates the role; then delete the key variables", RoleVar)
 		case "jenkins":
-			m.note("GP-CR-01 (Jenkins): install the OpenID Connect Provider plugin, create an \"OpenID Connect id token as file\" credential with id gpstudio-aws-id-token and audience sts.amazonaws.com, set %s as a global or folder environment variable, and have your IaC create a role that trusts Jenkins' issuer. Then delete the key credentials. Not yet tried on a real Jenkins", RoleVar)
+			m.note("GP-CR-01 (Jenkins): install the OpenID Connect Provider plugin, create an \"OpenID Connect id token as file\" credential with id gpstudio-aws-id-token and audience sts.amazonaws.com, set %s as a global or folder environment variable, and have your IaC create a role that trusts Jenkins' issuer. Then delete the key credentials. Tried on a local Jenkins up to the token; the exchange with AWS is not yet", RoleVar)
 		}
 	}
 }
 
 // ghOIDC: configure-aws-credentials takes role-to-assume instead of keys;
-// keys in the job's env: become such a step. The job gets id-token: write.
-func (m *modernizer) ghOIDC(j *assess.Job) bool {
-	changed := false
+// keys in the job's env: become such a step. The job gets id-token: write,
+// so a job that also builds, tests or scans is split first, and one that
+// only publishes or deploys is kept off pull requests (modernize_split.go).
+func (m *modernizer) ghOIDC(j *assess.Job) (changed bool) {
+	f := m.file(j.Pos.File)
+	if f == nil {
+		return false
+	}
+	var sp *jobSplit
+	if buildJob(j) {
+		var why string
+		if sp, why = m.planSplit(j); sp == nil {
+			m.note("GP-CR-01: job %s builds, tests or scans and also uses AWS, and was not switched to OIDC: %s. A build job must not hold a cloud login, so move its AWS steps into their own job that needs it and skips pull requests, then run Modernize again; or generate the pipeline with GP Studio", j.ID, why)
+			return false
+		}
+	}
+	onPR := m.o.RunsOnPR(j)
+	if onPR && j.Pipeline.CalledOnly {
+		m.note("GP-CR-01: job %s is in a reusable workflow that is called for pull requests, so it was not switched to OIDC: its caller would have to grant id-token: write there. Call it only outside pull requests, then run Modernize again", j.ID)
+		return false
+	}
+	undo := f.save()
+	defer func() {
+		if !changed {
+			return
+		}
+		if sp == nil {
+			if !onPR {
+				return
+			}
+			if !m.ghNotPR(f, j) {
+				undo()
+				delete(m.oidcJobs, j)
+				m.note("GP-CR-01: job %s runs for pull requests and its if: could not be edited, so it was not switched to OIDC; limit it to the default branch, then run Modernize again", j.ID)
+				changed = false
+				return
+			}
+			m.limit(j)
+			return
+		}
+		m.splits = append(m.splits, sp)
+		for i, s := range j.Steps {
+			if sp.moved[i] {
+				if m.offPR == nil {
+					m.offPR = map[*assess.Step]bool{}
+				}
+				m.offPR[s] = true
+			}
+		}
+		f.fix("GP-CR-01", j.Pos.Line, "split job %s: it keeps the build, tests and scans without a cloud login; new job %s logs in and publishes, never for pull requests", j.ID, sp.id)
+		m.note("GP-CR-01: job %s was split. %s keeps its name, so required checks still work; %s takes what it built from a one-day workflow artifact and does the publishing. If a build step relied on the AWS login (a private base image in ECR, for example), it now has none", j.ID, j.ID, sp.id)
+	}()
 	for _, s := range j.Steps {
 		if s.FromAction != "" || !strings.HasPrefix(strings.ToLower(s.Uses), "aws-actions/configure-aws-credentials@") {
 			continue
@@ -173,10 +219,6 @@ func (m *modernizer) ghOIDC(j *assess.Job) bool {
 		changed = true
 	}
 	// Keys in the job's env:.
-	f := m.file(j.Pos.File)
-	if f == nil {
-		return changed
-	}
 	from, to := f.block(j.Pos.Line)
 	in := indent(f.line(j.Pos.Line)) + 2
 	if env := f.key(from+1, to, in, "env"); env > 0 {
@@ -206,18 +248,22 @@ func (m *modernizer) ghOIDC(j *assess.Job) bool {
 			if item <= in {
 				item = in + 2
 			}
-			f.insertA[steps] = append(f.insertA[steps],
-				spaces(item)+"- name: Log in to AWS (OIDC, no stored keys)",
-				spaces(item+2)+"uses: "+a.Repo+"@"+a.SHA+" # "+a.Tag,
-				spaces(item+2)+"with:",
-				spaces(item+4)+"role-to-assume: ${{ vars."+RoleVar+" }}",
-				spaces(item+4)+"aws-region: "+region)
+			login := []string{
+				"- name: Log in to AWS (OIDC, no stored keys)",
+				"  uses: " + a.Repo + "@" + a.SHA + " # " + a.Tag,
+				"  with:",
+				"    role-to-assume: ${{ vars." + RoleVar + " }}",
+				"    aws-region: " + region}
+			if sp != nil {
+				sp.login = login
+			} else {
+				for _, l := range login {
+					f.insertA[steps] = append(f.insertA[steps], spaces(item)+l)
+				}
+			}
 			f.fix("GP-CR-01", env, "job %s: drop the key secrets from env: and log in with OIDC in a first step", j.ID)
 			changed = true
 		}
-	}
-	if changed && j.Pipeline.HasTrigger("pull_request", "pull_request_target") && !j.NoPR && j.If == "" {
-		m.note("GP-CR-01: job %s also runs for pull requests and now holds id-token: write. Let the role trust only the default branch (sub repo:<owner>/<repo>:ref:refs/heads/<default branch>), so pull-request runs cannot assume it; better, move its push into a job that runs only on the default branch (GP-PI-02)", j.ID)
 	}
 	if changed {
 		if m.oidcJobs == nil {
@@ -276,6 +322,13 @@ func (m *modernizer) idTokens() {
 func (m *modernizer) glOIDC(j *assess.Job) bool {
 	f := m.file(j.Pos.File)
 	if f == nil {
+		return false
+	}
+	if buildJob(j) {
+		m.note("GP-CR-01: job %s builds, tests or scans and also uses AWS, so it was not switched to OIDC: a build job must not hold a cloud login. Move its AWS commands into their own job with needs: [%s], artifacts for what it publishes and a default-branch rule, then run Modernize again", j.ID, j.ID)
+		return false
+	}
+	if !j.NoPR && !m.gitlabCanLimit(j, []string{"GP-CR-01"}) {
 		return false
 	}
 	from, to := f.block(j.Pos.Line)
@@ -339,42 +392,156 @@ func (m *modernizer) glOIDC(j *assess.Job) bool {
 		spaces(in+2)+"GPSTUDIO_ID_TOKEN:",
 		spaces(in+4)+"aud: sts.amazonaws.com")
 	f.fix("GP-CR-01", first, "job %s: log in to AWS with a GitLab ID token (role from $%s) instead of stored keys", j.ID, RoleVar)
+	if !j.NoPR {
+		m.gitlabRules(j, []string{"GP-CR-01"})
+		m.limit(j)
+	}
 	return true
 }
 
 // jkOIDC: AWS key credentials in environment {} become the role ARN and an
 // OpenID Connect id token file, which the AWS CLI and SDKs exchange
-// themselves.
+// themselves. Keys the whole pipeline holds move into the stages that
+// deploy or use AWS, which then run only on the default branch; stages that
+// build, test or scan get no login.
 func (m *modernizer) jkOIDC(p *assess.Pipeline) bool {
 	if m.jenkinsOIDC == nil {
 		m.jenkinsOIDC = map[string]bool{}
 	}
-	if done, ok := m.jenkinsOIDC[p.Pos.File]; ok {
-		return done
+	if _, seen := m.jenkinsOIDC[p.Pos.File]; !seen {
+		m.jenkinsOIDC[p.Pos.File] = m.jkSwitch(p)
 	}
+	return m.jenkinsOIDC[p.Pos.File]
+}
+
+var pushTargetRE = regexp.MustCompile(`docker\s+(?:image\s+)?push\s+["']?(\S+)`)
+
+// usesAWS: the stage deploys, runs an AWS command, or pushes to ECR or to a
+// registry the file does not name.
+func usesAWS(j *assess.Job) bool {
+	for _, s := range j.AllSteps() {
+		if cloudCmdRE.MatchString(s.Run+"\n") || s.HasRole("deploy") || s.HasRole("promote") {
+			return true
+		}
+		for _, mm := range pushTargetRE.FindAllStringSubmatch(s.Run, -1) {
+			if strings.HasPrefix(mm[1], "$") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (m *modernizer) jkSwitch(p *assess.Pipeline) bool {
 	f := m.file(p.Pos.File)
 	if f == nil {
 		return false
 	}
+	// The stages that hold the keys: the one they are written in, or, for
+	// the pipeline's own environment, every stage that uses AWS.
 	var hits []int
+	stages := map[*assess.Job]bool{}
+	shared := false
 	for i, l := range f.lines {
-		if jkStaticEnvRE.MatchString(l) {
-			hits = append(hits, i+1)
+		if !jkStaticEnvRE.MatchString(l) {
+			continue
+		}
+		hits = append(hits, i+1)
+		var in *assess.Job
+		for _, j := range p.Jobs {
+			if j.Pos.File == f.path && j.Pos.Line <= i+1 && i+1 <= f.braceEnd(j.Pos.Line) {
+				in = j
+			}
+		}
+		if in != nil {
+			stages[in] = true
+		} else {
+			shared = true
 		}
 	}
 	if len(hits) == 0 {
-		m.jenkinsOIDC[p.Pos.File] = false
 		return false
 	}
-	ind := jkStaticEnvRE.FindStringSubmatch(f.line(hits[0]))[1]
+	var without []string
+	for _, j := range p.Jobs {
+		if shared && usesAWS(j) {
+			stages[j] = true
+		}
+		if !stages[j] {
+			without = append(without, j.ID)
+		}
+	}
+	if len(stages) == 0 {
+		m.note("GP-CR-01 (Jenkins): no stage in %s visibly uses the stored AWS keys, so they were left. Delete them if nothing needs them; if a shared library does, give only its deploy stage the login", f.path)
+		return false
+	}
+	undo := f.save()
+	fail := func(j *assess.Job, why string) bool {
+		undo()
+		m.note("GP-CR-01 (Jenkins): stage %s %s, so %s was not switched to OIDC. Only a stage that publishes or deploys may hold a cloud login: move its AWS commands into a stage of their own, then run Modernize again", j.ID, why, f.path)
+		return false
+	}
 	for _, n := range hits {
 		f.deleted[n] = true
 	}
-	f.insertB[hits[0]] = append(f.insertB[hits[0]],
-		ind+`AWS_ROLE_ARN = "${env.`+RoleVar+`}" // set globally or per folder: no account ID in the repository`,
-		ind+`AWS_WEB_IDENTITY_TOKEN_FILE = credentials('gpstudio-aws-id-token') // OpenID Connect Provider plugin, id token as file`)
-	f.fix("GP-CR-01", hits[0], "log in to AWS with an OpenID Connect id token (role from %s) instead of stored keys", RoleVar)
-	m.jenkinsOIDC[p.Pos.File] = true
+	for _, n := range hits { // an environment block left empty does not parse
+		for i := n - 1; i > 0; i-- {
+			if !strings.HasPrefix(strings.TrimSpace(f.line(i)), "environment") {
+				continue
+			}
+			end, empty := f.braceEnd(i), true
+			for k := i + 1; k < end; k++ {
+				empty = empty && (f.deleted[k] || strings.TrimSpace(f.line(k)) == "")
+			}
+			for k := i; empty && k <= end; k++ {
+				f.deleted[k] = true
+			}
+			break
+		}
+	}
+	var limited []*assess.Job
+	for _, j := range p.Jobs {
+		if !stages[j] {
+			continue
+		}
+		if buildJob(j) {
+			return fail(j, "builds, tests or scans and also uses AWS")
+		}
+		head := f.line(j.Pos.Line)
+		if j.Pos.File != f.path || !strings.Contains(head, "stage") || !strings.HasSuffix(strings.TrimSpace(head), "{") {
+			return fail(j, "has a layout GP Studio does not edit")
+		}
+		if m.o.RunsOnPR(j) {
+			if !m.jenkinsWhen(j, []string{"GP-CR-01"}) {
+				return fail(j, "runs for pull requests and its when could not be edited")
+			}
+			limited = append(limited, j)
+		}
+		in := indent(head) + 2
+		env := []string{
+			`AWS_ROLE_ARN = "${env.` + RoleVar + `}" // set globally or per folder: no account ID in the repository`,
+			`AWS_WEB_IDENTITY_TOKEN_FILE = credentials('gpstudio-aws-id-token') // OpenID Connect Provider plugin, id token as file`}
+		at := 0
+		for i, end := j.Pos.Line+1, f.braceEnd(j.Pos.Line); i < end; i++ {
+			t := strings.TrimSpace(f.line(i))
+			if indent(f.line(i)) == in && strings.HasPrefix(t, "environment") && strings.HasSuffix(t, "{") && !f.deleted[i] {
+				at = i
+			}
+		}
+		add := []string{spaces(in+2) + env[0], spaces(in+2) + env[1]}
+		if at == 0 {
+			at = j.Pos.Line
+			add = append(append([]string{spaces(in) + "environment {"}, add...), spaces(in)+"}")
+		}
+		f.insertA[at] = append(f.insertA[at], add...)
+		f.fix("GP-CR-01", j.Pos.Line, "stage %s: log in to AWS with an OpenID Connect id token (role from %s) instead of stored keys", j.ID, RoleVar)
+	}
+	for _, j := range limited {
+		m.limit(j)
+	}
+	if shared && len(without) > 0 {
+		m.note("GP-CR-01 (Jenkins): these stages of %s no longer hold AWS credentials: %s. If a library or script there does use AWS, move that part into a deploy stage", f.path, strings.Join(without, ", "))
+	}
 	return true
 }
 

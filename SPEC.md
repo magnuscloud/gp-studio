@@ -598,6 +598,12 @@ F. CLI wizard + dry-run, validate/upgrade, local UI. Then tier-2 languages. (`va
 - The same page gave the CI account only Signer and Public Key Viewer on the KMS key. Cosign also reads the key (`cloudkms.cryptoKeys.get`), so signing failed; the account now gets Cloud KMS Viewer on that key too.
 - The pinned distroless Node, Java and Python runtime images had a HIGH glibc finding with a fix (CVE-2026-136270), so fresh container projects failed the image scan. All six moved to their current digests, which carry the fixed glibc; the static image has no glibc and was already current.
 
+### 2026-12-23: no cloud login in build, test or scan jobs
+
+- **DECIDED 2026-12-23 (owner):** jobs that build, test or scan get no cloud login, on any branch. Deploy jobs do, and so does the separate job that pushes to the cloud registry and signs with the cloud key after a merge. Pull requests never get one.
+- Generate and Migrate already followed this in every golden case on all four CI systems; `TestGeneratedBuildJobsHaveNoCloudLogin` now keeps it so. The machine image bake (EC2 Auto Scaling, VM Scale Sets, managed instance groups) also logs in: it installs the tested package on a temporary VM, on the default branch only.
+- Modernize splits mixed GitHub Actions jobs, moves Jenkins logins into the deploy stages, and leaves what it cannot split safely with a note (`docs/design/assess.md` section 8.1).
+
 ### 2026-12-19: Azure VM Scale Sets bake and deploy fixes (template set 0.41.9)
 
 - Found by the paid Azure VMSS test (Central India, one B2ats_v2 instance, both resource groups deleted afterwards). The bake deprovisions through a transient systemd unit that powers the VM off: running `waagent -deprovision` directly hung Run Command for 90 minutes. The security type comes from the gallery definition (a TrustedLaunch-only definition was rejected for a Standard bake), and the image version create takes the definition's location. The install's success marker prints only after the install script succeeds.

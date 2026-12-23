@@ -877,11 +877,16 @@ func (c *Catalog) planDeploy(p *Pipeline, cfg map[string]any, sel Selection, pub
 			perms = []string{
 				"Cloud Run Developer (roles/run.developer) on the " + e.title + " service only, to deploy revisions and move traffic",
 				"Service Account User (roles/iam.serviceAccountUser) on that service's runtime service account only, which new revisions run as",
-				"no role on the registry for deploying: the Cloud Run service agent pulls from " + repo + " (see below)",
 			}
+			// Verified on Google Cloud: gcloud run deploy fails with
+			// artifactregistry.repositories.downloadArtifacts denied unless the
+			// deploying account itself can read the image, even though the
+			// service agent pulls it.
+			why := "Cloud Run checks that the deploying account can read the image"
 			if verify {
-				perms = append(perms, "Artifact Registry Reader (roles/artifactregistry.reader) on the registry repository "+repo+" only, to verify the signature")
+				why += ", and the job verifies the signature"
 			}
+			perms = append(perms, "Artifact Registry Reader (roles/artifactregistry.reader) on the registry repository "+repo+" only: "+why)
 		} else if sel.Deploy.ID == "container-apps" {
 			repo := p.CandidateRepository
 			if verify {

@@ -1,4 +1,4 @@
-GP Studio architecture: ledger-svc                                         template set 0.41.9
+GP Studio architecture: ledger-svc                                         template set 0.41.10
 ────────────────────────────────────────────────────────────────────────────
 CI   Azure DevOps Pipelines · Java (Maven) · java 21
      runs on: pull requests and pushes to main; publishes only from main
@@ -80,7 +80,7 @@ Output
 Identities
    ci-push (Google Cloud service account), used by: push-candidate, promote
      trust: OIDC: example-org/ledger-svc, service connection gpstudio-gcp-ci only (branch control: main)
-     can:   Artifact Registry Writer (roles/artifactregistry.writer) on the registry repositories ledger-svc-candidate and ledger-svc only, in europe-west1-docker.pkg.dev/example-delivery; Cloud KMS CryptoKey Signer and Public Key Viewer (roles/cloudkms.signer, roles/cloudkms.publicKeyViewer) on the key projects/example-delivery/locations/europe-west1/keyRings/release/cryptoKeys/cosign only
+     can:   Artifact Registry Writer (roles/artifactregistry.writer) on the registry repositories ledger-svc-candidate and ledger-svc only, in europe-west1-docker.pkg.dev/example-delivery; Cloud KMS CryptoKey Signer, CryptoKey Public Key Viewer and Viewer (roles/cloudkms.signer, roles/cloudkms.publicKeyViewer, roles/cloudkms.viewer) on the key projects/example-delivery/locations/europe-west1/keyRings/release/cryptoKeys/cosign only
    deploy-int (Google Cloud service account (INT)), used by: deploy-int
      trust: OIDC: example-org/ledger-svc, service connection gpstudio-gcp-deploy-int only
      can:   Artifact Registry Reader (roles/artifactregistry.reader) on the registry repository ledger-svc only, in europe-west1-docker.pkg.dev/example-delivery, to verify the signature; no cluster access: Flux deploys

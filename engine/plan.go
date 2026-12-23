@@ -587,7 +587,7 @@ func (c *Catalog) Plan(cfg map[string]any, sel Selection) (*Pipeline, error) {
 	}
 	if sign {
 		if gcp {
-			perms = append(perms, "Cloud KMS CryptoKey Signer and Public Key Viewer (roles/cloudkms.signer, roles/cloudkms.publicKeyViewer) on the key "+strings.SplitN(str("cloud.kms_key"), "/cryptoKeyVersions/", 2)[0]+" only")
+			perms = append(perms, "Cloud KMS CryptoKey Signer, CryptoKey Public Key Viewer and Viewer (roles/cloudkms.signer, roles/cloudkms.publicKeyViewer, roles/cloudkms.viewer) on the key "+strings.SplitN(str("cloud.kms_key"), "/cryptoKeyVersions/", 2)[0]+" only")
 		} else if azure {
 			perms = append(perms, "Key Vault Crypto User on the key "+str("cloud.signing_key")+" in "+str("cloud.key_vault")+" only")
 		} else {

@@ -77,8 +77,9 @@ refreshed before signing, as on Azure.
 
 `cosign sign --key gcpkms://projects/<p>/locations/<l>/keyRings/<r>/cryptoKeys/<k>/cryptoKeyVersions/<v>`
 with an `EC_SIGN_P256_SHA256` key (protection level HSM if the client wants
-it). The CI account gets `roles/cloudkms.signer` and
-`roles/cloudkms.publicKeyViewer` on that key only. CD verifies with the
+it). The CI account gets `roles/cloudkms.signer`,
+`roles/cloudkms.publicKeyViewer` and `roles/cloudkms.viewer` on that key only
+(Cosign reads the key's metadata before it signs). CD verifies with the
 committed `cosign.pub`, as on AWS and Azure, so deploy accounts need no KMS
 access. Zip packages are signed the same way with `sign-blob`.
 

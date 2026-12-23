@@ -1,4 +1,4 @@
-GP Studio architecture: ledger-svc                                         template set 0.41.9
+GP Studio architecture: ledger-svc                                         template set 0.41.10
 ────────────────────────────────────────────────────────────────────────────
 CI   GitHub Actions · Java (Maven) · java 21
      runs on: pull requests and pushes to main; publishes only from main
@@ -38,7 +38,7 @@ Output
 Identities
    ci-push (Google Cloud service account), used by: publish
      trust: OIDC: example-org/ledger-svc, branch main only
-     can:   Artifact Registry Writer (roles/artifactregistry.writer) on the registry repository finance only, in us-docker.pkg.dev/example-artifacts; Cloud KMS CryptoKey Signer and Public Key Viewer (roles/cloudkms.signer, roles/cloudkms.publicKeyViewer) on the key projects/example-security/locations/global/keyRings/signing/cryptoKeys/cosign only
+     can:   Artifact Registry Writer (roles/artifactregistry.writer) on the registry repository finance only, in us-docker.pkg.dev/example-artifacts; Cloud KMS CryptoKey Signer, CryptoKey Public Key Viewer and Viewer (roles/cloudkms.signer, roles/cloudkms.publicKeyViewer, roles/cloudkms.viewer) on the key projects/example-security/locations/global/keyRings/signing/cryptoKeys/cosign only
 
 CI variables to set (not secrets)
    GPSTUDIO_GCP_PROJECT_NUMBER

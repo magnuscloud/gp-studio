@@ -592,6 +592,12 @@ F. CLI wizard + dry-run, validate/upgrade, local UI. Then tier-2 languages. (`va
 - Deploy accounts need Compute Instance Admin (v1) in the group's project (no narrower predefined role covers templates and group updates; custom role documented). Golden cases `gha-python-uv-mig`, `gl-java-gradle-mig`, `jk-go-mig`, `az-node-mig`. **To verify on a real project:** the startup-script bake and guest attribute, `gcloud storage cp` with the external_account credentials, template copy for regional templates, and the rollback path.
 - Also fixed: NEXT_STEPS step 1 named `aws-permissions.md` for Google Cloud pipelines.
 
+### 2026-12-23: Cloud Run deploy permission and runtime image refresh (template set 0.41.10)
+
+- Found by the first real Google Cloud run (GitHub Actions to Cloud Run). `gcp-permissions.md` said the Cloud Run deploy account needs no registry role; Google refuses the deploy (`artifactregistry.repositories.downloadArtifacts` denied) unless that account can read the image. Each deploy account now gets Artifact Registry Reader on the one repository its environment deploys from.
+- The same page gave the CI account only Signer and Public Key Viewer on the KMS key. Cosign also reads the key (`cloudkms.cryptoKeys.get`), so signing failed; the account now gets Cloud KMS Viewer on that key too.
+- The pinned distroless Node, Java and Python runtime images had a HIGH glibc finding with a fix (CVE-2026-136270), so fresh container projects failed the image scan. All six moved to their current digests, which carry the fixed glibc; the static image has no glibc and was already current.
+
 ### 2026-12-19: Azure VM Scale Sets bake and deploy fixes (template set 0.41.9)
 
 - Found by the paid Azure VMSS test (Central India, one B2ats_v2 instance, both resource groups deleted afterwards). The bake deprovisions through a transient systemd unit that powers the VM off: running `waagent -deprovision` directly hung Run Command for 90 minutes. The security type comes from the gallery definition (a TrustedLaunch-only definition was rejected for a Standard bake), and the image version create takes the definition's location. The install's success marker prints only after the install script succeeds.

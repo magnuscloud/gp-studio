@@ -6,7 +6,8 @@
 # review the changelog, and bump the template set version.
 #
 # Container images were resolved from their registries on 2026-12-04; the
-# distroless Node runtime images were refreshed on 2026-12-06 (OpenSSL fixes).
+# distroless Node, Java and Python runtime images were refreshed on 2026-12-23
+# (glibc fix for CVE-2026-136270).
 # GitHub Actions are pinned by commit SHA (resolved 2026-12-06 from each
 # action's release tag, the latest release of the major version in use).
 # Generated workflows reference the SHA with the release tag as a comment,
@@ -42,13 +43,13 @@ base_images:
   maven-temurin-17:   {image: docker.io/library/maven, tag: 3.9-eclipse-temurin-17, digest: "sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584"}
   maven-temurin-21:   {image: docker.io/library/maven, tag: 3.9-eclipse-temurin-21, digest: "sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320"}
   maven-temurin-25:   {image: docker.io/library/maven, tag: 3.9-eclipse-temurin-25, digest: "sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976"}
-  distroless-java17:  {image: gcr.io/distroless/java17-debian13, tag: nonroot, digest: "sha256:cbbf140705ea2bd2157840d713ba54fe3435e84223aa450c6a8c2fec69fd8409"}
-  distroless-java21:  {image: gcr.io/distroless/java21-debian13, tag: nonroot, digest: "sha256:128bd878463537eef7771b50fecf68faace9089f654a2d233f1c4f344e6817d9"}
-  distroless-java25:  {image: gcr.io/distroless/java25-debian13, tag: nonroot, digest: "sha256:4618e7a1a1f5177222985347e1ffd503076f6be5837b89c8fd02800bd8551bde"}
+  distroless-java17:  {image: gcr.io/distroless/java17-debian13, tag: nonroot, digest: "sha256:fa16142bae7480e63a51927637acfcdc33d4c6fc6357a9db3de13feeec9fc0ac"}
+  distroless-java21:  {image: gcr.io/distroless/java21-debian13, tag: nonroot, digest: "sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3"}
+  distroless-java25:  {image: gcr.io/distroless/java25-debian13, tag: nonroot, digest: "sha256:1824306a43ade0e23658a606e8b6bd4422778a5e5d437cfc7c4035dce32396ca"}
   node-22:            {image: docker.io/library/node, tag: 22-bookworm-slim, digest: "sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb"}
   node-24:            {image: docker.io/library/node, tag: 24-trixie-slim, digest: "sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143"}
-  distroless-node22:  {image: gcr.io/distroless/nodejs22-debian13, tag: nonroot, digest: "sha256:df9874dc88ade797f8d64afe03815591fc71eb3d8d4a86bf2bda04275b21dab1"}
-  distroless-node24:  {image: gcr.io/distroless/nodejs24-debian13, tag: nonroot, digest: "sha256:205ca5a5517c7c6177471aa27774daa918e87e291796688877eded3b01e3f8b6"}
+  distroless-node22:  {image: gcr.io/distroless/nodejs22-debian13, tag: nonroot, digest: "sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533"}
+  distroless-node24:  {image: gcr.io/distroless/nodejs24-debian13, tag: nonroot, digest: "sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe"}
   # Go (2026-12-06): toolchain images, and distroless static for the binary.
   golang-1.26:        {image: docker.io/library/golang, tag: 1.26-trixie, digest: "sha256:9d04cecbc3a5e9781700b86e19d52cb120f13a4bd201f5efb35de29e4c25ba1d"}
   golang-1.27:        {image: docker.io/library/golang, tag: 1.27-trixie, digest: "sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28"}
@@ -57,7 +58,7 @@ base_images:
   # build images are 3.13 too (packages are installed for that interpreter).
   python-3.13:        {image: docker.io/library/python, tag: 3.13-slim-trixie, digest: "sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"}
   uv-python3.13:      {image: ghcr.io/astral-sh/uv, tag: 0.13.13-python3.13-trixie-slim, digest: "sha256:9e39bc6371dd6bbbff46f98f7228ad4aa0ba50a4082055908b4344f205c49e00"}
-  distroless-python3: {image: gcr.io/distroless/python3-debian13, tag: nonroot, digest: "sha256:a776eb5b6be753e3b29c1c45ddb7c4f1c1f813c35089f9598686d2b3b2e984ec"}
+  distroless-python3: {image: gcr.io/distroless/python3-debian13, tag: nonroot, digest: "sha256:ea9e345788506e3b546f48ac256f461ab4c98bd08360878ae27fb1ec500304f0"}
   # AWS Lambda base images (target lambda-image): Amazon Linux 2023 with the
   # Lambda runtime interface client.
   lambda-nodejs22:        {image: public.ecr.aws/lambda/nodejs, tag: "22", digest: "sha256:66131e02927d07a3a9988052d78b26984462ed17dbc8e83ea9ef00134c712696"}

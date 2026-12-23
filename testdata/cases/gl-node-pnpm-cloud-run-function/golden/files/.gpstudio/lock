@@ -1,15 +1,15 @@
 {
   "config_sha256": "279686bd445a57ec83623f888c5976df4cc7eafb136d3ca49657e4056084f82b",
   "files": {
-    ".gitlab/gpstudio-ci.yml": "fcc46ea44044efcc5b936f6ffb18df1f5f7587556f9b2073051489ace7df9381",
-    ".gpstudio/NEXT_STEPS.md": "1c2086d6749c0397764a3bc3a8d2e658d7661fc30dbc85ea839bcac456cc8660",
-    ".gpstudio/architecture.md": "6f2fd1dbd67185149e2352c9d9d055fcc990670aedd765a6c726a5a2669d7f67",
+    ".gitlab/gpstudio-ci.yml": "0095657bb7378c70bcd3e90f8233358ec12d604712c5a212c5dd3ce8b3c276e9",
+    ".gpstudio/NEXT_STEPS.md": "b16461d796a76fb1b96ff42bd2f5512703bceac6b7158a6b1ae826e0e0fdea03",
+    ".gpstudio/architecture.md": "213e3d22045c304f7805c66fb3b66aa403da7f3f11248d225ce94ae92655571a",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/cloudrun-deploy.sh": "ae96040e2565197ffd25314e7e3a8f12b54a3fcd4063c1f9081a8194e1ceb403",
-    ".gpstudio/deploy/smoke-test.sh": "b13fdd48024d0025ff055a11e3c2b1f03158ee9d6305d2cd269cbc61805bf6b7",
-    ".gpstudio/gcp-permissions.md": "f55f66eaf9cd66f083af3fa097aaa87766a28bfdc7f3e7114f2b5495aed9b7bb",
-    ".gpstudio/policy.yaml": "9ad3e9393246bd742afcba76872f3ff87dd51f91224884fa77139e72be467ad9",
-    "Dockerfile": "47f5eda79ca6c9c103af32184be5915303d2f63f3b0e9962a47c961191560d19"
+    ".gpstudio/deploy/cloudrun-deploy.sh": "4259ebd6941f11f435536c651fccb38e7180ff3e3efeaddceaf3dd90c5bdf528",
+    ".gpstudio/deploy/smoke-test.sh": "b028af2a042df7afa4bec090d30b04b9a6d539e136b4918e0d2a094ded4fa2c8",
+    ".gpstudio/gcp-permissions.md": "686c36f1f2f494bde7af6f3708045c694cfcd60d5f37ac9b6c177a3bd80f23b2",
+    ".gpstudio/policy.yaml": "dd56198a88a3266f7acd08ae4563b301b5762236fbb9edc809fa16748f99aed3",
+    "Dockerfile": "404b9b6655d1bc98a3d50cd332fdbc5dbd10ddb4b7541eb7b380bcfad3ed2dcd"
   },
   "generator": "GP Studio",
   "modules": {
@@ -19,5 +19,5 @@
     "language": "node-pnpm@0.3.1",
     "registry": "artifact-registry@0.1.0"
   },
-  "template_set": "0.41.9"
+  "template_set": "0.41.10"
 }

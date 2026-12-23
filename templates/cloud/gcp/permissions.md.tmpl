@@ -143,8 +143,10 @@ as you may roll back to them.
 
 - Purpose asymmetric signing, algorithm `EC_SIGN_P256_SHA256`; protection
   level HSM if your policy asks for it.
-- The CI account gets **Cloud KMS CryptoKey Signer** and **Cloud KMS
-  CryptoKey Public Key Viewer** on this key only.
+- The CI account gets **Cloud KMS CryptoKey Signer**, **Cloud KMS CryptoKey
+  Public Key Viewer** and **Cloud KMS Viewer** on this key only. Cosign reads
+  the key's metadata (`cloudkms.cryptoKeys.get`) before it signs; only the
+  Viewer role, or a custom role with that permission, allows it.
 - Cosign signs through the federated credential
   (`gcpkms://[[ index .Cloud "kms_key" ]]`).
 [[- if .P.CD ]]

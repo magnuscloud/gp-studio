@@ -1,4 +1,4 @@
-GP Studio architecture: billing-svc                                        template set 0.41.9
+GP Studio architecture: billing-svc                                        template set 0.41.10
 ────────────────────────────────────────────────────────────────────────────
 CI   GitLab CI · Java (Gradle) · java 21
      runs on: merge requests and pushes to main; publishes only from main
@@ -96,7 +96,7 @@ Output
 Identities
    ci-push (Google Cloud service account), used by: upload-candidate, bake, promote
      trust: OIDC: example-group/billing-svc, branch main only
-     can:   Storage Object User (roles/storage.objectUser) on the buckets the bucket in GPSTUDIO_CANDIDATE_BUCKET and the bucket in GPSTUDIO_RELEASE_BUCKET only; Cloud KMS CryptoKey Signer and Public Key Viewer (roles/cloudkms.signer, roles/cloudkms.publicKeyViewer) on the key projects/example-delivery/locations/global/keyRings/release/cryptoKeys/cosign only; Compute Instance Admin (v1) and Compute Storage Admin (roles/compute.instanceAdmin.v1, roles/compute.storageAdmin) in the image project (of GPSTUDIO_IMAGE_FAMILY), to run the bake VM and make images; Compute Network User (roles/compute.networkUser) on the subnet in GPSTUDIO_BAKE_SUBNET only; Service Account User (roles/iam.serviceAccountUser) on the bake service account in GPSTUDIO_BAKE_SERVICE_ACCOUNT only, to attach it to the bake VM
+     can:   Storage Object User (roles/storage.objectUser) on the buckets the bucket in GPSTUDIO_CANDIDATE_BUCKET and the bucket in GPSTUDIO_RELEASE_BUCKET only; Cloud KMS CryptoKey Signer, CryptoKey Public Key Viewer and Viewer (roles/cloudkms.signer, roles/cloudkms.publicKeyViewer, roles/cloudkms.viewer) on the key projects/example-delivery/locations/global/keyRings/release/cryptoKeys/cosign only; Compute Instance Admin (v1) and Compute Storage Admin (roles/compute.instanceAdmin.v1, roles/compute.storageAdmin) in the image project (of GPSTUDIO_IMAGE_FAMILY), to run the bake VM and make images; Compute Network User (roles/compute.networkUser) on the subnet in GPSTUDIO_BAKE_SUBNET only; Service Account User (roles/iam.serviceAccountUser) on the bake service account in GPSTUDIO_BAKE_SERVICE_ACCOUNT only, to attach it to the bake VM
    deploy-dev (Google Cloud service account (DEV)), used by: deploy-dev
      trust: OIDC: example-group/billing-svc, branch main only (GitLab ID tokens cannot name the environment)
      can:   Compute Instance Admin (v1) (roles/compute.instanceAdmin.v1) in the DEV group's project, to make instance templates and update the group (no narrower predefined role covers both); Service Account User (roles/iam.serviceAccountUser) on the group's runtime service account only, which the new template names; Compute Image User (roles/compute.imageUser) on the image project (of GPSTUDIO_IMAGE_FAMILY), so the template may use its images

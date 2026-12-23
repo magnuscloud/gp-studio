@@ -552,56 +552,56 @@ pipelines:
     sample: jenkins-java
     ci: github-actions
     level: ci
-    template_set: 0.41.3
-    date: "2026-12-08"
+    template_set: 0.41.10
+    date: "2026-12-23"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/47963941828
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51214781983
     tested: "Migrated pipeline on a pull request: Java build and tests, Gitleaks, Semgrep, Trivy and Checkov gates, hardened image built, scanned and its SBOM made"
     notes:
       - Applied with --overwrite-edited, as the migration checklist says, so the hardened Dockerfile replaced the sample's
       - Sample app code in place of the sample's stub
     gaps:
       - Push, deploy, signing and release on main (need the AWS account)
-    fingerprint: 395c11bbaff8ea48a495126a4f22a31e0303e6b20b8c114a84aceb22e42e7fc1
+    fingerprint: 359ee3263f8949bf6129988657be4cd6e848deeacaa632d96bb4ccacb2e4cf9d
   - id: migrate-gitlab-ci-java-to-github-actions
     module: migrate
     sample: gitlab-ci-java
     ci: github-actions
     level: ci
-    template_set: 0.41.3
-    date: "2026-12-08"
+    template_set: 0.41.10
+    date: "2026-12-23"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/47963947247
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51214792699
     tested: "Migrated pipeline on a pull request: Java build and tests, Gitleaks, Semgrep, Trivy and Checkov gates, hardened image built, scanned and its SBOM made"
     notes:
       - Applied with --overwrite-edited, as the migration checklist says, so the hardened Dockerfile replaced the sample's
       - Sample app code in place of the sample's stub
     gaps:
       - Push, deploy, signing and release on main (need the AWS account)
-    fingerprint: 3e6fa7c794ce2186122df29019ceecd44eda2fb17fd2bcf56bda250bdcb109b3
+    fingerprint: fdedf6a75e9429f70738b53c521341578830716129b39815c743536368757ead
   - id: migrate-azure-devops-java-to-github-actions
     module: migrate
     sample: azure-devops-java
     ci: github-actions
     level: ci
-    template_set: 0.41.3
-    date: "2026-12-08"
+    template_set: 0.41.10
+    date: "2026-12-23"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/47963950302
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51214798485
     tested: "Migrated pipeline on a pull request: Java build and tests, Gitleaks, Semgrep, Trivy and Checkov gates, hardened image built, scanned and its SBOM made"
     notes:
       - Applied with --overwrite-edited, as the migration checklist says, so the hardened Dockerfile replaced the sample's
       - Sample app code in place of the sample's stub
     gaps:
       - Push, deploy, signing and release on main (need the AWS account)
-    fingerprint: 401499a7867a4286de9884656e5906e19841e9b2299837e2f566d096b784a00a
+    fingerprint: f1a459bbd16535bf0351cd16270ce8f4b933ff4e4b2f6e1f87072f6c81126224
   - id: migrate-github-actions-node-to-jenkins
     module: migrate
     sample: github-actions-node
     ci: jenkins
     level: ci
-    template_set: 0.41.3
-    date: "2026-12-08"
+    template_set: 0.41.10
+    date: "2026-12-23"
     where: Jenkins LTS in Docker (multibranch job), branch e2e-migrate-github-actions-node-to-jenkins of magnuscloud/gpstudio-e2e-ci
     tested: "Migrated Jenkinsfile on a branch build: Node.js build and tests, Gitleaks, Semgrep, Trivy and Checkov gates, hardened image built, scanned and its SBOM made"
     notes:
@@ -609,7 +609,7 @@ pipelines:
       - Sample app code in place of the sample's stub
     gaps:
       - Push, deploy, signing and release on main (need the AWS account)
-    fingerprint: 7d3032d2ec86a61cd7e81a267f96443269e7612be7ca3178d3e52e9a97b77a2c
+    fingerprint: 7a1078283a286c489adf3a6fd8ea2e2bf3864f6baaba1f8736232dc67931568d
   - id: azure-devops-ci
     ci: azure-devops
     target: none
@@ -1786,6 +1786,79 @@ pipelines:
       registry:
         repository: e2e-app
         type: ecr
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
+  - id: github-actions-cloud-run
+    ci: github-actions
+    cloud: gcp
+    target: cloud-run
+    level: ci-cd
+    template_set: 0.41.10
+    date: "2026-12-23"
+    runs:
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51212767001
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51214333038
+    tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+    fingerprint: b7813d5e91679a677b41cfbd1196162881db257dc18dbe08e2acf069efcb10d3
+    config:
+      ci:
+        default_branch: main
+        dependabot: true
+        repository: example-org/e2e-app
+        repository_ids: 100001/200002
+        runner: ubuntu-24.04
+        system: github-actions
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: github
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        container: ""
+        environments:
+          - approval: false
+            name: gcp-dev
+          - approval: false
+            name: gcp-int
+        function_signature: http
+        function_target: ""
+        smoke_command: ""
+        smoke_path: /health
+        target: cloud-run
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 22
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: e2e-app
+        location: us-central1
+        project: example-delivery
+        repository: e2e-app
+        type: artifact-registry
       security:
         fail_on: high
         iac_mode: warn

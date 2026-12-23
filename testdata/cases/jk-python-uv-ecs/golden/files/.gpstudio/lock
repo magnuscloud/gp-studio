@@ -1,15 +1,15 @@
 {
   "config_sha256": "a937104735db8ff0ac5a42af7e9167fb09792b4d2b294aacf2f103db6e7ab4df",
   "files": {
-    ".gpstudio/NEXT_STEPS.md": "a8ed916047277c5f8f307e395f685d124d0cfb699295ccd53ff9733ed9473992",
-    ".gpstudio/architecture.md": "b07b7b625ac33a1037878425e445011207e5bc5d7b60e04fdf570b5f13c08208",
-    ".gpstudio/aws-permissions.md": "fe6835713ec2979a6079388b051cfa941127c368c5b76d7262458d44a76d1051",
+    ".gpstudio/NEXT_STEPS.md": "deadcde01784d8b4eb2341416614cccf581a15b2a4b90439677441a4c45d8074",
+    ".gpstudio/architecture.md": "9b1a0f6c7c92eff13e50140f0599d914d8e761638678d9ee1b910219b0007382",
+    ".gpstudio/aws-permissions.md": "b2e35f486d07f2c5bd2f67a5cd50183c399a53e4f4a6919a65a575d318feabca",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/ecs-deploy.sh": "bc1c756b596816edb9b59174ed07f6733f2d61afcc9df69d09610fa551bd0429",
-    ".gpstudio/deploy/smoke-test.sh": "7a466dff8203d00c44cb42f20a174746d52cfeb00c57c12f6a603edbf05cf3b1",
-    ".gpstudio/policy.yaml": "4d2184cc8978641bd2f1e8a868b1602ceb92139909f3afa2b72ac03a5a9a7403",
-    ".jenkins/gpstudio.Jenkinsfile": "8dd63edf7b7c55e6ac622490b378c31a50ffccbd1d91a9defcbba597e16ec045",
-    "Dockerfile": "d27b3e2e6ea36b51dc816194beb934ee1b880c39679bea3387378c5416aa75e4"
+    ".gpstudio/deploy/ecs-deploy.sh": "a07b6075ce7089736a0350d9e86d6af0f260b4bcec03ddb4429745021b53dc2c",
+    ".gpstudio/deploy/smoke-test.sh": "abb009a3683466a5be23f88e5a8fae06750200d89090dc4eb714d148202d761f",
+    ".gpstudio/policy.yaml": "e4ac5d30973957e2950dfaa055d1c83f7bb5d99a4d7e554cf959145f2b144cab",
+    ".jenkins/gpstudio.Jenkinsfile": "de85303f3fe4d9496977fd821b3a32bf3a19371449bc75a925de42259afb2a50",
+    "Dockerfile": "1c4de1ee3841f7f5517844a81302c3c488bb95a20b9d601cd85dee130e32e6fc"
   },
   "generator": "GP Studio",
   "modules": {
@@ -19,5 +19,5 @@
     "language": "python-uv@0.3.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.10"
+  "template_set": "0.41.11"
 }

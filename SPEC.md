@@ -600,6 +600,11 @@ F. CLI wizard + dry-run, validate/upgrade, local UI. Then tier-2 languages. (`va
 - Deploy accounts need Compute Instance Admin (v1) in the group's project (no narrower predefined role covers templates and group updates; custom role documented). Golden cases `gha-python-uv-mig`, `gl-java-gradle-mig`, `jk-go-mig`, `az-node-mig`. **To verify on a real project:** the startup-script bake and guest attribute, `gcloud storage cp` with the external_account credentials, template copy for regional templates, and the rollback path.
 - Also fixed: NEXT_STEPS step 1 named `aws-permissions.md` for Google Cloud pipelines.
 
+### 2026-12-23: Jenkins token issuer (template set 0.41.11)
+
+- Found by the first real Jenkins run against a cloud (Google Cloud Run). The setup steps store the id token credentials on the job, and the OpenID Connect Provider plugin then issues tokens from the job's own address, `<jenkins_url>/oidc/job/<folder>/job/<job>`, not `<jenkins_url>/oidc` (which serves system-wide credentials only). The permissions pages for AWS, Azure and Google Cloud and the setup steps now name the job's issuer, and say to create the credentials on the multibranch job itself.
+- Jenkins agents also need Docker's Buildx plugin (the push step reads the image digest with it); the setup steps now say so.
+
 ### 2026-12-23: Cloud Run deploy permission and runtime image refresh (template set 0.41.10)
 
 - Found by the first real Google Cloud run (GitHub Actions to Cloud Run). `gcp-permissions.md` said the Cloud Run deploy account needs no registry role; Google refuses the deploy (`artifactregistry.repositories.downloadArtifacts` denied) unless that account can read the image. Each deploy account now gets Artifact Registry Reader on the one repository its environment deploys from.

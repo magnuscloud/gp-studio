@@ -16,7 +16,7 @@ files:
     comment: "//"
 # Checkov has no Jenkins rules; it checks the Dockerfile and any IaC only.
 checkov_framework: none
-# Agents need Docker and bash: every tool runs as a pinned container, the
+# Agents need Docker (with Buildx) and bash: every tool runs as a pinned container, the
 # AWS CLI too. The build stage runs in the language's build image (Docker
 # Pipeline plugin).
 runner_images:
@@ -34,7 +34,9 @@ deploy_targets: [none, ecs, kubernetes, lambda, lambda-image, ec2, ec2-asg, stat
 # is the URL of the multibranch job's default-branch job; it cannot name the
 # deploy environment, so deploy roles trust the default branch too.
 oidc:
-  issuer: "{{ci.jenkins_url}}/oidc"
+  # Credentials stored on the job (a multibranch job is a folder) issue tokens
+  # from the job's own issuer; only system-wide ones use <jenkins>/oidc.
+  issuer: "{{ci.jenkins_url}}/oidc/job/{{ci.repository|jobpath}}"
   subject: "{{ci.jenkins_url}}/job/{{ci.repository|jobpath}}/job/{{ci.default_branch}}/"
   environment_subject: "{{ci.jenkins_url}}/job/{{ci.repository|jobpath}}/job/{{ci.default_branch}}/"
   environment_trust: "the {{ci.default_branch}} branch job only (Jenkins id tokens cannot name the environment)"

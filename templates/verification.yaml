@@ -1902,3 +1902,74 @@ pipelines:
         secrets_scan: true
         semgrep_config: p/default
         sign: true
+  - id: gitlab-ci-cloud-run
+    ci: gitlab-ci
+    cloud: gcp
+    target: cloud-run
+    level: ci-cd
+    template_set: 0.41.11
+    date: "2026-12-23"
+    where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project
+    tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    gaps:
+      - Approvals (both environments deployed without reviewers)
+    fingerprint: e6414768164ac4371529a433a73a3cdf89f506ed8de46f293cd3bd37342bab6f
+    config:
+      ci:
+        default_branch: main
+        gitlab_url: https://gitlab.com
+        renovate: true
+        repository: example-org/e2e-app
+        runner_tags: []
+        system: gitlab-ci
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: gitlab
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        container: ""
+        environments:
+          - approval: false
+            name: gcp-dev
+          - approval: false
+            name: gcp-int
+        function_signature: http
+        function_target: ""
+        smoke_command: ""
+        smoke_path: /health
+        target: cloud-run
+      language:
+        entrypoint: server.js
+        id: node
+        node_version: 22
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: e2e-app
+        location: us-central1
+        project: example-delivery
+        repository: e2e-app
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true

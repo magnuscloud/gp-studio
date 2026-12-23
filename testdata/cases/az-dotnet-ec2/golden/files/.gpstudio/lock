@@ -1,16 +1,16 @@
 {
   "config_sha256": "fc1f4be146dd6b3f34a881af5e595368e19be2d866df2c5b01dde12ca3c8b8dc",
   "files": {
-    ".azure-pipelines/gpstudio-ci.yml": "c65b2532ead8dd0db2c66aea3c9917780771394740f5c353008f3e3ed5462181",
-    ".gpstudio/NEXT_STEPS.md": "3149a4bb6e504e0e5f829a3b891fbc56eab12f753e2aa8ef10c652fb3ac90419",
-    ".gpstudio/architecture.md": "57ea908f0b940a241057586c9f0c8e3df2543d8ab0ada5d564e9a829595352c8",
-    ".gpstudio/aws-permissions.md": "8f7fb78a2bf4bb750544be9cde7b69c3bc91bac070a05e375b06d48b759333cf",
+    ".azure-pipelines/gpstudio-ci.yml": "af1fbec97c804b2c9ac7286b5cf9ec0695959bbcfd9fd7bc3f48ebc0ff89ed67",
+    ".gpstudio/NEXT_STEPS.md": "1a0d25d8869cbbe05f5daf60dd0f0745eccc0a2a5ed1927e3e76d868ad0d4d45",
+    ".gpstudio/architecture.md": "2be519dd6614df6cf6693894ee56ac9641f6ecec83cc6365d9e3ea1c4ba975af",
+    ".gpstudio/aws-permissions.md": "9a26544209ec121b41ae06695573ecd23fa606c5239e89dcd7442fded9db61a3",
     ".gpstudio/cosign-signing-config.json": "19709c4910737891613750749a90485b061a06dd6e55e44403ca792fbf222209",
-    ".gpstudio/deploy/ec2-deploy.sh": "6dde443e461dc17c87e28ddd73ad85902794355d807b502513573f423076317a",
-    ".gpstudio/deploy/ec2-install.sh": "ebb14ed0b88840b979097e1f5a21d88733edf9b9fd900d46e1edbba9f487ff6a",
-    ".gpstudio/deploy/smoke-test.sh": "0c527379c97d05ffad1ff95f669a48bbd9d95366ffd3f35b8364e103b24330b2",
+    ".gpstudio/deploy/ec2-deploy.sh": "a974cfc716001025c665d05a66333c3d7f525f2c81820ffe8f99d405234caba5",
+    ".gpstudio/deploy/ec2-install.sh": "2f8342fbf4471f8ac4b6463d18899669fde2ccd8212abb9f32608875a825d95a",
+    ".gpstudio/deploy/smoke-test.sh": "92a9f7a037cb8f2978ac071030251f179c467676337c0a4e15e41787dbe8e677",
     ".gpstudio/ec2-setup.md": "f725c26726a2c6229d1e4b7a7630eb74215a25ac723f2ac660f301152bbaf167",
-    ".gpstudio/policy.yaml": "9be4d88209dcc689df8b95c4e796f61cf0c72fac89bb2acd8f800f0a595c0e1d"
+    ".gpstudio/policy.yaml": "a8995e20639d0cfdda49ab1358465563325565e1e2d21100f1b17e4ea73c304e"
   },
   "generator": "GP Studio",
   "modules": {
@@ -20,5 +20,5 @@
     "language": "dotnet@0.3.1",
     "registry": "ecr@0.2.0"
   },
-  "template_set": "0.41.10"
+  "template_set": "0.41.11"
 }

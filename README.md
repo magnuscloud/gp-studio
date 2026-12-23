@@ -42,6 +42,34 @@ node gpstudio.cjs ui
 The UI opens at `http://127.0.0.1:8000` with a one-time key. More detail under
 [Get the code](#get-the-code).
 
+### Desktop shortcut (Windows)
+
+To start the UI with a double-click, open PowerShell in the cloned folder (the
+one with `gpstudio.cjs`) and paste this once:
+
+```powershell
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\GP Studio.lnk")
+$shortcut.TargetPath = $env:ComSpec
+$shortcut.Arguments = '/k node gpstudio.cjs ui'
+$shortcut.WorkingDirectory = $PWD.Path
+$shortcut.IconLocation = "$((Get-Command node).Source),0"
+$shortcut.Description = 'Start the GP Studio local UI'
+$shortcut.Save()
+```
+
+The **GP Studio** shortcut opens a console window that starts the UI and then
+your browser. Keep that window open while you work; close it to stop GP
+Studio. No administrator rights are needed.
+
+- The shortcut runs the code in that folder and does not update it: run
+  `git pull` there for new versions. If you move the folder, paste the
+  commands again from the new place.
+- If company policy blocks the commands (PowerShell constrained language mode),
+  right-click the desktop, choose **New > Shortcut**, enter
+  `cmd /k node gpstudio.cjs ui`, then set **Start in** to the cloned folder in
+  the shortcut's **Properties**.
+- To remove it, delete the shortcut from the desktop.
+
 ## Four modules
 
 GP Studio has four modules of equal weight, in the CLI and in the local UI:

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -107,13 +108,15 @@ func (c *Catalog) LoadVerifications() ([]Verification, error) {
 // current templates: a run is current while the files its settings generate
 // today match, line for line, the files that were tested.
 func (c *Catalog) Verifications() ([]VerificationStatus, error) {
-	return c.verifications(true)
+	runs, err := c.allRuns()
+	return slices.Clone(runs), err
 }
 
 // GenerateRuns returns the recorded runs of generated pipelines, without the
 // Modernize and Migrate ones.
 func (c *Catalog) GenerateRuns() ([]VerificationStatus, error) {
-	return c.verifications(false)
+	runs, err := c.runs()
+	return slices.Clone(runs), err
 }
 
 // verifications checks the recorded runs; withDemos false leaves out the
@@ -124,8 +127,23 @@ func (c *Catalog) verifications(withDemos bool) ([]VerificationStatus, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The Generate runs were checked already, or are now: do it once.
+	checked := map[string]VerificationStatus{}
+	if withDemos {
+		done, err := c.runs()
+		if err != nil {
+			return nil, err
+		}
+		for _, st := range done {
+			checked[st.ID] = st
+		}
+	}
 	out := make([]VerificationStatus, 0, len(runs))
 	for _, v := range runs {
+		if st, ok := checked[v.ID]; ok {
+			out = append(out, st)
+			continue
+		}
 		demo := v.Module == ModuleModernize || v.Module == ModuleMigrate
 		if demo && !withDemos {
 			continue

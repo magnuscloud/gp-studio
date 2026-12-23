@@ -276,7 +276,7 @@ const COPY: Record<RepoModule, { action: string; empty: string; sample: string }
   migrate: { action: "Move", empty: "Add a repository to move its pipeline to another CI system.", sample: "Move one to see the job mapping and the new pipeline's files." },
 };
 
-function RepoModulePage({ module, flows, available, repos, projects, busy, onRepoModule, onProjectModule, onReposChanged, onPage }: Props & { module: RepoModule }) {
+function RepoModulePage({ ready, module, flows, available, repos, projects, busy, onRepoModule, onProjectModule, onReposChanged, onPage }: Props & { module: RepoModule }) {
   const ci = available.find((a) => a.section === "ci")?.modules ?? [];
   const rows: Row[] = [
     ...repos.map((r): Row => ({ id: r.id, name: r.name, dir: r.dir, ci: r.ci, kind: r.demo ? "demo" : "repo", repo: r, last: r.last_assess })),
@@ -426,7 +426,7 @@ function RepoModulePage({ module, flows, available, repos, projects, busy, onRep
         </div>
       )}
 
-      {mine.length === 0 ? (
+      {!ready && rows.length === 0 ? <p className="muted">Loading…</p> : mine.length === 0 ? (
         <p className="muted">{COPY[module].empty} {onReposChanged ? "Press + Add repository and type the folder's full path." : <>Run <code>gpstudio ui --add &lt;folder&gt;</code>.</>}{samples.length > 0 && " Or open the samples below to try it."}</p>
       ) : table(mine)}
       {samples.length > 0 && (

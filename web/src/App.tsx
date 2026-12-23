@@ -88,10 +88,13 @@ export default function App() {
     if (clean) setBaseline(fingerprint(s, pruned));
   }, []);
 
+  const firstLoad = useRef(true); // the lists are still being read for the first time
   const refreshHome = useCallback(async () => {
-    setProjects(await api.projects());
-    setDefaults(await api.defaults().catch(() => null));
-    setRepos(await api.repos().catch(() => []));
+    await Promise.all([
+      api.projects().then(setProjects),
+      api.defaults().catch(() => null).then(setDefaults),
+      api.repos().catch(() => []).then(setRepos),
+    ]);
   }, []);
 
   useEffect(() => {
@@ -102,15 +105,18 @@ export default function App() {
     start.then(() => api.info()).then(async (i) => {
       setInfo(i);
       await loadSchema(i.detection.suggested, true);
-      await refreshHome();
       const r = parseRoute(window.location.hash);
       // Only a non-start address changes the page: the user may already have moved on.
+      // Pages that can show something without the lists open now, the rest once they are here.
+      const early = isList(r.to) || r.to === "supported" || r.to === "prefs" || r.to === "guide";
+      if (early) setView(r.to as Page);
+      await refreshHome();
       if (r.to === "project") await openRoute.current(r.name);
       else if (r.to === "proof") { setProofId(r.id); setView("proof"); }
       else if (r.to === "assess" || r.to === "modernize" || r.to === "migrate") { setAssessId(r.id); setView(r.to); }
-      else if (r.to !== "home") setView(r.to);
+      firstLoad.current = false;
       setRouted(true);
-    }).catch((e) => setError(errText(e)));
+    }).catch((e) => { firstLoad.current = false; setError(errText(e)); });
   }, [token, loadSchema, refreshHome]);
 
   const pages = useMemo(() => (schema ? sectionsFor(schema) : []), [schema]);
@@ -277,7 +283,7 @@ export default function App() {
   const goHome = () => leaveTo("home");
   // A module page lists last results: reload them whenever one opens, since
   // Assess, Modernize, Migrate and Reset change them on the server.
-  useEffect(() => { if (token && isList(view)) refreshHome().catch(() => {}); }, [view, token, refreshHome]);
+  useEffect(() => { if (token && isList(view) && !firstLoad.current) refreshHome().catch(() => {}); }, [view, token, refreshHome]);
   const goGuide = () => leaveTo("guide");
 
   // Opening a project from the address (reload, Back/Forward) only opens saved projects.

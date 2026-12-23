@@ -38,7 +38,16 @@ type Catalog struct {
 	SampleList  []SampleInfo                 `yaml:"samples"`      // start-page starter samples (samples/<id>.yaml)
 	Tools       Tools                        `yaml:"-"`
 
-	demoOut *sync.Map // DemoOutput cache: module|sample|target -> []File
+	// Results kept for this process: the template files are embedded, so they
+	// never change while the tool runs, and working them out is slow (most of
+	// all in the WebAssembly build). What these return is shared: read-only.
+	demoOut *sync.Map // DemoOutput: module|sample|target -> []File
+	modules *sync.Map // Module: section|id -> *Module
+	base    func() (map[string]any, error)
+	runs    func() ([]VerificationStatus, error) // Generate runs
+	allRuns func() ([]VerificationStatus, error) // with the Modernize and Migrate runs
+	proofs  func() ([]Proof, error)
+	samples func() ([]Sample, error)
 }
 
 // FeatureCard is one start-page card describing what pipelines get.
@@ -229,7 +238,12 @@ type Tools struct {
 
 // LoadCatalog reads the catalog, tool pins and all module definitions.
 func LoadCatalog(fsys fs.FS) (*Catalog, error) {
-	c := &Catalog{fsys: fsys, demoOut: &sync.Map{}}
+	c := &Catalog{fsys: fsys, demoOut: &sync.Map{}, modules: &sync.Map{}}
+	c.base = keep(c.baseSchema)
+	c.runs = keep(func() ([]VerificationStatus, error) { return c.verifications(false) })
+	c.allRuns = keep(func() ([]VerificationStatus, error) { return c.verifications(true) })
+	c.proofs = keep(c.loadProofs)
+	c.samples = keep(c.loadSamples)
 	if err := readYAML(fsys, "catalog.yaml", c); err != nil {
 		return nil, err
 	}
@@ -252,8 +266,22 @@ func (c *Catalog) ModuleIDs(section string) []string {
 	return ids
 }
 
-// Module loads one module and its schema fragment.
+// Module returns one module and its schema fragment. Each is read once and
+// then shared: callers must not change it.
 func (c *Catalog) Module(section, id string) (*Module, error) {
+	key := section + "|" + id
+	if m, ok := c.modules.Load(key); ok {
+		return m.(*Module), nil
+	}
+	m, err := c.loadModule(section, id)
+	if err != nil {
+		return nil, err
+	}
+	kept, _ := c.modules.LoadOrStore(key, m)
+	return kept.(*Module), nil
+}
+
+func (c *Catalog) loadModule(section, id string) (*Module, error) {
 	dir, ok := c.Modules[section][id]
 	if !ok {
 		return nil, fmt.Errorf("unknown %s %q (available: %v)", section, id, c.ModuleIDs(section))

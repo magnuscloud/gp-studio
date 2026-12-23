@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"slices"
 	"strings"
 )
 
@@ -23,18 +24,19 @@ type Sample struct {
 	Facets  Facets         `json:"facets"` // labels for the sample table's columns and filters
 }
 
-// Samples loads every starter sample (samples/<id>.yaml), in catalog order.
+// Samples returns every starter sample (samples/<id>.yaml), in catalog order.
+// They are worked out once and then shared: callers must not change a
+// sample's settings.
 func (c *Catalog) Samples() ([]Sample, error) {
+	samples, err := c.samples()
+	return slices.Clone(samples), err
+}
+
+func (c *Catalog) loadSamples() ([]Sample, error) {
 	runs, err := c.GenerateRuns() // starter samples show Generate runs only
 	if err != nil {
 		return nil, err
 	}
-	return c.SamplesWith(runs)
-}
-
-// SamplesWith is Samples for a caller that already has the Generate runs:
-// checking them generates every recorded pipeline again.
-func (c *Catalog) SamplesWith(runs []VerificationStatus) ([]Sample, error) {
 	out := make([]Sample, 0, len(c.SampleList))
 	for _, s := range c.SampleList {
 		cfg, err := c.SampleConfig(s.ID)

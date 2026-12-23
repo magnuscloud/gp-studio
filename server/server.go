@@ -324,7 +324,7 @@ func (s *Server) info(w http.ResponseWriter, _ *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	samples, err := s.cat.SamplesWith(runs)
+	samples, err := s.cat.Samples()
 	if err != nil {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return

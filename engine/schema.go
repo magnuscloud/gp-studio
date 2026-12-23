@@ -63,6 +63,14 @@ func ParseConfig(b []byte) (map[string]any, error) {
 // BaseSchema returns the schema shared by all pipelines, with the module
 // selector enums filled from the catalog. Front ends ask these first.
 func (c *Catalog) BaseSchema() (map[string]any, error) {
+	s, err := c.base()
+	if err != nil {
+		return nil, err
+	}
+	return deepCopy(s).(map[string]any), nil // callers add to it
+}
+
+func (c *Catalog) baseSchema() (map[string]any, error) {
 	s, err := readJSON(c.fsys, "schema/base.schema.json")
 	if err != nil {
 		return nil, err
@@ -102,7 +110,7 @@ func (c *Catalog) Schema(sel Selection) (map[string]any, error) {
 				if _, exists := secProps[k]; exists {
 					return nil, fmt.Errorf("module %s redefines %s.%s", m.ID, m.Section, k)
 				}
-				secProps[k] = v
+				secProps[k] = deepCopy(v) // the module is shared
 			}
 		}
 		req, _ := sec["required"].([]any)

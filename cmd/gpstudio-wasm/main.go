@@ -89,7 +89,7 @@ func info(map[string]any) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	samples, err := cat.SamplesWith(runs)
+	samples, err := cat.Samples()
 	if err != nil {
 		return nil, err
 	}

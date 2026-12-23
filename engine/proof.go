@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -73,6 +74,11 @@ var (
 // Proofs returns the evidence of the runs in verification.yaml as they are
 // recorded now. A run recorded again since its evidence was collected has none.
 func (c *Catalog) Proofs() ([]Proof, error) {
+	proofs, err := c.proofs()
+	return slices.Clone(proofs), err
+}
+
+func (c *Catalog) loadProofs() ([]Proof, error) {
 	var doc struct {
 		Proofs []Proof `yaml:"proofs"`
 	}

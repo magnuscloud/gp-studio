@@ -175,6 +175,15 @@ Still future:
 
 Entries use the current names (`gpstudio`, `.gpstudio/`, `GPSTUDIO_*`), including those written before the 2026-12-06 rename; that entry lists the SecureFlow names that are still read.
 
+### 2026-12-24: Google Cloud deploys through PROD (template set 0.41.17)
+
+- Verified through DEV, INT and PROD, with the Cloud KMS signature and SBOM attestation checked before INT and before PROD: Cloud Run from all four CI systems; a Python HTTP function from GitHub Actions, GitLab CI and Azure DevOps; regional managed instance groups with two servers in PROD from GitHub Actions, Azure DevOps and Jenkins; GKE with one cluster per environment from GitHub Actions and Jenkins (Argo CD) and Azure DevOps (Flux). Each has a proof page.
+- Every run waited before INT and before PROD. PROD was a temporary environment, and Claude, which ran the tests, also gave the approvals, so no second person reviewed them. On GitLab, INT and PROD were started by hand. On Jenkins, an INT approver could not start PROD.
+- The Kyverno policy of `kubernetes-setup.md` was active in the INT and PROD clusters. PROD accepted the signed releases and refused a candidate image, a public image and another application's image.
+- Fixed: on GitHub Actions and Azure DevOps, the package job handed the package files to the scan job as a build artifact, which drops execute permissions (and, on GitHub Actions, leaves out hidden files). A packaged Go program could not start: the DEV deploy failed its health check and rolled back. The files are now handed over as a tar. GitHub Actions ran again with the fix; on Azure DevOps it is covered by the golden cases only.
+- Known limit: a workload identity provider accepts at most 8 uploaded signing keys. A Jenkins that Google Cloud cannot reach has one key set per id token credential, so more than 8 credentials need another provider.
+- Not covered: managed instance groups and GKE in PROD from GitLab CI (the free minutes were used up), CloudEvent functions in PROD.
+
 ### 2026-12-23: Azure deploys through PROD (template set 0.41.16)
 
 - No template changes. These runs close the PROD gap of the entry for 0.41.15.

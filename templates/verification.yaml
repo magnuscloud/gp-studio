@@ -1943,22 +1943,25 @@ pipelines:
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.14
-    date: "2026-12-23"
+    template_set: 0.41.16
+    date: "2026-12-24"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51302252436
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51303082523
-    tested: "Node.js image to Google Cloud Run, DEV and INT: INT after a required review, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
-    fingerprint: d695995749686308bae899e4d357c00dd7fa02beab1e7ea11795ceedd08a4099
-    base_fingerprint: 3fa4a562daeb778bcad69b84f6e9342cd5cf634966ad10ea49914a3fd7c53159
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51466322295
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51467132068
+    tested: "Java image to Google Cloud Run in DEV, INT and PROD: INT and PROD after a required review, Artifact Registry, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
+    notes:
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: 1cca3e9fd9bd55b0dcb1207ed7870452c83058cc6b38f03488a30f72ed775ba6
+    base_fingerprint: e373c280babfeb4bbc4559b23efb90601d511f47fe44eac8f4e6ac4011c2867f
     base_images:
-      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
-      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
+      - docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
+      - gcr.io/distroless/java21-debian13:nonroot@sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3
     config:
       ci:
         default_branch: main
         dependabot: true
         repository: example-org/e2e-app
+        repository_ids: ""
         runner: ubuntu-24.04
         system: github-actions
       cloud:
@@ -1976,18 +1979,20 @@ pipelines:
         container: ""
         environments:
           - approval: false
-            name: gcp-dev
+            name: run-dev
           - approval: true
-            name: gcp-int
+            name: run-int
+          - approval: true
+            name: run-prod
         function_signature: http
         function_target: ""
         smoke_command: ""
         smoke_path: /health
         target: cloud-run
       language:
-        entrypoint: server.js
-        id: node
-        node_version: 22
+        id: java-maven
+        jar_path: target/app.jar
+        java_version: 21
       mirror:
         login: none
         registries: {}
@@ -1995,10 +2000,10 @@ pipelines:
       project:
         name: e2e-app
       registry:
-        image: e2e-app
+        image: ""
         location: us-central1
-        project: example-delivery
-        repository: e2e-app
+        project: ""
+        repository: ""
         type: artifact-registry
       security:
         fail_on: high
@@ -2017,20 +2022,22 @@ pipelines:
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.12
-    date: "2026-12-23"
+    template_set: 0.41.16
+    date: "2026-12-24"
     where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project
-    tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    tested: "Node.js image to Google Cloud Run in DEV, INT and PROD: Artifact Registry, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
+    notes:
+      - PROD was a temporary environment. Claude, which ran the test, started INT and PROD, so no second person reviewed them
     gaps:
-      - Approvals (both environments deployed without reviewers)
-    fingerprint: 7003107ddbdde923d689b7f6f0fa564b02f51e56cf5e363ec9f4d918f03f6ed9
-    base_fingerprint: cdef6f9111a00975058962bfdf7393263f8008fc532751f273160ae3f83ef4b3
+      - "Required approvals for INT and PROD (they need GitLab Premium): both were started by hand"
+    fingerprint: 39839e2aa703eff99f001a847bba101c3dbd2fa2b78d3a77a1d1bdb52a7161b8
+    base_fingerprint: 64b8a1f55dc8d5a4ab409a28802559fdd3693584c5923e0d28759a2251370d2b
     base_images:
-      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
-      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
-        default_branch: main
+        default_branch: gcp-cloud-run
         gitlab_url: https://gitlab.com
         renovate: true
         repository: example-org/e2e-app
@@ -2051,86 +2058,11 @@ pipelines:
         container: ""
         environments:
           - approval: false
-            name: gcp-dev
-          - approval: false
-            name: gcp-int
-        function_signature: http
-        function_target: ""
-        smoke_command: ""
-        smoke_path: /health
-        target: cloud-run
-      language:
-        entrypoint: server.js
-        id: node
-        node_version: 22
-      mirror:
-        login: none
-        registries: {}
-        required: false
-      project:
-        name: e2e-app
-      registry:
-        image: e2e-app
-        location: us-central1
-        project: example-delivery
-        repository: e2e-app
-        type: artifact-registry
-      security:
-        fail_on: high
-        iac_mode: warn
-        iac_scan: true
-        ignore_unfixed: true
-        mode: enforce
-        sast: semgrep
-        sbom: true
-        sca: true
-        secrets_scan: true
-        semgrep_config: p/default
-        sign: true
-  - id: jenkins-cloud-run
-    ci: jenkins
-    cloud: gcp
-    target: cloud-run
-    level: ci-cd
-    template_set: 0.41.13
-    date: "2026-12-23"
-    where: Jenkins LTS in Docker (multibranch job), throwaway Google Cloud project
-    tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
-    notes:
-      - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
-    gaps:
-      - Approvals (both environments deployed without reviewers)
-    fingerprint: d9b8f65e629ca26a4c8fc77fc7616e8e1bf28f81211b1a4b0e2b34df4fa6ae49
-    base_fingerprint: baebf140afe351fc89ba72e1cd603854ae0de2e90ac80ada5f89b76128de59fe
-    base_images:
-      - docker.io/library/node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
-      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
-    config:
-      ci:
-        agent_label: docker
-        default_branch: main
-        jenkins_url: https://jenkins.example.com
-        renovate: true
-        repository: e2e/app
-        system: jenkins
-      cloud:
-        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
-        project_id: example-delivery
-        project_number: "100000001"
-        provider: gcp
-        workload_pool: ci-pipelines
-        workload_provider: jenkins
-      container:
-        dockerfile: Dockerfile
-        generate_dockerfile: true
-        image_name: ""
-      deploy:
-        container: ""
-        environments:
-          - approval: false
-            name: gcp-dev
-          - approval: false
-            name: gcp-int
+            name: run-dev
+          - approval: true
+            name: run-int
+          - approval: true
+            name: run-prod
         function_signature: http
         function_target: ""
         smoke_command: ""
@@ -2164,26 +2096,105 @@ pipelines:
         secrets_scan: true
         semgrep_config: p/default
         sign: true
+  - id: jenkins-cloud-run
+    ci: jenkins
+    cloud: gcp
+    target: cloud-run
+    level: ci-cd
+    template_set: 0.41.16
+    date: "2026-12-24"
+    where: Jenkins LTS in Docker (multibranch job), throwaway Google Cloud project
+    tested: "Go image to Google Cloud Run in DEV, INT and PROD: INT and PROD after an approval, Artifact Registry, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
+    notes:
+      - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
+      - A user without the approval right could not start INT; an INT approver could not start PROD
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: 3c565af37e15244db1fe923198607253669bbdc033557a5eff6673f2b5309881
+    base_fingerprint: 419f6e65f74933df26e30edc650eb4560c3bec842c2c54de59fbaebf835bf9a4
+    base_images:
+      - docker.io/library/golang:1.27-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
+      - gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+    config:
+      ci:
+        agent_label: docker
+        default_branch: main
+        jenkins_url: https://jenkins.example.com
+        renovate: true
+        repository: e2e/app
+        system: jenkins
+      cloud:
+        kms_key: projects/example-delivery/locations/us-central1/keyRings/gpstudio/cryptoKeys/cosign/cryptoKeyVersions/1
+        project_id: example-delivery
+        project_number: "100000001"
+        provider: gcp
+        workload_pool: ci-pipelines
+        workload_provider: jenkins
+      container:
+        dockerfile: Dockerfile
+        generate_dockerfile: true
+        image_name: ""
+      deploy:
+        container: ""
+        environments:
+          - approval: false
+            name: run-dev
+          - approval: true
+            name: run-int
+          - approval: true
+            name: run-prod
+        function_signature: http
+        function_target: ""
+        smoke_command: ""
+        smoke_path: /health
+        target: cloud-run
+      language:
+        go_version: "1.27"
+        id: go
+        main_package: ./cmd/fares
+      mirror:
+        login: none
+        registries: {}
+        required: false
+      project:
+        name: e2e-app
+      registry:
+        image: ""
+        location: us-central1
+        project: ""
+        repository: ""
+        type: artifact-registry
+      security:
+        fail_on: high
+        iac_mode: warn
+        iac_scan: true
+        ignore_unfixed: true
+        mode: enforce
+        sast: semgrep
+        sbom: true
+        sca: true
+        secrets_scan: true
+        semgrep_config: p/default
+        sign: true
   - id: azure-devops-cloud-run
     ci: azure-devops
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.12
-    date: "2026-12-23"
+    template_set: 0.41.16
+    date: "2026-12-24"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project
-    tested: "Node.js image to Google Cloud Run, DEV and INT: Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
-    gaps:
-      - Approvals (both environments deployed without reviewers)
-      - Branch control checks on the service connections
-    fingerprint: bb849ae1d04f52eff97c8c977747857b42dbc6d3e962237cbc98c339d5e939cc
-    base_fingerprint: c50d2e13ccaddedb697e3243bc56ce646f4c11e191472322bad7809b5bfa06fb
+    tested: "Node.js image to Google Cloud Run in DEV, INT and PROD: INT and PROD after an approval, Artifact Registry, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
+    notes:
+      - INT and PROD kept the old version until their approvals; branch control was checked on the environments and the service connections
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: da122fbef9a984c61034cf883f34e86ef0090669cf86b58ddf17cec0b20adf45
+    base_fingerprint: 099bd7512f0b070c0612a4848f58ae3468ab2fd4826df1d414523e0a6d30c79b
     base_images:
-      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
-      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
-        default_branch: main
+        default_branch: gcp-run
         organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
         pool: ""
         renovate: true
@@ -2205,9 +2216,11 @@ pipelines:
         container: ""
         environments:
           - approval: false
-            name: gcp-dev
-          - approval: false
-            name: gcp-int
+            name: run-dev
+          - approval: true
+            name: run-int
+          - approval: true
+            name: run-prod
         function_signature: http
         function_target: ""
         smoke_command: ""
@@ -2216,7 +2229,7 @@ pipelines:
       language:
         entrypoint: server.js
         id: node
-        node_version: 22
+        node_version: 24
       mirror:
         login: none
         registries: {}
@@ -2224,10 +2237,10 @@ pipelines:
       project:
         name: e2e-app
       registry:
-        image: e2e-app
+        image: ""
         location: us-central1
-        project: example-delivery
-        repository: e2e-app
+        project: ""
+        repository: ""
         type: artifact-registry
       security:
         fail_on: high
@@ -2246,21 +2259,23 @@ pipelines:
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.13
-    date: "2026-12-23"
+    template_set: 0.41.16
+    date: "2026-12-24"
     where: GitLab.com hosted runners (Docker-in-Docker), private throwaway project
-    tested: "Node.js HTTP function as an image to Google Cloud Run, DEV and INT: Functions Framework, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    tested: "Python (uv) HTTP function as an image to Google Cloud Run in DEV, INT and PROD: Functions Framework, Artifact Registry, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
+    notes:
+      - PROD was a temporary environment. Claude, which ran the test, started INT and PROD, so no second person reviewed them
     gaps:
-      - Approvals (both environments deployed without reviewers)
+      - "Required approvals for INT and PROD (they need GitLab Premium): both were started by hand"
       - CloudEvent functions and Eventarc triggers
-    fingerprint: bd44155c95ac0cb1463b294be227a6c081779497fc8106983d92c561156631a6
-    base_fingerprint: a764fadcac1e6bafd0dae988ecb0b7ec63870bb7a140ab5ee4031a473e89b4cc
+    fingerprint: bc3dc44fda4bead0ca140881913c191f96db681e1276650071cb6b86147475ef
+    base_fingerprint: 88bc4c348fa2c58558594536ef0101b8c94410744d36b7fe427d1466a8a78b3f
     base_images:
-      - docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
-      - gcr.io/distroless/nodejs22-debian13:nonroot@sha256:985b7a195968208e02e7af9713e0941b395b71a0cc861f218991076a73a28533
+      - gcr.io/distroless/python3-debian13:nonroot@sha256:ea9e345788506e3b546f48ac256f461ab4c98bd08360878ae27fb1ec500304f0
+      - ghcr.io/astral-sh/uv:0.13.13-python3.13-trixie-slim@sha256:9e39bc6371dd6bbbff46f98f7228ad4aa0ba50a4082055908b4344f205c49e00
     config:
       ci:
-        default_branch: main
+        default_branch: gcp-cloud-run
         gitlab_url: https://gitlab.com
         renovate: true
         repository: example-org/e2e-app
@@ -2281,18 +2296,21 @@ pipelines:
         container: ""
         environments:
           - approval: false
-            name: gcp-dev
-          - approval: false
-            name: gcp-int
+            name: gfn-dev
+          - approval: true
+            name: gfn-int
+          - approval: true
+            name: gfn-prod
         function_signature: http
-        function_target: quote
+        function_target: quote_price
         smoke_command: ""
         smoke_path: /health
         target: cloud-run
       language:
-        entrypoint: index.js
-        id: node
-        node_version: 22
+        id: python-uv
+        python_version: "3.13"
+        start: app.py
+        uv_version: 0.13.13
       mirror:
         login: none
         registries: {}
@@ -2300,10 +2318,10 @@ pipelines:
       project:
         name: e2e-app
       registry:
-        image: e2e-app
+        image: ""
         location: us-central1
-        project: example-delivery
-        repository: e2e-app
+        project: ""
+        repository: ""
         type: artifact-registry
       security:
         fail_on: high
@@ -2322,18 +2340,19 @@ pipelines:
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.14
-    date: "2026-12-23"
+    template_set: 0.41.16
+    date: "2026-12-24"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51303616357
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51304386136
-    tested: "Python (uv) HTTP function as an image to Google Cloud Run, DEV and INT: INT after a required review, Functions Framework, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51467751784
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51468374933
+    tested: "Python (uv) HTTP function as an image to Google Cloud Run in DEV, INT and PROD: INT and PROD after a required review, Functions Framework, Artifact Registry, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
     notes:
       - An event function was tested from Jenkins
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
     gaps:
       - CloudEvent functions and Eventarc triggers
-    fingerprint: 2607903d36cd1fd9b341367b28ffb48a8f8a5bebd18d3e4e748859e0507dcce9
-    base_fingerprint: 376241f98ad7db211249ce19b29868d9d21625fc4c543675f7ff8b60033895bb
+    fingerprint: fded1f2ddabd8a9c77697515910197146ab1cbf4595b4f8061ec77c78e1d9624
+    base_fingerprint: da34f23bd5f63beff14a07c410c18cf69415e141e024ada34745107d7c0da338
     base_images:
       - gcr.io/distroless/python3-debian13:nonroot@sha256:ea9e345788506e3b546f48ac256f461ab4c98bd08360878ae27fb1ec500304f0
       - ghcr.io/astral-sh/uv:0.13.13-python3.13-trixie-slim@sha256:9e39bc6371dd6bbbff46f98f7228ad4aa0ba50a4082055908b4344f205c49e00
@@ -2342,6 +2361,7 @@ pipelines:
         default_branch: main
         dependabot: true
         repository: example-org/e2e-app
+        repository_ids: ""
         runner: ubuntu-24.04
         system: github-actions
       cloud:
@@ -2359,9 +2379,11 @@ pipelines:
         container: ""
         environments:
           - approval: false
-            name: gcp-dev
+            name: gfn-dev
           - approval: true
-            name: gcp-int
+            name: gfn-int
+          - approval: true
+            name: gfn-prod
         function_signature: http
         function_target: quote_price
         smoke_command: ""
@@ -2401,21 +2423,25 @@ pipelines:
     cloud: gcp
     target: mig
     level: ci-cd
-    template_set: 0.41.14
-    date: "2026-12-23"
+    template_set: 0.41.17
+    date: "2026-12-24"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51313431684
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51315186825
-    tested: "Java zip package baked into a Compute Engine image, rolled out to regional managed instance groups, DEV and INT: INT after a required review, Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
-    fingerprint: 2ad8ef9ce302bdda71cc16708635149590518193ccf3afe4711dd2eff333ad6f
-    base_fingerprint: bba61a5bf498bd7b6fae393769f3988b48efc16c3ba227f111596a6b34ba3971
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51480856153
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51482509414
+    tested: "Go zip package baked into a Compute Engine image, rolled out to regional managed instance groups in DEV, INT and PROD (two servers): INT and PROD after a required review, Cloud Storage, autohealing, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
+    notes:
+      - "An earlier run rolled back by itself: the Go program was not executable, because GitHub's build artifacts drop file permissions. Since template set 0.41.17 the package files are handed over as a tar"
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: daadd0d0578923e9e3ef68cd45a19ab2a69daea39fcf9e3a3507940409705652
+    base_fingerprint: a18e63159cd3eabd0adb2923d14fdde7c6ec0811fdc9ea087fc45ebbb846ec75
     base_images:
-      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         default_branch: main
         dependabot: true
         repository: example-org/e2e-app
+        repository_ids: ""
         runner: ubuntu-24.04
         system: github-actions
       cloud:
@@ -2430,13 +2456,15 @@ pipelines:
         generate_dockerfile: true
         image_name: ""
       deploy:
-        base_image: projects/example-delivery/global/images/family/e2e-base
+        base_image: projects/example-delivery/global/images/family/gpstudio-e2e-base
         candidate_bucket: example-delivery-candidate
         environments:
           - approval: false
             name: mig-dev
           - approval: true
             name: mig-int
+          - approval: true
+            name: mig-prod
         install_dir: ""
         machine_type: e2-standard-2
         release_bucket: example-delivery-release
@@ -2445,9 +2473,9 @@ pipelines:
         smoke_path: /health
         target: mig
       language:
-        id: java-maven
-        jar_path: target/app.jar
-        java_version: 21
+        go_version: "1.27"
+        id: go
+        main_package: ./cmd/fares
       mirror:
         login: none
         registries: {}
@@ -2555,19 +2583,19 @@ pipelines:
     cloud: gcp
     target: kubernetes
     level: ci-cd
-    template_set: 0.41.14
-    date: "2026-12-23"
+    template_set: 0.41.16
+    date: "2026-12-24"
     runs:
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51259144727
-      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51259739907
-    tested: "Go image to GKE with Argo CD, DEV and INT: INT after a required review, its deploy branch locked to a GitHub App, Argo CD's commit status awaited, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51478133045
+      - https://github.com/magnuscloud/gpstudio-e2e-ci/actions/runs/51478850794
+    tested: "Go image to a separate GKE cluster per environment with Argo CD, DEV, INT and PROD: INT and PROD after a required review, Artifact Registry, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
     notes:
-      - GitHub refused direct pushes to the locked INT branch, also from the repository's owner
-    gaps:
-      - Separate clusters per environment (one cluster, two namespaces)
-      - Signature enforcement in the cluster (Kyverno)
-    fingerprint: 1ba33ee830c493ab25083a7e3923b6d22f5cbf32807c742e1a5fce18f7e30197
-    base_fingerprint: 0689862f0ded7093e17138ededd7a0814e5e5a7bd5f2f5035a28b9c20ddaa798
+      - The INT and PROD clusters checked signatures with the Kyverno policy of the setup page; PROD refused a candidate and a public image
+      - In an earlier run on 2026-12-23 the INT deploy branch was locked to a GitHub App, also against the repository's owner, and Argo CD's commit status was awaited. This run was without those options
+      - The apps were reached on node ports, because the free trial allows only 8 public addresses
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: 8dfb4d38d5044c7c73071c234b0c37ad934cd50bb2ab4c53a40be23630e36cbd
+    base_fingerprint: 81b2545ea560744e148b2370141522280f2b6655a6f784fd275c19c1caa1c5b4
     base_images:
       - docker.io/library/golang:1.27-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
       - gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
@@ -2576,6 +2604,7 @@ pipelines:
         default_branch: main
         dependabot: true
         repository: example-org/e2e-app
+        repository_ids: ""
         runner: ubuntu-24.04
         system: github-actions
       cloud:
@@ -2595,15 +2624,17 @@ pipelines:
             name: gke-dev
           - approval: true
             name: gke-int
+          - approval: true
+            name: gke-prod
         gitops: argocd
         image_name: ""
-        lock_branches: true
+        lock_branches: false
         manifests_dir: deploy/k8s
         namespace: ""
         port: 8080
         smoke_command: ""
         smoke_path: /health
-        sync_status: true
+        sync_status: false
         target: kubernetes
       language:
         go_version: "1.27"
@@ -2638,22 +2669,22 @@ pipelines:
     cloud: gcp
     target: kubernetes
     level: ci-cd
-    template_set: 0.41.14
-    date: "2026-12-23"
+    template_set: 0.41.17
+    date: "2026-12-24"
     where: Jenkins LTS in Docker (multibranch job), throwaway Google Cloud project
-    tested: "Go image to GKE with Argo CD, DEV and INT: deploy branches, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    tested: "Node.js image to a separate GKE cluster per environment with Argo CD, DEV, INT and PROD: INT and PROD after an approval, Artifact Registry, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
     notes:
       - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
-      - The deploy branches were in a private test git server that Argo CD could read
-    gaps:
-      - Approvals (both environments deployed without reviewers)
-      - Separate clusters per environment (one cluster, two namespaces)
-      - Signature enforcement in the cluster (Kyverno)
-    fingerprint: df56a4b934e28d7cf44da439b36ff686b81ecc76206adb6358b92038bae19c20
-    base_fingerprint: 9bfe65b960022248bddc36ded45c004c06f2522b5a6db76efba07bcc01daf4e0
+      - A user without the approval right could not start INT; an INT approver could not start PROD
+      - The INT and PROD clusters checked signatures with the Kyverno policy of the setup page; PROD refused another application's image
+      - The deploy branches were in a private test Git server that Argo CD could read
+      - The apps were reached on node ports, because the free trial allows only 8 public addresses
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: e003e75e8b1c067a0c10f7ca1771a5ec726fbc9b962b0b9096a87db48c3c0c39
+    base_fingerprint: b2acd21fe14b5ef3328ea91d5f1ef10e806cab2bc10a47c7ef22389e67a418c2
     base_images:
-      - docker.io/library/golang:1.27-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
-      - gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
     config:
       ci:
         agent_label: docker
@@ -2677,8 +2708,10 @@ pipelines:
         environments:
           - approval: false
             name: gke-dev
-          - approval: false
+          - approval: true
             name: gke-int
+          - approval: true
+            name: gke-prod
         gitops: argocd
         image_name: ""
         lock_branches: true
@@ -2690,9 +2723,9 @@ pipelines:
         sync_status: true
         target: kubernetes
       language:
-        go_version: "1.27"
-        id: go
-        main_package: ./cmd/fares
+        entrypoint: server.js
+        id: node
+        node_version: 24
       mirror:
         login: none
         registries: {}
@@ -2722,21 +2755,24 @@ pipelines:
     cloud: gcp
     target: kubernetes
     level: ci-cd
-    template_set: 0.41.14
-    date: "2026-12-23"
+    template_set: 0.41.16
+    date: "2026-12-24"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project
-    tested: "Java image to a separate GKE cluster per environment with Flux reading Azure DevOps directly, DEV and INT: INT after an approval, deploy branches, Artifact Registry, Cloud KMS signature verified before INT and by the INT cluster, smoke tests"
+    tested: "Java image to a separate GKE cluster per environment with Flux, DEV, INT and PROD: INT and PROD after an approval, Artifact Registry, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
     notes:
-      - INT kept the old version until the approval; branch control was checked on the environments and the service connections
-      - The INT cluster checked signatures with the Kyverno policy of the setup page, in the form it has since 0.41.15, and refused an unsigned image
-    fingerprint: 525f2ff036e5237e82488fbedba053297598ea492026f81ba4a23a6f3aba566f
-    base_fingerprint: 66b9aba227ead428bfc3ce49f78510f1d241abfe9915a226b691ad9b2548d489
+      - INT and PROD kept the old version until their approvals; branch control was checked on the environments and the service connections
+      - The INT and PROD clusters checked signatures with the Kyverno policy of the setup page. In an earlier run on 2026-12-23 INT refused an unsigned image
+      - Flux read a copy of the deploy branches from a throwaway Git server. In an earlier run on 2026-12-23 it read Azure DevOps directly
+      - The apps were reached on node ports, because the free trial allows only 8 public addresses
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: bd923283006f61df08d72fa7dfe5cb2f819c091fa909f5db33ebc50e88285948
+    base_fingerprint: efd068a9ac9a19c0fb796e664d76e13df53d790d31da236dd314da7a313ddc8e
     base_images:
       - docker.io/library/maven:3.9-eclipse-temurin-21@sha256:99e61abcff91a9b1333463bd8451fb18495d6eba9250ac66a338b518f8278320
       - gcr.io/distroless/java21-debian13:nonroot@sha256:249e69f52732caa6fe4d316fbad209a624ca9652f9c3f61a0dfc91105bdee0e3
     config:
       ci:
-        default_branch: main
+        default_branch: gcp-gke
         organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
         pool: ""
         renovate: true
@@ -2760,6 +2796,8 @@ pipelines:
             name: gke-dev
           - approval: true
             name: gke-int
+          - approval: true
+            name: gke-prod
         gitops: flux
         image_name: ""
         lock_branches: true
@@ -2803,20 +2841,21 @@ pipelines:
     cloud: gcp
     target: mig
     level: ci-cd
-    template_set: 0.41.14
-    date: "2026-12-23"
+    template_set: 0.41.16
+    date: "2026-12-24"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project
-    tested: "Node.js zip package baked into a Compute Engine image, rolled out to regional managed instance groups, DEV and INT: INT after an approval, Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests"
+    tested: "Node.js zip package baked into a Compute Engine image, rolled out to regional managed instance groups in DEV, INT and PROD (two servers): INT and PROD after an approval, Cloud Storage, autohealing, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
     notes:
-      - INT kept the old version until the approval; branch control was checked on the environments and the service connections
-    fingerprint: ad356e9f902430a0590cd3c479283efdc1aaa620aff3761ad45fd72810fffadd
-    base_fingerprint: 782291c9edd29487e3200aeb4ad5e1843525a4214b3bc21f0d5d63fd9ccc5068
+      - INT and PROD kept the old version until their approvals; branch control was checked on the environments and the service connections
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: d7c00b5439544fa64fe8d59a749429e71d17f65bca241b5d417543d5d3f7f860
+    base_fingerprint: dc1985bdedc6f1ce5921a85090933cf6697e2fa33ddf15b1243ab5857d15a244
     base_images:
-      - docker.io/library/node:24-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143
-      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
-        default_branch: main
+        default_branch: gcp-mig
         organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
         pool: ""
         renovate: true
@@ -2835,13 +2874,15 @@ pipelines:
         generate_dockerfile: true
         image_name: ""
       deploy:
-        base_image: projects/example-delivery/global/images/family/e2e-base
+        base_image: projects/example-delivery/global/images/family/gpstudio-e2e-base
         candidate_bucket: example-delivery-candidate
         environments:
           - approval: false
             name: mig-dev
           - approval: true
             name: mig-int
+          - approval: true
+            name: mig-prod
         install_dir: ""
         machine_type: e2-standard-2
         release_bucket: example-delivery-release
@@ -2879,19 +2920,20 @@ pipelines:
     cloud: gcp
     target: mig
     level: ci-cd
-    template_set: 0.41.14
-    date: "2026-12-23"
+    template_set: 0.41.16
+    date: "2026-12-24"
     where: Jenkins LTS in Docker (multibranch job), throwaway Google Cloud project
-    tested: "Go zip package baked into a Compute Engine image, rolled out to regional managed instance groups, DEV and INT: INT after an approval, Cloud Storage, autohealing, Cloud KMS signature verified before INT, smoke tests, rollback of a broken release"
+    tested: "Node.js zip package baked into a Compute Engine image, rolled out to regional managed instance groups in DEV, INT and PROD (two servers): INT and PROD after an approval, Cloud Storage, autohealing, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
     notes:
       - Jenkins was not reachable from the internet, so its public signing keys were uploaded to the Google Cloud provider
-      - A user without the approval right could not start INT; INT kept the old version until an approver did
-      - A release that failed its health check was rolled back to the previous one in a separate run, on zonal groups
-    fingerprint: c17be09fe9bc21b2ff9f01d7092e6e182804ff8ccd1a9bdcbd8640ff29dc8b7b
-    base_fingerprint: d65f6e419824b3c8bef59d9d3427a2e04543bb5ef9d13c9ba7fcef1f63f675a2
+      - A user without the approval right could not start INT; an INT approver could not start PROD
+      - A release that failed its health check was rolled back to the previous one in a separate run on 2026-12-23, on zonal groups
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    fingerprint: 1678a25d7ec5706ddc4c6538aab6d1615d16ccdde63ba172bddd03644fbc1c6f
+    base_fingerprint: 1b3734abed2905bdce07126dd651fe463c9499431d1069ebf3f791ce1eb08124
     base_images:
-      - docker.io/library/golang:1.27-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
-      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+      - docker.io/library/node:24-trixie-slim@sha256:fc3d17e5f2086c620cceb5410af6a7b1e44e6e3079865fbd991101784c896fe6
+      - docker.io/library/python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
     config:
       ci:
         agent_label: docker
@@ -2912,13 +2954,15 @@ pipelines:
         generate_dockerfile: true
         image_name: ""
       deploy:
-        base_image: projects/example-delivery/global/images/family/e2e-base
+        base_image: projects/example-delivery/global/images/family/gpstudio-e2e-base
         candidate_bucket: example-delivery-candidate
         environments:
           - approval: false
             name: mig-dev
           - approval: true
             name: mig-int
+          - approval: true
+            name: mig-prod
         install_dir: ""
         machine_type: e2-standard-2
         release_bucket: example-delivery-release
@@ -2927,9 +2971,9 @@ pipelines:
         smoke_path: /health
         target: mig
       language:
-        go_version: "1.27"
-        id: go
-        main_package: ./cmd/fares
+        entrypoint: server.js
+        id: node
+        node_version: 24
       mirror:
         login: none
         registries: {}
@@ -4470,20 +4514,23 @@ pipelines:
     cloud: gcp
     target: cloud-run
     level: ci-cd
-    template_set: 0.41.14
-    date: "2026-12-23"
+    template_set: 0.41.16
+    date: "2026-12-24"
     where: Azure DevOps Microsoft-hosted agents, private throwaway project
-    tested: "Python (pip) HTTP function as an image to Google Cloud Run, DEV and INT: INT after an approval, Functions Framework, Artifact Registry, Cloud KMS signature verified before INT, smoke tests"
+    tested: "Python (uv) HTTP function as an image to Google Cloud Run in DEV, INT and PROD: INT and PROD after an approval, Functions Framework, Artifact Registry, Cloud KMS signature and SBOM verified before INT and PROD, smoke tests"
     notes:
-      - INT kept the old version until the approval; branch control was checked on the environments and the service connections
-    fingerprint: 4b274e9a12a69e8de43cc73b3774484e57447d9e180e317f883b0a0e4df8d741
-    base_fingerprint: b112af07dbaff65d5ff79e5637cc7486cecf6f2ed13db565e644a3f97d5d24d6
+      - INT and PROD kept the old version until their approvals; branch control was checked on the environments and the service connections
+      - PROD was a temporary environment. Claude, which ran the test, also gave the INT and PROD approvals, so no second person reviewed them
+    gaps:
+      - CloudEvent functions and Eventarc triggers
+    fingerprint: ef6413eee495ecb040ecf0f2ba7f9427babc4c929c4d8d971083d5429026e1df
+    base_fingerprint: 31ed722d5ece1ff6d665e84a3f1c8d1ae1b9a069ed20e13ec34e791ade955d3e
     base_images:
-      - docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
       - gcr.io/distroless/python3-debian13:nonroot@sha256:ea9e345788506e3b546f48ac256f461ab4c98bd08360878ae27fb1ec500304f0
+      - ghcr.io/astral-sh/uv:0.13.13-python3.13-trixie-slim@sha256:9e39bc6371dd6bbbff46f98f7228ad4aa0ba50a4082055908b4344f205c49e00
     config:
       ci:
-        default_branch: main
+        default_branch: gcp-gfn
         organization_id: 0a1b2c3d-0000-4000-8000-0000000000aa
         pool: ""
         renovate: true
@@ -4508,15 +4555,18 @@ pipelines:
             name: gfn-dev
           - approval: true
             name: gfn-int
+          - approval: true
+            name: gfn-prod
         function_signature: http
-        function_target: parcel_price
+        function_target: quote_price
         smoke_command: ""
         smoke_path: /health
         target: cloud-run
       language:
-        id: python-pip
+        id: python-uv
         python_version: "3.13"
         start: app.py
+        uv_version: 0.13.13
       mirror:
         login: none
         registries: {}

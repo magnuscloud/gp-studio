@@ -93,6 +93,19 @@ func planPackage(p *Pipeline, cfg map[string]any, sel Selection, t zipTools) ([]
 		// line but the first is indented: make them the body of a block.
 		script = "if True:\n" + zipScript
 	}
+	// Artifacts of GitHub Actions and Azure DevOps lose file permissions (and
+	// GitHub's skip hidden files), and a program without its execute
+	// permission cannot start on the server: hand the files over as a tar.
+	// GitLab artifacts and Jenkins stashes keep both.
+	handoff := []string{"package/"}
+	var unpack []string
+	if p.CI.ID == "github-actions" || p.CI.ID == "azure-devops" {
+		handoff = []string{"package-files.tar"}
+		run = append(run,
+			"# A tar keeps the execute permissions, which build artifacts lose.",
+			"tar -chf package-files.tar package")
+		unpack = []string{"rm -rf package", "tar -xpf package-files.tar"}
+	}
 	pkg := Job{
 		ID: "package", Name: "Build package", Purpose: "Put the files to ship in package/",
 		Needs: []string{"build"}, Permissions: []string{"contents:read"},
@@ -100,7 +113,7 @@ func planPackage(p *Pipeline, cfg map[string]any, sel Selection, t zipTools) ([]
 			{ID: "checkout", Name: "Check out code", Kind: StepCheckout},
 			{ID: "setup", Name: fmt.Sprintf("Set up %s %s", p.Runtime.Label, p.Runtime.Version), Kind: StepSetupRuntime},
 			{ID: "package", Name: "Build package files", Kind: StepRun, Run: strings.Join(run, "\n")},
-			{ID: "upload", Name: "Hand package files to the scan", Kind: StepUpload, Artifact: "package-files", Paths: []string{"package/"}},
+			{ID: "upload", Name: "Hand package files to the scan", Kind: StepUpload, Artifact: "package-files", Paths: handoff},
 		},
 	}
 	scan := Job{
@@ -108,17 +121,15 @@ func planPackage(p *Pipeline, cfg map[string]any, sel Selection, t zipTools) ([]
 		Needs: []string{"package", "code-scan"}, Permissions: []string{"contents:read"},
 		Steps: []Step{
 			{ID: "checkout", Name: "Check out code", Kind: StepCheckout},
-			// GitHub's upload-artifact stores package/'s contents without the
-			// folder, so the download names it again ("path"; other CI systems keep it).
-			{ID: "download", Name: "Get package files", Kind: StepDownload, Artifact: "package-files", With: map[string]string{"path": "package"}},
-			{ID: "zip", Name: "Zip package (reproducible)", Kind: StepRun, Tool: "python", Run: strings.Join([]string{
+			{ID: "download", Name: "Get package files", Kind: StepDownload, Artifact: "package-files"},
+			{ID: "zip", Name: "Zip package (reproducible)", Kind: StepRun, Tool: "python", Run: strings.Join(append(unpack,
 				`# Sorted entries, fixed timestamps: the same files give the same SHA-256.`,
 				`docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work \`,
-				"  " + t.img("python") + ` \`,
-				`  python -c ` + shellQuote(script) + ` package package.zip`,
+				"  "+t.img("python")+` \`,
+				`  python -c `+shellQuote(script)+` package package.zip`,
 				`sha256sum package.zip | cut -d' ' -f1 > package.zip.sha256`,
 				`echo "package.zip SHA-256 $(cat package.zip.sha256)"`,
-			}, "\n")},
+			), "\n")},
 			{ID: "package-scan", Name: "Package scan (Trivy)", Kind: StepRun, Tool: "trivy",
 				Gate: t.gate("Package", "trivy", "vulnerabilities "+t.vulnRule+"; any embedded secret", t.enforce),
 				Run:  t.trivyCmd("rootfs --scanners vuln,secret", " /work/package")},
